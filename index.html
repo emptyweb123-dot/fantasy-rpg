@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=12">
-  <script src="game.js?v=6" defer></script>
+  <link rel="stylesheet" href="style.css?v=13">
+  <script src="game.js?v=7" defer></script>
 </head>
 <body>
   <div class="game">
@@ -230,11 +230,19 @@
       </section>
       <section class="gear-screen" id="inventory" aria-labelledby="inventory-title" hidden>
         <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
+        <div class="inventory-filters" id="inventory-filters" role="group" aria-label="Категории инвентаря">
+          <button type="button" aria-label="Снаряжение" title="Снаряжение" aria-controls="gear-stock" aria-pressed="true">
+            <i class="icon shield" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="Руны" title="Руны" aria-controls="rune-stock" aria-pressed="false">
+            <i class="icon rune-icon" aria-hidden="true"></i>
+          </button>
+        </div>
         <section class="gear-stock" id="gear-stock" aria-labelledby="gear-stock-title">
           <h2 id="gear-stock-title">Снаряжение</h2>
           <p>Предметов пока нет</p>
         </section>
-        <section class="gear-stock" id="rune-stock" aria-labelledby="rune-stock-title">
+        <section class="gear-stock" id="rune-stock" aria-labelledby="rune-stock-title" hidden>
           <h2 id="rune-stock-title">Руны</h2>
           <p>Рун пока нет</p>
         </section>

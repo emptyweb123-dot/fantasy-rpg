@@ -32,6 +32,8 @@ const runesPortrait = document.querySelector('#runes-portrait');
 const runesHeroName = document.querySelector('#runes-hero-name');
 const runeInventory = document.querySelector('#hero-rune-inventory');
 const runeStock = document.querySelector('#rune-stock');
+const inventoryFilters = document.querySelector('#inventory-filters');
+let inventoryCategory = 'gear-stock';
 let activeCard;
 let rosterScroll = 0;
 
@@ -102,15 +104,39 @@ upgrade.addEventListener('click', () => {
   renderProgress(activeCard, next);
 });
 
+function showInventoryCategory(category) {
+  inventoryCategory = category;
+  for (const button of inventoryFilters.querySelectorAll('button')) {
+    const stockId = button.getAttribute('aria-controls');
+    const selected = stockId === category;
+    button.setAttribute('aria-pressed', String(selected));
+    document.getElementById(stockId).hidden = !selected;
+  }
+}
+
+inventoryFilters.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) showInventoryCategory(button.getAttribute('aria-controls'));
+});
+
 function showScreen(screen) {
   for (const view of [heroes, profile, equipment, runes, inventory]) {
     view.hidden = view !== screen;
   }
   heroesButton.setAttribute('aria-expanded', String(screen !== null && screen !== inventory));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
-  if (screen === equipment) equipmentInventory.append(gearStock);
-  if (screen === runes) runeInventory.append(runeStock);
-  if (screen === inventory) inventory.append(gearStock, runeStock);
+  if (screen === equipment) {
+    equipmentInventory.append(gearStock);
+    gearStock.hidden = false;
+  }
+  if (screen === runes) {
+    runeInventory.append(runeStock);
+    runeStock.hidden = false;
+  }
+  if (screen === inventory) {
+    inventory.append(gearStock, runeStock);
+    showInventoryCategory(inventoryCategory);
+  }
   screenArea.scrollTop = 0;
 }
 
