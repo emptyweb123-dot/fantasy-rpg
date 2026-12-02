@@ -489,11 +489,6 @@ button.stock-item:enabled,
 button.stock-item:focus-visible,
 .gear-slot-button:focus-visible { outline: 2px solid #f6d28d; outline-offset: 1px; }
 .stock-item small { color: #e6c78e; font-size: .6875rem; }
-.stock-symbol {
-  color: #f2d398;
-  font-size: 1.3rem;
-  line-height: 1;
-}
 .stock-quantity {
   position: absolute;
   inset: 3px 3px auto auto;
@@ -517,14 +512,6 @@ button.stock-item:focus-visible,
 }
 .equipment-slot[data-slot]::before { align-self: start; }
 .equipment-slot[data-slot] { align-content: start; }
-.equipment-slot[data-slot][data-rank]::before {
-  content: attr(data-symbol);
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--rank-frame);
-  color: #f2d398;
-  font-size: 1.25rem;
-}
 
 .stock-portrait,
 .slot-portrait {
