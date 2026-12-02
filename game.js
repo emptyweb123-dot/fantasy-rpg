@@ -12,7 +12,20 @@ const caps = [100, 500, 1000];
 const ranks = ['Обычный', 'Редкий', 'Эпический', 'Мифический'];
 const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2, useGrouping: false });
 const inMemory = new Map();
+const screenArea = document.querySelector('main');
+const equipment = document.querySelector('#hero-equipment');
+const equipmentButton = document.querySelector('#equipment-button');
+const equipmentBack = document.querySelector('#equipment-back');
+const equipmentTitle = document.querySelector('#equipment-title');
+const equipmentPortrait = document.querySelector('#equipment-portrait');
+const equipmentHeroName = document.querySelector('#equipment-hero-name');
+const equipmentInventory = document.querySelector('#equipment-inventory');
+const inventory = document.querySelector('#inventory');
+const inventoryButton = document.querySelector('#inventory-button');
+const inventoryTitle = document.querySelector('#inventory-title');
+const gearStock = document.querySelector('#gear-stock');
 let activeCard;
+let rosterScroll = 0;
 
 function readProgress(id) {
   if (inMemory.has(id)) return inMemory.get(id);
@@ -82,29 +95,54 @@ upgrade.addEventListener('click', () => {
 });
 
 function showScreen(screen) {
-  heroes.hidden = screen !== heroes;
-  profile.hidden = screen !== profile;
-  heroesButton.setAttribute('aria-expanded', String(Boolean(screen)));
+  for (const view of [heroes, profile, equipment, inventory]) {
+    view.hidden = view !== screen;
+  }
+  heroesButton.setAttribute('aria-expanded', String(screen !== null && screen !== inventory));
+  inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
+  if (screen === equipment) equipmentInventory.append(gearStock);
+  if (screen === inventory) inventory.append(gearStock);
+  screenArea.scrollTop = 0;
 }
 
 heroesButton.addEventListener('click', () => {
   showScreen(heroes.hidden && profile.hidden ? heroes : null);
 });
 
+inventoryButton.addEventListener('click', () => {
+  const open = inventory.hidden;
+  showScreen(open ? inventory : null);
+  if (open) inventoryTitle.focus({ preventScroll: true });
+});
+
 heroes.addEventListener('click', event => {
   const card = event.target.closest('.hero-card');
   if (!card) return;
   activeCard = card;
+  rosterScroll = screenArea.scrollTop;
   portrait.src = card.querySelector('img').src;
   title.textContent = card.querySelector('.hero-name').textContent;
   description.textContent = card.dataset.description;
   renderProgress(card, readProgress(card.dataset.hero));
-  window.scrollTo(0, 0);
   showScreen(profile);
-  title.focus();
+  title.focus({ preventScroll: true });
 });
 
 backButton.addEventListener('click', () => {
   showScreen(heroes);
+  screenArea.scrollTop = rosterScroll;
   activeCard.focus();
+});
+
+equipmentButton.addEventListener('click', () => {
+  equipmentPortrait.src = portrait.src;
+  equipmentPortrait.dataset.rank = portrait.dataset.rank;
+  equipmentHeroName.textContent = title.textContent;
+  showScreen(equipment);
+  equipmentTitle.focus({ preventScroll: true });
+});
+
+equipmentBack.addEventListener('click', () => {
+  showScreen(profile);
+  equipmentButton.focus();
 });

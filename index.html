@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=9">
-  <script src="game.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=10">
+  <script src="game.js?v=5" defer></script>
 </head>
 <body>
   <div class="game">
@@ -171,15 +171,55 @@
           <div><dt>Магическая защита</dt><dd>150 <span class="hero-total" data-base="150">(150)</span></dd></div>
         </dl>
         <div class="hero-actions">
-          <button type="button" class="profile-action" disabled>Снаряжение</button>
+          <button type="button" class="profile-action" id="equipment-button" aria-controls="hero-equipment">Снаряжение</button>
           <button type="button" class="profile-action" disabled>Руны</button>
           <button type="button" class="profile-action" disabled>Скиллы</button>
         </div>
       </section>
+      <section class="gear-screen" id="hero-equipment" aria-labelledby="equipment-title" hidden>
+        <div class="gear-heading">
+          <button type="button" class="profile-back" id="equipment-back">К герою</button>
+          <h1 id="equipment-title" tabindex="-1">Снаряжение</h1>
+        </div>
+        <div class="gear-hero">
+          <img id="equipment-portrait" alt="" width="30" height="40" data-rank="0">
+          <strong id="equipment-hero-name"></strong>
+        </div>
+        <div class="gear-slots">
+          <div class="slot-group">
+            <h2>Доспехи</h2>
+            <ul>
+            <li class="equipment-slot">Шлем<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Тело<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Перчатки<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Штаны<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Ботинки<span class="visually-hidden"> — пусто</span></li>
+            </ul>
+          </div>
+          <div class="slot-group">
+            <h2>Украшения</h2>
+            <ul>
+            <li class="equipment-slot">Серьга 1<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Серьга 2<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Ожерелье<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Кольцо 1<span class="visually-hidden"> — пусто</span></li>
+            <li class="equipment-slot">Кольцо 2<span class="visually-hidden"> — пусто</span></li>
+            </ul>
+          </div>
+        </div>
+        <div id="equipment-inventory"></div>
+      </section>
+      <section class="gear-screen" id="inventory" aria-labelledby="inventory-title" hidden>
+        <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
+        <section class="gear-stock" id="gear-stock" aria-labelledby="gear-stock-title">
+          <h2 id="gear-stock-title">Снаряжение</h2>
+          <p>Предметов пока нет</p>
+        </section>
+      </section>
     </main>
     <nav class="menu" aria-label="Главное меню">
-      <button type="button" id="heroes-button" aria-controls="heroes hero-profile" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
-      <button type="button" disabled><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
+      <button type="button" id="heroes-button" aria-controls="heroes hero-profile hero-equipment" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
+      <button type="button" id="inventory-button" aria-controls="inventory" aria-expanded="false"><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
       <button type="button" disabled><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
       <button type="button" disabled><i class="icon boss" aria-hidden="true"></i><span>Боссы</span></button>
       <button type="button" disabled><i class="icon shop" aria-hidden="true"></i><span>Магазин</span></button>
