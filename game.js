@@ -37,11 +37,26 @@ let inventoryCategory = 'gear-stock';
 let activeCard;
 let rosterScroll = 0;
 
-const equipmentCatalog = [
+const jewelryTypes = [
   { id: 'plain-earring', name: 'Серьга', rank: 0, quantity: 2, bonus: 2, symbol: '♢', slots: ['earring-1', 'earring-2'] },
   { id: 'plain-ring', name: 'Кольцо', rank: 0, quantity: 2, bonus: 2, symbol: '◉', slots: ['ring-1', 'ring-2'] },
   { id: 'plain-necklace', name: 'Ожерелье', rank: 0, quantity: 1, bonus: 2, symbol: '❖', slots: ['necklace'] },
 ];
+const jewelrySets = [
+  { id: 'tide', suffix: 'Прилива', rank: 1, bonus: 5 },
+  { id: 'twilight', suffix: 'Сумерек', rank: 2, bonus: 15 },
+  { id: 'ember', suffix: 'Пламени', rank: 3, bonus: 35 },
+];
+const equipmentCatalog = [...jewelryTypes, ...jewelrySets.flatMap(set =>
+  jewelryTypes.map(type => {
+    const id = set.id + '-' + type.id.slice('plain-'.length);
+    return {
+      id, slots: type.slots, quantity: type.quantity,
+      name: type.name + ' ' + set.suffix,
+      rank: set.rank, bonus: set.bonus, image: 'assets/jewelry/' + id + '.webp',
+    };
+  })
+)];
 const runeCatalog = [];
 const equipmentById = new Map(equipmentCatalog.map(item => [item.id, item]));
 const equipmentKey = 'hero-equipment-v1';
@@ -95,6 +110,14 @@ function freeSlot(item, heroId) {
   return item.slots.find(slot => !worn.some(entry => entry.slot === slot));
 }
 
+function itemPortrait(item, className) {
+  const image = document.createElement('img');
+  image.src = item.image;
+  image.alt = '';
+  image.className = className;
+  return image;
+}
+
 function renderStock(list, empty, catalog, heroId) {
   const entries = [];
   for (const item of catalog) {
@@ -110,11 +133,16 @@ function renderStock(list, empty, catalog, heroId) {
       card.disabled = !freeSlot(item, heroId);
       card.setAttribute('aria-label', 'Надеть: ' + item.name + (count > 1 ? ', количество ' + count : ''));
     }
-    const symbol = document.createElement('span');
-    symbol.className = 'stock-symbol';
-    symbol.setAttribute('aria-hidden', 'true');
-    symbol.textContent = item.symbol;
-    card.append(symbol, document.createTextNode(item.name));
+    if (item.image) {
+      card.append(itemPortrait(item, 'stock-portrait'));
+    } else {
+      const symbol = document.createElement('span');
+      symbol.className = 'stock-symbol';
+      symbol.setAttribute('aria-hidden', 'true');
+      symbol.textContent = item.symbol;
+      card.append(symbol);
+    }
+    card.append(document.createTextNode(item.name));
     if (count > 1) {
       const quantity = document.createElement('span');
       quantity.className = 'stock-quantity';
@@ -142,13 +170,15 @@ function renderEquipment() {
     const entry = worn.find(item => item.slot === slot.dataset.slot);
     const item = equipmentById.get(entry?.item);
     button.disabled = !item;
-    button.querySelector('.visually-hidden').textContent = item ? ' — снять предмет' : ' — пусто';
+    button.querySelector('.visually-hidden').textContent = item ? ' — снять: ' + item.name : ' — пусто';
+    slot.querySelector('.slot-portrait')?.remove();
+    delete slot.dataset.symbol;
     if (item) {
       slot.dataset.rank = item.rank;
-      slot.dataset.symbol = item.symbol;
+      if (item.image) slot.prepend(itemPortrait(item, 'slot-portrait'));
+      else slot.dataset.symbol = item.symbol;
     } else {
       delete slot.dataset.rank;
-      delete slot.dataset.symbol;
     }
   }
   gearHelp.hidden = false;

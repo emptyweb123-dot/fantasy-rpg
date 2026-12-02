@@ -525,3 +525,22 @@ button.stock-item:focus-visible,
   color: #f2d398;
   font-size: 1.25rem;
 }
+
+.stock-portrait,
+.slot-portrait {
+  display: block;
+  object-fit: cover;
+  border: 1px solid var(--rank-frame);
+  border-radius: 4px;
+}
+.stock-portrait { width: 44px; height: 44px; }
+.stock-item .stock-quantity { color: #fff2d5; }
+.slot-portrait {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: clamp(32px, 9vw, 44px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.equipment-slot:has(.slot-portrait)::before { visibility: hidden; }
