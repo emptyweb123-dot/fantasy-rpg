@@ -1,0 +1,78 @@
+:root{color-scheme:dark;--base:#101320;--panel:#191e31;--edge:#373d56;--muted:#b0b7cf;--gold:#f0c77a;--mint:#8ce4cb;--text:#f4f1ed}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% -7%,#33234a 0%,transparent 49%),radial-gradient(ellipse at 0 100%,#14343d 0%,transparent 42%),var(--base);min-height:100dvh;color:var(--text);font:16px/1.45 system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.51}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.shell{max-width:1080px;margin:auto;padding:0 clamp(16px,4vw,44px) 32px}
+header,.brand,nav,.wallet,.topline,.stats,.controls,.stage,.selected{display:flex;align-items:center}
+header{justify-content:space-between;padding:23px 0;border-bottom:1px solid var(--edge)}
+.brand{gap:13px}
+.sigil{font-size:25px;color:var(--gold);border:1px solid #927652;width:44px;height:44px;display:grid;place-items:center;background:#352937}
+h1,h2{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(27px,5vw,38px)}
+h2{font-size:clamp(32px,6vw,54px);line-height:1.02}
+.wallet{gap:9px;background:#272337;border:1px solid #55465a;padding:8px 12px;border-radius:6px;color:var(--gold)}
+nav{gap:24px;margin-bottom:26px}
+nav button{border:0;border-bottom:2px solid transparent;background:none;padding:12px 1px;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.intro,.arena,.result{border:1px solid var(--edge);border-radius:12px;background:#181d30;overflow:hidden}
+.intro{position:relative;isolation:isolate;min-height:190px;display:grid;align-content:center;padding:clamp(20px,5vw,44px);background:linear-gradient(105deg,#162737,#24223b 58%,#302344);overflow:hidden}
+.intro p{margin-top:13px;color:#c3cde0;max-width:37ch}
+.intro::after,.arena::before{content:"";position:absolute;pointer-events:none;z-index:-1;aspect-ratio:1;width:250px;right:7%;top:-35px;border:1px solid #c1b4ff33;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,#9bdac52c 23px 24px,transparent 25px 38px);transform:rotate(-25deg)}
+.intro::before{content:"✧";position:absolute;z-index:-1;right:10%;top:-88px;font-size:230px;color:#a7e9d633}
+.campaign-layout{display:grid;grid-template-columns:1fr minmax(240px,.55fr);gap:22px;margin-top:22px;align-items:start}
+.stages,.selected,.hero-detail,.log{background:#191e30;border:1px solid var(--edge);border-radius:10px}
+.stage{width:100%;text-align:left;padding:13px 15px;border:0;border-bottom:1px solid var(--edge);gap:12px;background:transparent}
+.stage:last-child{border-bottom:0}
+.stage:hover:enabled{background:#252d45}
+.stage-index{width:34px;height:34px;display:grid;place-items:center;border:1px solid #524b62;flex:none;color:var(--gold);background:#292538;border-radius:5px}
+.stage strong,.stage small{display:block}
+.stage small,.muted{color:var(--muted)}
+.stage .status{margin-left:auto;text-align:right;white-space:nowrap;font-size:.83rem;color:var(--mint)}
+.selected{padding:12px;gap:10px;flex-wrap:wrap}
+.selected img{width:62px;height:62px;object-fit:cover;border-radius:6px}
+.selected button{margin-left:auto}
+.secondary,.primary,.action{border:1px solid #525a79;border-radius:6px;background:#272e46;padding:9px 13px}
+.primary{background:var(--gold);border-color:#f8dca3;color:#241930;font-weight:750}
+.secondary:hover:enabled,.action:hover:enabled{border-color:var(--mint);background:#354062}
+.primary:hover:enabled{background:#ffdc99}
+.roster,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,18px)}
+.roster{margin-top:20px}
+.hero,.fighter{padding:0;border:1px solid var(--edge);background:#1c2237;border-radius:10px;overflow:hidden;text-align:left}
+.hero[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.hero img,.fighter img{width:100%;display:block;aspect-ratio:1.36;object-fit:cover}
+.hero strong,.fighter strong{display:block;font-size:clamp(13px,2vw,18px)}
+.hero .caption,.fighter .caption{display:block;padding:8px 10px}
+.hero-detail{margin-top:18px;padding:18px}
+.stats{gap:8px 24px;flex-wrap:wrap;margin:10px 0 14px;color:#c4cedd}
+.topline{justify-content:space-between;gap:12px;margin-bottom:14px}
+.topline h2{font-size:clamp(25px,5vw,42px)}
+.arena{position:relative;isolation:isolate;background:linear-gradient(30deg,#161e33,#253345 53%,#242035);padding:clamp(10px,3vw,24px)}
+.arena::before{top:50%;left:50%;right:auto;width:240px;transform:translate(-50%,-50%)}
+.cards{max-width:640px;margin:auto;align-items:stretch}
+.fighter{border-color:#596079;position:relative}
+button.fighter:hover:enabled,button.fighter[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 15px #edc27333}
+.fighter.champion{border-color:var(--mint)}
+.fighter img{aspect-ratio:1.6}
+.fighter small{display:block;color:var(--muted);font-size:.79rem}
+.fighter.defeated{opacity:.41;filter:grayscale(.75)}
+.hp{height:5px;margin-top:6px;background:#42283d;overflow:hidden;border-radius:4px}
+.hp i{height:100%;display:block;background:#7cdec0}
+.enemy .hp i{background:#ea809e}
+.turn{min-height:66px;display:grid;place-items:center;text-align:center;color:#c5eedd;font-weight:650;padding:8px}
+.controls{gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.action{flex:1;min-width:126px}
+.action strong,.action small{display:block}
+.action small{color:var(--muted)}
+.log{margin:12px 0 0;padding:10px 16px;font-size:.91rem;color:var(--muted)}
+.result{padding:25px;margin-top:15px}
+.result p{margin:9px 0 17px}
+.hit{animation:hit .36s ease-out}
+.cast{animation:cast .36s ease-out}
+@keyframes hit{20%{transform:translateX(-5px);filter:brightness(1.9)}60%{transform:translateX(4px)}}
+@keyframes cast{30%{transform:translateY(-7px);box-shadow:0 0 28px #7ff6dd}}
+@media(max-width:620px){.campaign-layout{grid-template-columns:1fr}.selected{grid-row:1}.stage{padding:12px 8px}.stage .status{font-size:.72rem}.hero .caption,.fighter .caption{padding:6px}.action{min-width:95px;padding:7px}.hero img{aspect-ratio:1.04}}
+@media(prefers-reduced-motion:reduce){.cast,.hit{animation:none}}
+.bolt{position:absolute;top:0;left:0;z-index:2;width:15px;height:15px;border-radius:50%;background:#edfff6;box-shadow:0 0 12px 5px #83f9df,0 0 26px 10px #64c9c066;pointer-events:none}
