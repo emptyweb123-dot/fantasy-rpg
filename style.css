@@ -145,33 +145,37 @@ body { margin: 0; }
 
 .heroes:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 3vw, 16px);
-  max-width: 410px;
-  margin-inline: auto;
-  padding: 14px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding: 12px;
 }
 .hero-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
   min-width: 0;
   margin: 0;
-  overflow: hidden;
+  padding: 8px;
   border: 1px solid #b28e65;
   border-radius: 9px;
-  background: #262432;
+  background: linear-gradient(105deg, #3a2e35, #262432);
   box-shadow: 0 4px 14px #12131c99;
 }
 .hero-card img {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid #b28e65;
+  border-radius: 6px;
 }
 .hero-card figcaption {
-  padding: 8px 5px;
-  border-top: 1px solid #795a49;
   color: #f3e3c9;
-  font-size: .9rem;
+  font-size: 1rem;
   font-weight: 650;
-  text-align: center;
 }
 .menu button:enabled { cursor: pointer; }
 .menu button:focus-visible { outline: 2px solid #f6d28d; outline-offset: -3px; }
