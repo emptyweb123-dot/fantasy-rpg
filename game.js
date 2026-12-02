@@ -111,8 +111,22 @@ const equipmentCatalog = [
     };
   })
 ));
-const runeCatalog = [];
-const equipmentById = new Map(equipmentCatalog.map(item => [item.id, item]));
+const runeTypes = [
+  { id: 'berserker', name: 'Руна Берсерка', stats: ['physicalAttack'] },
+  { id: 'mystic', name: 'Руна Мистика', stats: ['magicAttack'] },
+  { id: 'paladin', name: 'Руна Паладина', stats: ['physicalDefense', 'magicDefense'] },
+  { id: 'apostle', name: 'Руна Апостола', stats: ['health'] },
+];
+const runeSlots = Array.from({ length: 5 }, (_, i) => 'rune-' + (i + 1));
+const runeCatalog = itemSets.flatMap(set => runeTypes.map(type => {
+  const id = set.id + '-' + type.id;
+  return {
+    id, name: type.name, rank: set.rank, quantity: 1, slots: runeSlots,
+    statPercent: Object.fromEntries(type.stats.map(stat => [stat, [10, 15, 25, 50][set.rank]])),
+    image: 'assets/runes/' + id + '.webp',
+  };
+}));
+const itemsById = new Map([...equipmentCatalog, ...runeCatalog].map(item => [item.id, item]));
 const equipmentKey = 'hero-equipment-v1';
 const gearItems = document.querySelector('#gear-items');
 const gearEmpty = document.querySelector('#gear-empty');
@@ -120,7 +134,13 @@ const gearHelp = document.querySelector('#gear-help');
 const gearStatus = document.querySelector('#gear-status');
 const runeItems = document.querySelector('#rune-items');
 const runeEmpty = document.querySelector('#rune-empty');
-const equipmentSlots = equipment.querySelectorAll('[data-slot]');
+const equipmentLoadout = {
+  screen: equipment, list: gearItems, empty: gearEmpty, help: gearHelp, status: gearStatus, catalog: equipmentCatalog,
+};
+const runeLoadout = {
+  screen: runes, list: runeItems, empty: runeEmpty, catalog: runeCatalog,
+  help: document.querySelector('#rune-help'), status: document.querySelector('#rune-status'),
+};
 const heroIds = new Set(Array.from(heroes.querySelectorAll('.hero-card'), card => card.dataset.hero));
 let { equipped, enhancements } = readEquipment();
 
@@ -141,7 +161,7 @@ function readEquipment() {
     const entries = Array.isArray(saved) ? saved : saved?.equipped;
     if (Array.isArray(entries)) {
       for (const entry of entries) {
-        const item = equipmentById.get(entry?.item);
+        const item = itemsById.get(entry?.item);
         if (!item || !heroIds.has(entry.hero) || !item.slots.includes(entry.slot)) continue;
         if (valid.some(other => other.hero === entry.hero && other.slot === entry.slot)) continue;
         const occupied = valid.filter(other => other.item === item.id).map(other => other.copy);
@@ -224,7 +244,7 @@ function renderStock(list, empty, catalog, heroId) {
         card.type = 'button';
         card.dataset.item = item.id;
         card.dataset.copy = copy;
-        card.setAttribute('aria-label', (selecting ? 'Выбрать: ' : 'Надеть: ') +
+        card.setAttribute('aria-label', (selecting ? 'Выбрать: ' : list === runeItems ? 'Вставить: ' : 'Надеть: ') +
           itemName(item, level) + (count > 1 ? ', количество ' + count : ''));
       }
       if (heroId) card.disabled = !freeSlot(item, heroId);
@@ -247,6 +267,11 @@ function renderStock(list, empty, catalog, heroId) {
         bonus.textContent = '+' + numberFormat.format(item.bonus * strength / 10) + '% ко всем';
         card.append(bonus);
       }
+      for (const [stat, value] of Object.entries(item.statPercent ?? {})) {
+        const bonus = document.createElement('small');
+        bonus.textContent = '+' + value + '% ' + shortStatNames[stat];
+        card.append(bonus);
+      }
       for (const [stat, value] of Object.entries(item.flat ?? {})) {
         const bonus = document.createElement('small');
         bonus.textContent = '+' + numberFormat.format(value * strength / 10) + ' ' + shortStatNames[stat];
@@ -261,13 +286,13 @@ function renderStock(list, empty, catalog, heroId) {
   empty.hidden = entries.length > 0;
 }
 
-function renderEquipment() {
+function renderLoadout({ screen, list, empty, help, catalog }) {
   const heroId = activeCard.dataset.hero;
   const worn = heroEquipment(heroId);
-  for (const slot of equipmentSlots) {
+  for (const slot of screen.querySelectorAll('[data-slot]')) {
     const button = slot.querySelector('button');
     const entry = worn.find(item => item.slot === slot.dataset.slot);
-    const item = equipmentById.get(entry?.item);
+    const item = itemsById.get(entry?.item);
     button.disabled = !item;
     const level = item ? enhancementLevel(item, entry.copy) : 0;
     button.querySelector('.visually-hidden').textContent = item ? ' — снять: ' + itemName(item, level) : ' — пусто';
@@ -281,41 +306,44 @@ function renderEquipment() {
       delete slot.dataset.rank;
     }
   }
-  gearHelp.hidden = false;
-  renderStock(gearItems, gearEmpty, equipmentCatalog, heroId);
+  help.hidden = false;
+  renderStock(list, empty, catalog, heroId);
 }
 
-gearItems.addEventListener('click', event => {
-  const card = event.target.closest('[data-item]');
-  const item = equipmentById.get(card?.dataset.item);
-  if (equipment.hidden || !item) return;
-  const copy = Number(card.dataset.copy);
-  if (!inventoryStacks(item).some(stack => stack.copy === copy)) return;
-  const hero = activeCard.dataset.hero;
-  const slot = freeSlot(item, hero);
-  if (!slot) return;
-  equipped = [...equipped, { hero, slot, item: item.id, copy }];
-  saveEquipment();
-  renderEquipment();
-  renderProgress(activeCard, readProgress(hero));
-  gearStatus.textContent = item.name + ': предмет надет.';
-  equipment.querySelector('[data-slot="' + slot + '"] button').focus({ preventScroll: true });
-});
+for (const loadout of [equipmentLoadout, runeLoadout]) {
+  const { screen, list, status } = loadout;
+  list.addEventListener('click', event => {
+    const card = event.target.closest('[data-item]');
+    if (screen.hidden || !card || card.disabled) return;
+    const item = itemsById.get(card.dataset.item);
+    const copy = Number(card.dataset.copy);
+    if (!item || !inventoryStacks(item).some(stack => stack.copy === copy)) return;
+    const hero = activeCard.dataset.hero;
+    const slot = freeSlot(item, hero);
+    if (!slot) return;
+    equipped = [...equipped, { hero, slot, item: item.id, copy }];
+    saveEquipment();
+    renderLoadout(loadout);
+    renderProgress(activeCard, readProgress(hero));
+    status.textContent = item.name + (screen === runes ? ': руна вставлена.' : ': предмет надет.');
+    screen.querySelector('[data-slot="' + slot + '"] button').focus({ preventScroll: true });
+  });
 
-equipment.addEventListener('click', event => {
-  const button = event.target.closest('.gear-slot-button');
-  if (!button || button.disabled) return;
-  const slot = button.closest('[data-slot]').dataset.slot;
-  const hero = activeCard.dataset.hero;
-  const entry = equipped.find(e => e.hero === hero && e.slot === slot);
-  if (!entry) return;
-  equipped = equipped.filter(e => e !== entry);
-  saveEquipment();
-  renderEquipment();
-  renderProgress(activeCard, readProgress(hero));
-  gearStatus.textContent = equipmentById.get(entry.item).name + ': предмет снят.';
-  gearItems.querySelector('[data-item="' + entry.item + '"]').focus({ preventScroll: true });
-});
+  screen.addEventListener('click', event => {
+    const button = event.target.closest('.gear-slot-button');
+    if (!button || button.disabled) return;
+    const slot = button.closest('[data-slot]').dataset.slot;
+    const hero = activeCard.dataset.hero;
+    const entry = equipped.find(e => e.hero === hero && e.slot === slot);
+    if (!entry) return;
+    equipped = equipped.filter(e => e !== entry);
+    saveEquipment();
+    renderLoadout(loadout);
+    renderProgress(activeCard, readProgress(hero));
+    status.textContent = itemsById.get(entry.item).name + (screen === runes ? ': руна снята.' : ': предмет снят.');
+    list.querySelector('[data-item="' + entry.item + '"]')?.focus({ preventScroll: true });
+  });
+}
 
 function readProgress(id) {
   if (inMemory.has(id)) return inMemory.get(id);
@@ -345,15 +373,17 @@ function statMultiplier({ level, rank }) {
 
 function heroStats(heroId, state) {
   const items = heroEquipment(heroId).map(entry => {
-    const item = equipmentById.get(entry.item);
+    const item = itemsById.get(entry.item);
     return { item, strength: 10 + enhancementLevel(item, entry.copy) };
   });
-  const percentTenths = items.reduce((sum, { item, strength }) => sum + item.bonus * strength, 0);
+  const percentTenths = items.reduce((sum, { item, strength }) => sum + (item.bonus ?? 0) * strength, 0);
   const multiplier = statMultiplier(state);
   return Array.from(totals, total => {
+    const stat = total.dataset.stat;
+    const runePercentTenths = items.reduce((sum, { item }) => sum + (item.statPercent?.[stat] ?? 0) * 10, 0);
     const flatTenths = items.reduce((sum, { item, strength }) =>
-      sum + (item.flat[total.dataset.stat] ?? 0) * strength, 0);
-    const baseCents = Number(total.dataset.base) * (1000 + percentTenths) / 10 + flatTenths * 10;
+      sum + (item.flat?.[stat] ?? 0) * strength, 0);
+    const baseCents = Number(total.dataset.base) * (1000 + percentTenths + runePercentTenths) / 10 + flatTenths * 10;
     return { base: baseCents / 100, cents: Math.round(baseCents * multiplier / 100) };
   });
 }
@@ -424,16 +454,17 @@ function showScreen(screen) {
   if (screen === equipment) {
     equipmentInventory.append(gearStock);
     gearStock.hidden = false;
-    renderEquipment();
+    renderLoadout(equipmentLoadout);
   }
   if (screen === runes) {
     runeInventory.append(runeStock);
     runeStock.hidden = false;
-    renderStock(runeItems, runeEmpty, runeCatalog);
+    renderLoadout(runeLoadout);
   }
   if (screen === inventory) {
     inventory.append(gearStock, runeStock);
     gearHelp.hidden = true;
+    runeLoadout.help.hidden = true;
     renderStock(gearItems, gearEmpty, equipmentCatalog);
     renderStock(runeItems, runeEmpty, runeCatalog);
     showInventoryCategory(inventoryCategory);
@@ -462,7 +493,7 @@ function enhancementChance(level) {
 }
 
 function renderForge() {
-  const item = equipmentById.get(forgeSelected?.item);
+  const item = itemsById.get(forgeSelected?.item);
   const level = item ? enhancementLevel(item, forgeSelected.copy) : 0;
   forgePlaceholder.hidden = Boolean(item);
   forgePortrait.hidden = !item;
@@ -515,7 +546,7 @@ forgeItems.addEventListener('click', event => {
 forgeApply.addEventListener('click', () => {
   if (forgeUpgrade.hidden || !forgeSelected) return;
   const { item: id, copy } = forgeSelected;
-  const item = equipmentById.get(id);
+  const item = itemsById.get(id);
   const level = enhancementLevel(item, copy);
   if (level >= maxEnhancement || equipped.some(entry => entry.item === id && entry.copy === copy)) return;
   if (Math.random() * 100 < enhancementChance(level)) {

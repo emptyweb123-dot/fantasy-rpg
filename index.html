@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
   <link rel="stylesheet" href="style.css?v=18">
-  <script src="game.js?v=14" defer></script>
+  <script src="game.js?v=15" defer></script>
 </head>
 <body>
   <div class="game">
@@ -221,12 +221,13 @@
           <strong id="runes-hero-name"></strong>
         </div>
         <ul class="rune-slots" aria-label="Ячейки рун">
-          <li class="equipment-slot">Руна 1<span class="visually-hidden"> — пусто</span></li>
-          <li class="equipment-slot">Руна 2<span class="visually-hidden"> — пусто</span></li>
-          <li class="equipment-slot">Руна 3<span class="visually-hidden"> — пусто</span></li>
-          <li class="equipment-slot">Руна 4<span class="visually-hidden"> — пусто</span></li>
-          <li class="equipment-slot">Руна 5<span class="visually-hidden"> — пусто</span></li>
+          <li class="equipment-slot" data-slot="rune-1"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Руна 1</span><span class="visually-hidden"> — пусто</span></button></li>
+          <li class="equipment-slot" data-slot="rune-2"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Руна 2</span><span class="visually-hidden"> — пусто</span></button></li>
+          <li class="equipment-slot" data-slot="rune-3"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Руна 3</span><span class="visually-hidden"> — пусто</span></button></li>
+          <li class="equipment-slot" data-slot="rune-4"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Руна 4</span><span class="visually-hidden"> — пусто</span></button></li>
+          <li class="equipment-slot" data-slot="rune-5"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Руна 5</span><span class="visually-hidden"> — пусто</span></button></li>
         </ul>
+        <p id="rune-status" class="visually-hidden" role="status"></p>
         <div id="hero-rune-inventory"></div>
       </section>
       <section class="gear-screen" id="inventory" aria-labelledby="inventory-title" hidden>
@@ -247,6 +248,7 @@
         </section>
         <section class="gear-stock" id="rune-stock" aria-labelledby="rune-stock-title" hidden>
           <h2 id="rune-stock-title">Руны</h2>
+          <p id="rune-help" hidden>Нажмите на руну, чтобы вставить её, или на занятую ячейку, чтобы снять.</p>
           <p id="rune-empty">Рун пока нет</p>
           <ul class="item-stock" id="rune-items" aria-label="Руны"></ul>
         </section>
