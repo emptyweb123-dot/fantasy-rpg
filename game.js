@@ -42,22 +42,33 @@ const jewelryTypes = [
   { id: 'ring', name: 'Кольцо', quantity: 2, slots: ['ring-1', 'ring-2'] },
   { id: 'necklace', name: 'Ожерелье', quantity: 1, slots: ['necklace'] },
 ];
-const jewelrySets = [
+const armorTypes = [
+  { id: 'helmet', name: 'Шлем' },
+  { id: 'sword', name: 'Меч' },
+  { id: 'chestplate', name: 'Нагрудник' },
+  { id: 'gloves', name: 'Перчатки' },
+  { id: 'trousers', name: 'Штаны' },
+  { id: 'boots', name: 'Ботинки' },
+].map(type => ({ ...type, quantity: 1, slots: [type.id] }));
+const itemSets = [
   { id: 'plain', suffix: 'Дозора', rank: 0, bonus: 2 },
   { id: 'tide', suffix: 'Прилива', rank: 1, bonus: 5 },
   { id: 'twilight', suffix: 'Сумерек', rank: 2, bonus: 15 },
   { id: 'ember', suffix: 'Пламени', rank: 3, bonus: 35 },
 ];
-const equipmentCatalog = jewelrySets.flatMap(set =>
-  jewelryTypes.map(type => {
+const equipmentCatalog = [
+  { folder: 'jewelry', types: jewelryTypes },
+  { folder: 'armor', types: armorTypes },
+].flatMap(({ folder, types }) => itemSets.flatMap(set =>
+  types.map(type => {
     const id = set.id + '-' + type.id;
     return {
       id, slots: type.slots, quantity: type.quantity,
       name: type.name + ' ' + set.suffix,
-      rank: set.rank, bonus: set.bonus, image: 'assets/jewelry/' + id + '.webp',
+      rank: set.rank, bonus: set.bonus, image: 'assets/' + folder + '/' + id + '.webp',
     };
   })
-);
+));
 const runeCatalog = [];
 const equipmentById = new Map(equipmentCatalog.map(item => [item.id, item]));
 const equipmentKey = 'hero-equipment-v1';
