@@ -347,34 +347,46 @@ body { margin: 0; }
 .gear-slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+  gap: clamp(8px, 3vw, 18px);
 }
 .slot-group ul {
+  --slot-gap: 5px;
   display: grid;
-  gap: 4px;
-  margin: 5px 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--slot-gap);
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
 .equipment-slot {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 34px;
-  padding: 3px 6px;
-  border: 1px solid #534654;
-  border-radius: 6px;
-  background: linear-gradient(115deg, #2b2736, #211f2d);
-  font-size: .875rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 63px;
+  padding: 4px 1px;
+  border: 1px solid #665363;
+  border-radius: 7px;
+  background: linear-gradient(150deg, #302a3b, #211f2d);
+  color: #f3e3c9;
+  font-size: .8125rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .equipment-slot::before {
   content: "";
-  width: 14px;
-  height: 14px;
-  flex: none;
+  width: clamp(32px, 9vw, 44px);
+  aspect-ratio: 1;
   border: 1px dashed #a18a79;
-  border-radius: 3px;
+  border-radius: 5px;
   background: #171826;
+}
+.equipment-slot-centered {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--slot-gap)) / 2);
 }
 .gear-stock {
   padding: 8px 10px;
