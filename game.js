@@ -20,6 +20,9 @@ const equipmentTitle = document.querySelector('#equipment-title');
 const equipmentPortrait = document.querySelector('#equipment-portrait');
 const equipmentHeroName = document.querySelector('#equipment-hero-name');
 const equipmentInventory = document.querySelector('#equipment-inventory');
+const forge = document.querySelector('#forge');
+const forgeButton = document.querySelector('#forge-button');
+const forgeTitle = document.querySelector('#forge-title');
 const inventory = document.querySelector('#inventory');
 const inventoryButton = document.querySelector('#inventory-button');
 const inventoryTitle = document.querySelector('#inventory-title');
@@ -305,11 +308,12 @@ inventoryFilters.addEventListener('click', event => {
 });
 
 function showScreen(screen) {
-  for (const view of [heroes, profile, equipment, runes, inventory]) {
+  for (const view of [heroes, profile, equipment, runes, inventory, forge]) {
     view.hidden = view !== screen;
   }
-  heroesButton.setAttribute('aria-expanded', String(screen !== null && screen !== inventory));
+  heroesButton.setAttribute('aria-expanded', String([heroes, profile, equipment, runes].includes(screen)));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
+  forgeButton.setAttribute('aria-expanded', String(screen === forge));
   if (screen === equipment) {
     equipmentInventory.append(gearStock);
     gearStock.hidden = false;
@@ -338,6 +342,12 @@ inventoryButton.addEventListener('click', () => {
   const open = inventory.hidden;
   showScreen(open ? inventory : null);
   if (open) inventoryTitle.focus({ preventScroll: true });
+});
+
+forgeButton.addEventListener('click', () => {
+  const open = forge.hidden;
+  showScreen(open ? forge : null);
+  if (open) forgeTitle.focus({ preventScroll: true });
 });
 
 heroes.addEventListener('click', event => {

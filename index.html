@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=16">
-  <script src="game.js?v=11" defer></script>
+  <link rel="stylesheet" href="style.css?v=17">
+  <script src="game.js?v=12" defer></script>
 </head>
 <body>
   <div class="game">
@@ -251,13 +251,30 @@
           <ul class="item-stock" id="rune-items" aria-label="Руны"></ul>
         </section>
       </section>
+      <section class="gear-screen" id="forge" aria-labelledby="forge-title" hidden>
+        <h1 id="forge-title" tabindex="-1">Кузня</h1>
+        <button type="button" class="forge-option" aria-labelledby="forge-armor-title" aria-describedby="forge-armor-description" disabled>
+          <i class="icon shield" aria-hidden="true"></i>
+          <span>
+            <strong id="forge-armor-title">Улучшение доспехов</strong>
+            <span id="forge-armor-description">Усиливайте броню и оружие героев.</span>
+          </span>
+        </button>
+        <button type="button" class="forge-option" aria-labelledby="forge-jewelry-title" aria-describedby="forge-jewelry-description" disabled>
+          <i class="icon rune-icon" aria-hidden="true"></i>
+          <span>
+            <strong id="forge-jewelry-title">Улучшение бижутерии</strong>
+            <span id="forge-jewelry-description">Усиливайте кольца, серьги и ожерелья.</span>
+          </span>
+        </button>
+      </section>
     </main>
     <nav class="menu" aria-label="Главное меню">
       <button type="button" id="heroes-button" aria-controls="heroes hero-profile hero-equipment hero-runes" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
       <button type="button" id="inventory-button" aria-controls="inventory" aria-expanded="false"><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
       <button type="button" disabled><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
       <button type="button" disabled><i class="icon boss" aria-hidden="true"></i><span>Боссы</span></button>
-      <button type="button" disabled><i class="icon shop" aria-hidden="true"></i><span>Магазин</span></button>
+      <button type="button" id="forge-button" aria-controls="forge" aria-expanded="false"><i class="icon hammer" aria-hidden="true"></i><span>Кузня</span></button>
     </nav>
   </div>
 </body>

@@ -141,11 +141,16 @@ body { margin: 0; }
   background: radial-gradient(circle at 1px 1px, #433242 1px, transparent 1.6px),
               radial-gradient(circle at 7px 1px, #433242 1px, transparent 1.6px);
 }
-.shop::before { inset: 6px 2px 1px; border: 2px solid; border-radius: 0 0 2px 2px; }
-.shop::after {
-  inset: 1px 0 8px;
-  clip-path: polygon(17% 0, 83% 0, 100% 78%, 84% 100%, 65% 83%, 50% 100%, 35% 83%, 16% 100%, 0 78%);
-  background: repeating-linear-gradient(90deg, #ebcd97 0 3px, #ae8666 3px 6px);
+.hammer { transform: rotate(-35deg); }
+.hammer::before {
+  inset: 6px 7px 0;
+  border-radius: 1px;
+  background: currentColor;
+}
+.hammer::after {
+  inset: 2px 1px 8px;
+  border-radius: 2px;
+  background: linear-gradient(#f0d6a3, #ae8666);
 }
 
 .heroes:not([hidden]) {
@@ -531,3 +536,27 @@ button.stock-item:focus-visible,
   transform: translateX(-50%);
 }
 .equipment-slot:has(.slot-portrait)::before { visibility: hidden; }
+
+.forge-option {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 1px solid #665363;
+  border-radius: 8px;
+  color: #f3e3c9;
+  background: linear-gradient(110deg, #342b37, #242433);
+  font: inherit;
+  text-align: left;
+}
+.forge-option .icon { justify-self: center; }
+.forge-option strong,
+.forge-option span > span { display: block; }
+.forge-option span > span {
+  margin-top: 3px;
+  color: #d1c5d1;
+  font-size: .875rem;
+}
