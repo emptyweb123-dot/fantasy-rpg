@@ -560,3 +560,49 @@ button.stock-item:focus-visible,
   color: #d1c5d1;
   font-size: .875rem;
 }
+
+.stock-upgrade {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: #201824;
+  color: #ffe0a0;
+  font-size: .75rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.forge-option:enabled { cursor: pointer; }
+.forge-option:focus-visible,
+#forge-apply:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
+.forge-workbench {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+.forge-selection {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 62px;
+  border: 1px solid var(--rank-frame, #665363);
+  border-radius: 7px;
+  background: #262432;
+  color: #d1c5d1;
+  font-size: .75rem;
+}
+.forge-selection img { border-radius: 4px; }
+.forge-action { display: grid; gap: 3px; }
+.forge-action p:empty { display: none; }
+.forge-action button:enabled { cursor: pointer; border-color: #bc9568; }
+#forge-status {
+  min-height: 1.25em;
+  color: #e6d3b5;
+  font-size: .875rem;
+}
+#forge-items [aria-pressed="true"] {
+  outline: 2px solid #f6d28d;
+  outline-offset: -3px;
+}

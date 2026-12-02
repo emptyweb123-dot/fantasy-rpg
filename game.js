@@ -23,6 +23,26 @@ const equipmentInventory = document.querySelector('#equipment-inventory');
 const forge = document.querySelector('#forge');
 const forgeButton = document.querySelector('#forge-button');
 const forgeTitle = document.querySelector('#forge-title');
+const forgeUpgrade = document.querySelector('#forge-upgrade');
+const forgeUpgradeTitle = document.querySelector('#forge-upgrade-title');
+const forgeBack = document.querySelector('#forge-back');
+const forgeSelection = document.querySelector('#forge-selection');
+const forgePlaceholder = document.querySelector('#forge-slot-placeholder');
+const forgePortrait = document.querySelector('#forge-portrait');
+const forgeLevel = document.querySelector('#forge-level');
+const forgeItemName = document.querySelector('#forge-item-name');
+const forgeApply = document.querySelector('#forge-apply');
+const forgeStatus = document.querySelector('#forge-status');
+const forgeItems = document.querySelector('#forge-items');
+const forgeEmpty = document.querySelector('#forge-empty');
+const forgeCategories = {
+  armor: 'Улучшение доспехов',
+  jewelry: 'Улучшение бижутерии',
+  weapon: 'Заточка оружия',
+};
+const maxEnhancement = 16;
+let forgeCategory;
+let forgeSelected;
 const inventory = document.querySelector('#inventory');
 const inventoryButton = document.querySelector('#inventory-button');
 const inventoryTitle = document.querySelector('#inventory-title');
@@ -84,6 +104,7 @@ const equipmentCatalog = [
     const id = set.id + '-' + type.id;
     return {
       id, slots: type.slots, quantity: type.quantity,
+      category: type.id === 'sword' ? 'weapon' : folder,
       name: type.name + ' ' + set.suffix,
       rank: set.rank, bonus: set.bonus, flat: flatItemBonuses(folder, type.id, set.rank),
       image: 'assets/' + folder + '/' + id + '.webp',
@@ -101,30 +122,45 @@ const runeItems = document.querySelector('#rune-items');
 const runeEmpty = document.querySelector('#rune-empty');
 const equipmentSlots = equipment.querySelectorAll('[data-slot]');
 const heroIds = new Set(Array.from(heroes.querySelectorAll('.hero-card'), card => card.dataset.hero));
-let equipped = readEquipment();
+let { equipped, enhancements } = readEquipment();
 
 function readEquipment() {
+  const valid = [];
+  const levels = {};
   try {
     const saved = JSON.parse(localStorage.getItem(equipmentKey));
-    if (!Array.isArray(saved)) return [];
-    const valid = [];
-    for (const entry of saved) {
-      const item = equipmentById.get(entry?.item);
-      if (!item || !heroIds.has(entry.hero) || !item.slots.includes(entry.slot)) continue;
-      if (valid.some(other => other.hero === entry.hero && other.slot === entry.slot)) continue;
-      if (valid.filter(other => other.item === item.id).length >= item.quantity) continue;
-      valid.push(entry);
+    for (const item of equipmentCatalog) {
+      const stored = saved?.enhancements?.[item.id];
+      if (Array.isArray(stored)) {
+        levels[item.id] = Array.from({ length: item.quantity }, (_, copy) => {
+          const level = stored[copy];
+          return Number.isInteger(level) && level > 0 && level <= maxEnhancement ? level : 0;
+        });
+      }
     }
-    return valid;
+    const entries = Array.isArray(saved) ? saved : saved?.equipped;
+    if (Array.isArray(entries)) {
+      for (const entry of entries) {
+        const item = equipmentById.get(entry?.item);
+        if (!item || !heroIds.has(entry.hero) || !item.slots.includes(entry.slot)) continue;
+        if (valid.some(other => other.hero === entry.hero && other.slot === entry.slot)) continue;
+        const occupied = valid.filter(other => other.item === item.id).map(other => other.copy);
+        const copy = Array.isArray(saved)
+          ? Array.from({ length: item.quantity }, (_, i) => i).find(i => !occupied.includes(i))
+          : entry.copy;
+        if (!Number.isInteger(copy) || copy < 0 || copy >= item.quantity || occupied.includes(copy)) continue;
+        valid.push({ hero: entry.hero, slot: entry.slot, item: item.id, copy });
+      }
+    }
   } catch {
-    return [];
+    // Unavailable storage starts with an empty loadout and unenhanced items.
   }
+  return { equipped: valid, enhancements: levels };
 }
 
-function saveEquipment(next) {
-  equipped = next;
+function saveEquipment() {
   try {
-    localStorage.setItem(equipmentKey, JSON.stringify(next));
+    localStorage.setItem(equipmentKey, JSON.stringify({ equipped, enhancements }));
   } catch {
     // Keep changes available in the current tab if storage is unavailable.
   }
@@ -134,8 +170,32 @@ function heroEquipment(heroId) {
   return equipped.filter(entry => entry.hero === heroId);
 }
 
-function inventoryQuantity(item) {
-  return item.quantity - equipped.filter(entry => entry.item === item.id).length;
+function enhancementLevel(item, copy) {
+  return enhancements[item.id]?.[copy] ?? 0;
+}
+
+function inventoryStacks(item) {
+  const occupied = new Set(equipped.filter(entry => entry.item === item.id).map(entry => entry.copy));
+  const levels = new Map();
+  for (let copy = 0; copy < item.quantity; copy++) {
+    if (occupied.has(copy)) continue;
+    const level = enhancementLevel(item, copy);
+    const stack = levels.get(level);
+    if (stack) stack.count++;
+    else levels.set(level, { copy, level, count: 1 });
+  }
+  return [...levels.values()].sort((a, b) => b.level - a.level);
+}
+
+function itemName(item, level) {
+  return item.name + (level ? ' +' + level : '');
+}
+
+function enhancementBadge(level) {
+  const badge = document.createElement('span');
+  badge.className = 'stock-upgrade';
+  badge.textContent = '+' + level;
+  return badge;
 }
 
 function freeSlot(item, heroId) {
@@ -153,39 +213,49 @@ function itemPortrait(item, className) {
 
 function renderStock(list, empty, catalog, heroId) {
   const entries = [];
+  const selecting = list === forgeItems;
   for (const item of catalog) {
-    const count = inventoryQuantity(item);
-    if (count < 1) continue;
-    const row = document.createElement('li');
-    const card = document.createElement(heroId ? 'button' : 'div');
-    card.className = 'stock-item';
-    card.dataset.rank = item.rank;
-    if (heroId) {
-      card.type = 'button';
-      card.dataset.item = item.id;
-      card.disabled = !freeSlot(item, heroId);
-      card.setAttribute('aria-label', 'Надеть: ' + item.name + (count > 1 ? ', количество ' + count : ''));
+    for (const { copy, level, count } of inventoryStacks(item)) {
+      const row = document.createElement('li');
+      const card = document.createElement(heroId || selecting ? 'button' : 'div');
+      card.className = 'stock-item';
+      card.dataset.rank = item.rank;
+      if (heroId || selecting) {
+        card.type = 'button';
+        card.dataset.item = item.id;
+        card.dataset.copy = copy;
+        card.setAttribute('aria-label', (selecting ? 'Выбрать: ' : 'Надеть: ') +
+          itemName(item, level) + (count > 1 ? ', количество ' + count : ''));
+      }
+      if (heroId) card.disabled = !freeSlot(item, heroId);
+      if (selecting) {
+        const current = forgeSelected?.item === item.id &&
+          enhancementLevel(item, forgeSelected.copy) === level;
+        card.setAttribute('aria-pressed', String(current));
+      }
+      card.append(itemPortrait(item, 'stock-portrait'), document.createTextNode(item.name));
+      if (level) card.append(enhancementBadge(level));
+      if (count > 1) {
+        const quantity = document.createElement('span');
+        quantity.className = 'stock-quantity';
+        quantity.textContent = '×' + count;
+        card.append(quantity);
+      }
+      const strength = 10 + level;
+      if (item.bonus) {
+        const bonus = document.createElement('small');
+        bonus.textContent = '+' + numberFormat.format(item.bonus * strength / 10) + '% ко всем';
+        card.append(bonus);
+      }
+      for (const [stat, value] of Object.entries(item.flat ?? {})) {
+        const bonus = document.createElement('small');
+        bonus.textContent = '+' + numberFormat.format(value * strength / 10) + ' ' + shortStatNames[stat];
+        card.append(bonus);
+      }
+      card.title = ranks[item.rank];
+      row.append(card);
+      entries.push(row);
     }
-    card.append(itemPortrait(item, 'stock-portrait'), document.createTextNode(item.name));
-    if (count > 1) {
-      const quantity = document.createElement('span');
-      quantity.className = 'stock-quantity';
-      quantity.textContent = '×' + count;
-      card.append(quantity);
-    }
-    if (item.bonus) {
-      const bonus = document.createElement('small');
-      bonus.textContent = '+' + item.bonus + '% ко всем';
-      card.append(bonus);
-    }
-    for (const [stat, value] of Object.entries(item.flat ?? {})) {
-      const bonus = document.createElement('small');
-      bonus.textContent = '+' + value + ' ' + shortStatNames[stat];
-      card.append(bonus);
-    }
-    card.title = ranks[item.rank];
-    row.append(card);
-    entries.push(row);
   }
   list.replaceChildren(...entries);
   empty.hidden = entries.length > 0;
@@ -199,11 +269,14 @@ function renderEquipment() {
     const entry = worn.find(item => item.slot === slot.dataset.slot);
     const item = equipmentById.get(entry?.item);
     button.disabled = !item;
-    button.querySelector('.visually-hidden').textContent = item ? ' — снять: ' + item.name : ' — пусто';
+    const level = item ? enhancementLevel(item, entry.copy) : 0;
+    button.querySelector('.visually-hidden').textContent = item ? ' — снять: ' + itemName(item, level) : ' — пусто';
     slot.querySelector('.slot-portrait')?.remove();
+    slot.querySelector('.stock-upgrade')?.remove();
     if (item) {
       slot.dataset.rank = item.rank;
       slot.prepend(itemPortrait(item, 'slot-portrait'));
+      if (level) slot.append(enhancementBadge(level));
     } else {
       delete slot.dataset.rank;
     }
@@ -213,12 +286,16 @@ function renderEquipment() {
 }
 
 gearItems.addEventListener('click', event => {
-  const item = equipmentById.get(event.target.closest('[data-item]')?.dataset.item);
-  if (equipment.hidden || !item || inventoryQuantity(item) < 1) return;
+  const card = event.target.closest('[data-item]');
+  const item = equipmentById.get(card?.dataset.item);
+  if (equipment.hidden || !item) return;
+  const copy = Number(card.dataset.copy);
+  if (!inventoryStacks(item).some(stack => stack.copy === copy)) return;
   const hero = activeCard.dataset.hero;
   const slot = freeSlot(item, hero);
   if (!slot) return;
-  saveEquipment([...equipped, { hero, slot, item: item.id }]);
+  equipped = [...equipped, { hero, slot, item: item.id, copy }];
+  saveEquipment();
   renderEquipment();
   renderProgress(activeCard, readProgress(hero));
   gearStatus.textContent = item.name + ': предмет надет.';
@@ -232,7 +309,8 @@ equipment.addEventListener('click', event => {
   const hero = activeCard.dataset.hero;
   const entry = equipped.find(e => e.hero === hero && e.slot === slot);
   if (!entry) return;
-  saveEquipment(equipped.filter(e => e !== entry));
+  equipped = equipped.filter(e => e !== entry);
+  saveEquipment();
   renderEquipment();
   renderProgress(activeCard, readProgress(hero));
   gearStatus.textContent = equipmentById.get(entry.item).name + ': предмет снят.';
@@ -266,12 +344,16 @@ function statMultiplier({ level, rank }) {
 }
 
 function heroStats(heroId, state) {
-  const items = heroEquipment(heroId).map(entry => equipmentById.get(entry.item));
-  const percent = items.reduce((sum, item) => sum + item.bonus, 0);
+  const items = heroEquipment(heroId).map(entry => {
+    const item = equipmentById.get(entry.item);
+    return { item, strength: 10 + enhancementLevel(item, entry.copy) };
+  });
+  const percentTenths = items.reduce((sum, { item, strength }) => sum + item.bonus * strength, 0);
   const multiplier = statMultiplier(state);
   return Array.from(totals, total => {
-    const flat = items.reduce((sum, item) => sum + (item.flat[total.dataset.stat] ?? 0), 0);
-    const baseCents = Number(total.dataset.base) * (100 + percent) + flat * 100;
+    const flatTenths = items.reduce((sum, { item, strength }) =>
+      sum + (item.flat[total.dataset.stat] ?? 0) * strength, 0);
+    const baseCents = Number(total.dataset.base) * (1000 + percentTenths) / 10 + flatTenths * 10;
     return { base: baseCents / 100, cents: Math.round(baseCents * multiplier / 100) };
   });
 }
@@ -333,12 +415,12 @@ inventoryFilters.addEventListener('click', event => {
 });
 
 function showScreen(screen) {
-  for (const view of [heroes, profile, equipment, runes, inventory, forge]) {
+  for (const view of [heroes, profile, equipment, runes, inventory, forge, forgeUpgrade]) {
     view.hidden = view !== screen;
   }
   heroesButton.setAttribute('aria-expanded', String([heroes, profile, equipment, runes].includes(screen)));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
-  forgeButton.setAttribute('aria-expanded', String(screen === forge));
+  forgeButton.setAttribute('aria-expanded', String(screen === forge || screen === forgeUpgrade));
   if (screen === equipment) {
     equipmentInventory.append(gearStock);
     gearStock.hidden = false;
@@ -370,9 +452,81 @@ inventoryButton.addEventListener('click', () => {
 });
 
 forgeButton.addEventListener('click', () => {
-  const open = forge.hidden;
+  const open = forge.hidden && forgeUpgrade.hidden;
   showScreen(open ? forge : null);
   if (open) forgeTitle.focus({ preventScroll: true });
+});
+
+function enhancementChance(level) {
+  return level < 3 ? 100 : 70 - 5 * (level - 3);
+}
+
+function renderForge() {
+  const item = equipmentById.get(forgeSelected?.item);
+  const level = item ? enhancementLevel(item, forgeSelected.copy) : 0;
+  forgePlaceholder.hidden = Boolean(item);
+  forgePortrait.hidden = !item;
+  forgeLevel.hidden = !item;
+  if (item) {
+    forgeSelection.dataset.rank = item.rank;
+    forgePortrait.src = item.image;
+    forgeLevel.textContent = '+' + level;
+    forgeItemName.textContent = itemName(item, level);
+  } else {
+    delete forgeSelection.dataset.rank;
+    forgeItemName.textContent = '';
+  }
+  forgeApply.disabled = !item || level === maxEnhancement;
+  forgeApply.textContent = !item ? 'Улучшить' : level === maxEnhancement ? 'Максимум +16' :
+    'Улучшить до +' + (level + 1) + ' · ' + enhancementChance(level) + '%';
+  renderStock(forgeItems, forgeEmpty, equipmentCatalog.filter(entry => entry.category === forgeCategory));
+}
+
+forge.addEventListener('click', event => {
+  const option = event.target.closest('[data-forge]');
+  if (!option) return;
+  forgeCategory = option.dataset.forge;
+  forgeSelected = null;
+  forgeUpgradeTitle.textContent = forgeCategories[forgeCategory];
+  forgeStatus.textContent = 'Выберите предмет из инвентаря.';
+  renderForge();
+  showScreen(forgeUpgrade);
+  forgeUpgradeTitle.focus({ preventScroll: true });
+});
+
+forgeBack.addEventListener('click', () => {
+  showScreen(forge);
+  forge.querySelector('[data-forge="' + forgeCategory + '"]').focus();
+});
+
+forgeItems.addEventListener('click', event => {
+  const card = event.target.closest('[data-item]');
+  if (!card) return;
+  forgeSelected = { item: card.dataset.item, copy: Number(card.dataset.copy) };
+  forgeStatus.textContent = '';
+  renderForge();
+  if (forgeApply.disabled) {
+    forgeItems.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  } else {
+    forgeApply.focus();
+  }
+});
+
+forgeApply.addEventListener('click', () => {
+  if (forgeUpgrade.hidden || !forgeSelected) return;
+  const { item: id, copy } = forgeSelected;
+  const item = equipmentById.get(id);
+  const level = enhancementLevel(item, copy);
+  if (level >= maxEnhancement || equipped.some(entry => entry.item === id && entry.copy === copy)) return;
+  if (Math.random() * 100 < enhancementChance(level)) {
+    enhancements[id] ??= [];
+    enhancements[id][copy] = level + 1;
+    saveEquipment();
+    forgeStatus.textContent = 'Успех! ' + itemName(item, level + 1) + '.';
+  } else {
+    forgeStatus.textContent = 'Неудача. Уровень предмета сохранился.';
+  }
+  renderForge();
 });
 
 heroes.addEventListener('click', event => {

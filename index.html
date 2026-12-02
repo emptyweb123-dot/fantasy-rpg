@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=17">
-  <script src="game.js?v=13" defer></script>
+  <link rel="stylesheet" href="style.css?v=18">
+  <script src="game.js?v=14" defer></script>
 </head>
 <body>
   <div class="game">
@@ -253,20 +253,50 @@
       </section>
       <section class="gear-screen" id="forge" aria-labelledby="forge-title" hidden>
         <h1 id="forge-title" tabindex="-1">Кузня</h1>
-        <button type="button" class="forge-option" aria-labelledby="forge-armor-title" aria-describedby="forge-armor-description" disabled>
+        <button type="button" class="forge-option" aria-labelledby="forge-armor-title" aria-describedby="forge-armor-description" data-forge="armor" aria-controls="forge-upgrade">
           <i class="icon shield" aria-hidden="true"></i>
           <span>
             <strong id="forge-armor-title">Улучшение доспехов</strong>
-            <span id="forge-armor-description">Усиливайте броню и оружие героев.</span>
+            <span id="forge-armor-description">Усиливайте шлемы, нагрудники, перчатки, штаны и ботинки.</span>
           </span>
         </button>
-        <button type="button" class="forge-option" aria-labelledby="forge-jewelry-title" aria-describedby="forge-jewelry-description" disabled>
+        <button type="button" class="forge-option" aria-labelledby="forge-jewelry-title" aria-describedby="forge-jewelry-description" data-forge="jewelry" aria-controls="forge-upgrade">
           <i class="icon rune-icon" aria-hidden="true"></i>
           <span>
             <strong id="forge-jewelry-title">Улучшение бижутерии</strong>
             <span id="forge-jewelry-description">Усиливайте кольца, серьги и ожерелья.</span>
           </span>
         </button>
+        <button type="button" class="forge-option" aria-labelledby="forge-weapon-title" aria-describedby="forge-weapon-description" data-forge="weapon" aria-controls="forge-upgrade">
+          <i class="icon hammer" aria-hidden="true"></i>
+          <span>
+            <strong id="forge-weapon-title">Заточка оружия</strong>
+            <span id="forge-weapon-description">Усиливайте оружие героев.</span>
+          </span>
+        </button>
+      </section>
+      <section class="gear-screen" id="forge-upgrade" aria-labelledby="forge-upgrade-title" hidden>
+        <div class="gear-heading">
+          <button type="button" class="profile-back" id="forge-back">К кузне</button>
+          <h1 id="forge-upgrade-title" tabindex="-1"></h1>
+        </div>
+        <div class="forge-workbench">
+          <div id="forge-selection" class="forge-selection">
+            <span id="forge-slot-placeholder">Предмет</span>
+            <img id="forge-portrait" alt="" width="48" height="48" hidden>
+            <span id="forge-level" class="stock-upgrade" hidden></span>
+          </div>
+          <div class="forge-action">
+            <p id="forge-item-name"></p>
+            <button type="button" class="profile-action" id="forge-apply" disabled>Улучшить</button>
+          </div>
+        </div>
+        <p id="forge-status" role="status">Выберите предмет из инвентаря.</p>
+        <section class="gear-stock" aria-labelledby="forge-stock-title">
+          <h2 id="forge-stock-title">Инвентарь</h2>
+          <p id="forge-empty">Подходящих предметов нет</p>
+          <ul class="item-stock" id="forge-items"></ul>
+        </section>
       </section>
     </main>
     <nav class="menu" aria-label="Главное меню">
@@ -274,7 +304,7 @@
       <button type="button" id="inventory-button" aria-controls="inventory" aria-expanded="false"><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
       <button type="button" disabled><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
       <button type="button" disabled><i class="icon boss" aria-hidden="true"></i><span>Боссы</span></button>
-      <button type="button" id="forge-button" aria-controls="forge" aria-expanded="false"><i class="icon hammer" aria-hidden="true"></i><span>Кузня</span></button>
+      <button type="button" id="forge-button" aria-controls="forge forge-upgrade" aria-expanded="false"><i class="icon hammer" aria-hidden="true"></i><span>Кузня</span></button>
     </nav>
   </div>
 </body>
