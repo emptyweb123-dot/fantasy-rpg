@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=13">
-  <script src="game.js?v=7" defer></script>
+  <link rel="stylesheet" href="style.css?v=14">
+  <script src="game.js?v=8" defer></script>
 </head>
 <body>
   <div class="game">
@@ -164,11 +164,11 @@
         </div>
         <button type="button" class="profile-action" id="hero-upgrade" disabled>Повысить уровень</button>
         <dl class="hero-stats" aria-label="Характеристики">
-          <div><dt>Здоровье</dt><dd>1000 <span class="hero-total" data-base="1000">(1000)</span></dd></div>
-          <div><dt>Физическая атака</dt><dd>250 <span class="hero-total" data-base="250">(250)</span></dd></div>
-          <div><dt>Магическая атака</dt><dd>250 <span class="hero-total" data-base="250">(250)</span></dd></div>
-          <div><dt>Физическая защита</dt><dd>150 <span class="hero-total" data-base="150">(150)</span></dd></div>
-          <div><dt>Магическая защита</dt><dd>150 <span class="hero-total" data-base="150">(150)</span></dd></div>
+          <div><dt>Здоровье</dt><dd><span class="hero-base">1000</span> <span class="hero-total" data-base="1000">(1000)</span></dd></div>
+          <div><dt>Физическая атака</dt><dd><span class="hero-base">250</span> <span class="hero-total" data-base="250">(250)</span></dd></div>
+          <div><dt>Магическая атака</dt><dd><span class="hero-base">250</span> <span class="hero-total" data-base="250">(250)</span></dd></div>
+          <div><dt>Физическая защита</dt><dd><span class="hero-base">150</span> <span class="hero-total" data-base="150">(150)</span></dd></div>
+          <div><dt>Магическая защита</dt><dd><span class="hero-base">150</span> <span class="hero-total" data-base="150">(150)</span></dd></div>
         </dl>
         <div class="hero-actions">
           <button type="button" class="profile-action" id="equipment-button" aria-controls="hero-equipment">Снаряжение</button>
@@ -200,14 +200,15 @@
           <div class="slot-group">
             <h2>Украшения</h2>
             <ul>
-              <li class="equipment-slot">Серьга 1<span class="visually-hidden"> — пусто</span></li>
-              <li class="equipment-slot">Серьга 2<span class="visually-hidden"> — пусто</span></li>
-              <li class="equipment-slot equipment-slot-centered">Ожерелье<span class="visually-hidden"> — пусто</span></li>
-              <li class="equipment-slot">Кольцо 1<span class="visually-hidden"> — пусто</span></li>
-              <li class="equipment-slot">Кольцо 2<span class="visually-hidden"> — пусто</span></li>
+              <li class="equipment-slot" data-slot="earring-1"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Серьга 1</span><span class="visually-hidden"> — пусто</span></button></li>
+              <li class="equipment-slot" data-slot="earring-2"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Серьга 2</span><span class="visually-hidden"> — пусто</span></button></li>
+              <li class="equipment-slot equipment-slot-centered" data-slot="necklace"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Ожерелье</span><span class="visually-hidden"> — пусто</span></button></li>
+              <li class="equipment-slot" data-slot="ring-1"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Кольцо 1</span><span class="visually-hidden"> — пусто</span></button></li>
+              <li class="equipment-slot" data-slot="ring-2"><button type="button" class="gear-slot-button" disabled><span class="slot-label">Кольцо 2</span><span class="visually-hidden"> — пусто</span></button></li>
             </ul>
           </div>
         </div>
+        <p id="gear-status" class="visually-hidden" role="status"></p>
         <div id="equipment-inventory"></div>
       </section>
       <section class="gear-screen" id="hero-runes" aria-labelledby="runes-title" hidden>
@@ -240,11 +241,14 @@
         </div>
         <section class="gear-stock" id="gear-stock" aria-labelledby="gear-stock-title">
           <h2 id="gear-stock-title">Снаряжение</h2>
-          <p>Предметов пока нет</p>
+          <p id="gear-help" hidden>Нажмите на предмет, чтобы надеть его, или на занятую ячейку, чтобы снять.</p>
+          <p id="gear-empty">Предметов пока нет</p>
+          <ul class="item-stock" id="gear-items" aria-label="Предметы снаряжения"></ul>
         </section>
         <section class="gear-stock" id="rune-stock" aria-labelledby="rune-stock-title" hidden>
           <h2 id="rune-stock-title">Руны</h2>
-          <p>Рун пока нет</p>
+          <p id="rune-empty">Рун пока нет</p>
+          <ul class="item-stock" id="rune-items" aria-label="Руны"></ul>
         </section>
       </section>
     </main>

@@ -37,6 +37,151 @@ let inventoryCategory = 'gear-stock';
 let activeCard;
 let rosterScroll = 0;
 
+const equipmentCatalog = [
+  { id: 'plain-earring', name: 'Серьга', rank: 0, quantity: 2, bonus: 2, symbol: '♢', slots: ['earring-1', 'earring-2'] },
+  { id: 'plain-ring', name: 'Кольцо', rank: 0, quantity: 2, bonus: 2, symbol: '◉', slots: ['ring-1', 'ring-2'] },
+  { id: 'plain-necklace', name: 'Ожерелье', rank: 0, quantity: 1, bonus: 2, symbol: '❖', slots: ['necklace'] },
+];
+const runeCatalog = [];
+const equipmentById = new Map(equipmentCatalog.map(item => [item.id, item]));
+const equipmentKey = 'hero-equipment-v1';
+const gearItems = document.querySelector('#gear-items');
+const gearEmpty = document.querySelector('#gear-empty');
+const gearHelp = document.querySelector('#gear-help');
+const gearStatus = document.querySelector('#gear-status');
+const runeItems = document.querySelector('#rune-items');
+const runeEmpty = document.querySelector('#rune-empty');
+const equipmentSlots = equipment.querySelectorAll('[data-slot]');
+const heroIds = new Set(Array.from(heroes.querySelectorAll('.hero-card'), card => card.dataset.hero));
+let equipped = readEquipment();
+
+function readEquipment() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(equipmentKey));
+    if (!Array.isArray(saved)) return [];
+    const valid = [];
+    for (const entry of saved) {
+      const item = equipmentById.get(entry?.item);
+      if (!item || !heroIds.has(entry.hero) || !item.slots.includes(entry.slot)) continue;
+      if (valid.some(other => other.hero === entry.hero && other.slot === entry.slot)) continue;
+      if (valid.filter(other => other.item === item.id).length >= item.quantity) continue;
+      valid.push(entry);
+    }
+    return valid;
+  } catch {
+    return [];
+  }
+}
+
+function saveEquipment(next) {
+  equipped = next;
+  try {
+    localStorage.setItem(equipmentKey, JSON.stringify(next));
+  } catch {
+    // Keep changes available in the current tab if storage is unavailable.
+  }
+}
+
+function heroEquipment(heroId) {
+  return equipped.filter(entry => entry.hero === heroId);
+}
+
+function inventoryQuantity(item) {
+  return item.quantity - equipped.filter(entry => entry.item === item.id).length;
+}
+
+function freeSlot(item, heroId) {
+  const worn = heroEquipment(heroId);
+  return item.slots.find(slot => !worn.some(entry => entry.slot === slot));
+}
+
+function renderStock(list, empty, catalog, heroId) {
+  const entries = [];
+  for (const item of catalog) {
+    const count = inventoryQuantity(item);
+    if (count < 1) continue;
+    const row = document.createElement('li');
+    const card = document.createElement(heroId ? 'button' : 'div');
+    card.className = 'stock-item';
+    card.dataset.rank = item.rank;
+    if (heroId) {
+      card.type = 'button';
+      card.dataset.item = item.id;
+      card.disabled = !freeSlot(item, heroId);
+      card.setAttribute('aria-label', 'Надеть: ' + item.name + (count > 1 ? ', количество ' + count : ''));
+    }
+    const symbol = document.createElement('span');
+    symbol.className = 'stock-symbol';
+    symbol.setAttribute('aria-hidden', 'true');
+    symbol.textContent = item.symbol;
+    card.append(symbol, document.createTextNode(item.name));
+    if (count > 1) {
+      const quantity = document.createElement('span');
+      quantity.className = 'stock-quantity';
+      quantity.textContent = '×' + count;
+      card.append(quantity);
+    }
+    if (item.bonus) {
+      const bonus = document.createElement('small');
+      bonus.textContent = '+' + item.bonus + '% ко всем';
+      card.append(bonus);
+    }
+    card.title = ranks[item.rank];
+    row.append(card);
+    entries.push(row);
+  }
+  list.replaceChildren(...entries);
+  empty.hidden = entries.length > 0;
+}
+
+function renderEquipment() {
+  const heroId = activeCard.dataset.hero;
+  const worn = heroEquipment(heroId);
+  for (const slot of equipmentSlots) {
+    const button = slot.querySelector('button');
+    const entry = worn.find(item => item.slot === slot.dataset.slot);
+    const item = equipmentById.get(entry?.item);
+    button.disabled = !item;
+    button.querySelector('.visually-hidden').textContent = item ? ' — снять предмет' : ' — пусто';
+    if (item) {
+      slot.dataset.rank = item.rank;
+      slot.dataset.symbol = item.symbol;
+    } else {
+      delete slot.dataset.rank;
+      delete slot.dataset.symbol;
+    }
+  }
+  gearHelp.hidden = false;
+  renderStock(gearItems, gearEmpty, equipmentCatalog, heroId);
+}
+
+gearItems.addEventListener('click', event => {
+  const item = equipmentById.get(event.target.closest('[data-item]')?.dataset.item);
+  if (equipment.hidden || !item || inventoryQuantity(item) < 1) return;
+  const hero = activeCard.dataset.hero;
+  const slot = freeSlot(item, hero);
+  if (!slot) return;
+  saveEquipment([...equipped, { hero, slot, item: item.id }]);
+  renderEquipment();
+  renderProgress(activeCard, readProgress(hero));
+  gearStatus.textContent = item.name + ': предмет надет.';
+  equipment.querySelector('[data-slot="' + slot + '"] button').focus({ preventScroll: true });
+});
+
+equipment.addEventListener('click', event => {
+  const button = event.target.closest('.gear-slot-button');
+  if (!button || button.disabled) return;
+  const slot = button.closest('[data-slot]').dataset.slot;
+  const hero = activeCard.dataset.hero;
+  const entry = equipped.find(e => e.hero === hero && e.slot === slot);
+  if (!entry) return;
+  saveEquipment(equipped.filter(e => e !== entry));
+  renderEquipment();
+  renderProgress(activeCard, readProgress(hero));
+  gearStatus.textContent = equipmentById.get(entry.item).name + ': предмет снят.';
+  gearItems.querySelector('[data-item="' + entry.item + '"]').focus({ preventScroll: true });
+});
+
 function readProgress(id) {
   if (inMemory.has(id)) return inMemory.get(id);
   try {
@@ -63,25 +208,34 @@ function statMultiplier({ level, rank }) {
   return 100 + level - 1 + rank * 15;
 }
 
-function renderCard(card, state) {
+function heroStats(heroId, state) {
+  const bonus = heroEquipment(heroId).reduce((sum, entry) => sum + equipmentById.get(entry.item).bonus, 0);
+  return Array.from(totals, total => {
+    const base = Number(total.dataset.base) * (100 + bonus) / 100;
+    const cents = Math.round(base * statMultiplier(state));
+    return { base, cents };
+  });
+}
+
+function renderCard(card, state, stats = heroStats(card.dataset.hero, state)) {
   const { level, rank } = state;
   card.dataset.rank = rank;
   card.querySelector('.hero-card-rank').textContent = ranks[rank];
   card.querySelector('.hero-card-level').textContent = 'Уровень ' + level;
-  const baseSum = Array.from(totals).reduce((sum, total) => sum + Number(total.dataset.base), 0);
-  const power = baseSum * statMultiplier(state) / 100;
+  const power = stats.reduce((sum, stat) => sum + stat.cents, 0) / 100;
   card.querySelector('.hero-card-power-value').textContent = numberFormat.format(power);
 }
 
 function renderProgress(card, state) {
   const { level, rank } = state;
-  renderCard(card, state);
+  const stats = heroStats(card.dataset.hero, state);
+  renderCard(card, state, stats);
   portrait.dataset.rank = rank;
   progress.textContent = ranks[rank] + ' · Уровень ' + level;
-  const multiplier = statMultiplier(state);
-  for (const total of totals) {
-    total.textContent = '(' + numberFormat.format(Number(total.dataset.base) * multiplier / 100) + ')';
-  }
+  totals.forEach((total, i) => {
+    total.previousElementSibling.textContent = numberFormat.format(stats[i].base);
+    total.textContent = '(' + numberFormat.format(stats[i].cents / 100) + ')';
+  });
   const finished = rank === ranks.length - 1;
   upgrade.disabled = finished;
   upgrade.textContent = finished ? 'Максимальный уровень' :
@@ -128,13 +282,18 @@ function showScreen(screen) {
   if (screen === equipment) {
     equipmentInventory.append(gearStock);
     gearStock.hidden = false;
+    renderEquipment();
   }
   if (screen === runes) {
     runeInventory.append(runeStock);
     runeStock.hidden = false;
+    renderStock(runeItems, runeEmpty, runeCatalog);
   }
   if (screen === inventory) {
     inventory.append(gearStock, runeStock);
+    gearHelp.hidden = true;
+    renderStock(gearItems, gearEmpty, equipmentCatalog);
+    renderStock(runeItems, runeEmpty, runeCatalog);
     showInventoryCategory(inventoryCategory);
   }
   screenArea.scrollTop = 0;
