@@ -10,7 +10,7 @@ const upgrade = document.querySelector('#hero-upgrade');
 const totals = profile.querySelectorAll('.hero-total');
 const caps = [100, 500, 1000];
 const ranks = ['Обычный', 'Редкий', 'Эпический', 'Мифический'];
-const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2, useGrouping: false });
+const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0, useGrouping: false });
 const inMemory = new Map();
 const screenArea = document.querySelector('main');
 const equipment = document.querySelector('#hero-equipment');
@@ -80,7 +80,7 @@ const itemSets = [
   { id: 'ember', suffix: 'Пламени', rank: 3, bonus: 35 },
 ];
 const defenseByRank = [25, 50, 100, 250];
-const healthByRank = [100, 250, 1000, 2500];
+const healthByRank = [300, 800, 2500, 7000];
 const attackByRank = [250, 500, 1500, 3000];
 const shortStatNames = {
   health: 'здоровья',
@@ -402,7 +402,7 @@ function heroStats(heroId, state) {
     const flatTenths = items.reduce((sum, { item, strength }) =>
       sum + (item.flat?.[stat] ?? 0) * strength, 0);
     const baseCents = Number(total.dataset.base) * (1000 + percentTenths + runePercentTenths) / 10 + flatTenths * 10;
-    return { base: baseCents / 100, cents: Math.round(baseCents * multiplier / 100) };
+    return { base: baseCents / 100, total: Math.round(baseCents * multiplier / 10000) };
   });
 }
 
@@ -411,7 +411,7 @@ function renderCard(card, state, stats = heroStats(card.dataset.hero, state)) {
   card.dataset.rank = rank;
   card.querySelector('.hero-card-rank').textContent = ranks[rank];
   card.querySelector('.hero-card-level').textContent = 'Уровень ' + level;
-  const power = stats.reduce((sum, stat) => sum + stat.cents, 0) / 100;
+  const power = stats.reduce((sum, stat) => sum + stat.total, 0);
   card.querySelector('.hero-card-power-value').textContent = numberFormat.format(power);
 }
 
@@ -423,7 +423,7 @@ function renderProgress(card, state) {
   progress.textContent = ranks[rank] + ' · Уровень ' + level;
   totals.forEach((total, i) => {
     total.previousElementSibling.textContent = numberFormat.format(stats[i].base);
-    total.textContent = '(' + numberFormat.format(stats[i].cents / 100) + ')';
+    total.textContent = '(' + numberFormat.format(stats[i].total) + ')';
   });
   const finished = rank === ranks.length - 1;
   upgrade.disabled = finished;
