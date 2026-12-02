@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=11">
-  <script src="game.js?v=5" defer></script>
+  <link rel="stylesheet" href="style.css?v=12">
+  <script src="game.js?v=6" defer></script>
 </head>
 <body>
   <div class="game">
@@ -172,7 +172,7 @@
         </dl>
         <div class="hero-actions">
           <button type="button" class="profile-action" id="equipment-button" aria-controls="hero-equipment">Снаряжение</button>
-          <button type="button" class="profile-action" disabled>Руны</button>
+          <button type="button" class="profile-action" id="runes-button" aria-controls="hero-runes">Руны</button>
           <button type="button" class="profile-action" disabled>Скиллы</button>
         </div>
       </section>
@@ -210,16 +210,38 @@
         </div>
         <div id="equipment-inventory"></div>
       </section>
+      <section class="gear-screen" id="hero-runes" aria-labelledby="runes-title" hidden>
+        <div class="gear-heading">
+          <button type="button" class="profile-back" id="runes-back">К герою</button>
+          <h1 id="runes-title" tabindex="-1">Руны</h1>
+        </div>
+        <div class="gear-hero">
+          <img id="runes-portrait" alt="" width="30" height="40" data-rank="0">
+          <strong id="runes-hero-name"></strong>
+        </div>
+        <ul class="rune-slots" aria-label="Ячейки рун">
+          <li class="equipment-slot">Руна 1<span class="visually-hidden"> — пусто</span></li>
+          <li class="equipment-slot">Руна 2<span class="visually-hidden"> — пусто</span></li>
+          <li class="equipment-slot">Руна 3<span class="visually-hidden"> — пусто</span></li>
+          <li class="equipment-slot">Руна 4<span class="visually-hidden"> — пусто</span></li>
+          <li class="equipment-slot">Руна 5<span class="visually-hidden"> — пусто</span></li>
+        </ul>
+        <div id="hero-rune-inventory"></div>
+      </section>
       <section class="gear-screen" id="inventory" aria-labelledby="inventory-title" hidden>
         <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
         <section class="gear-stock" id="gear-stock" aria-labelledby="gear-stock-title">
           <h2 id="gear-stock-title">Снаряжение</h2>
           <p>Предметов пока нет</p>
         </section>
+        <section class="gear-stock" id="rune-stock" aria-labelledby="rune-stock-title">
+          <h2 id="rune-stock-title">Руны</h2>
+          <p>Рун пока нет</p>
+        </section>
       </section>
     </main>
     <nav class="menu" aria-label="Главное меню">
-      <button type="button" id="heroes-button" aria-controls="heroes hero-profile hero-equipment" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
+      <button type="button" id="heroes-button" aria-controls="heroes hero-profile hero-equipment hero-runes" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
       <button type="button" id="inventory-button" aria-controls="inventory" aria-expanded="false"><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
       <button type="button" disabled><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
       <button type="button" disabled><i class="icon boss" aria-hidden="true"></i><span>Боссы</span></button>

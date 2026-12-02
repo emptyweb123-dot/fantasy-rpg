@@ -24,6 +24,14 @@ const inventory = document.querySelector('#inventory');
 const inventoryButton = document.querySelector('#inventory-button');
 const inventoryTitle = document.querySelector('#inventory-title');
 const gearStock = document.querySelector('#gear-stock');
+const runes = document.querySelector('#hero-runes');
+const runesButton = document.querySelector('#runes-button');
+const runesBack = document.querySelector('#runes-back');
+const runesTitle = document.querySelector('#runes-title');
+const runesPortrait = document.querySelector('#runes-portrait');
+const runesHeroName = document.querySelector('#runes-hero-name');
+const runeInventory = document.querySelector('#hero-rune-inventory');
+const runeStock = document.querySelector('#rune-stock');
 let activeCard;
 let rosterScroll = 0;
 
@@ -95,13 +103,14 @@ upgrade.addEventListener('click', () => {
 });
 
 function showScreen(screen) {
-  for (const view of [heroes, profile, equipment, inventory]) {
+  for (const view of [heroes, profile, equipment, runes, inventory]) {
     view.hidden = view !== screen;
   }
   heroesButton.setAttribute('aria-expanded', String(screen !== null && screen !== inventory));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
   if (screen === equipment) equipmentInventory.append(gearStock);
-  if (screen === inventory) inventory.append(gearStock);
+  if (screen === runes) runeInventory.append(runeStock);
+  if (screen === inventory) inventory.append(gearStock, runeStock);
   screenArea.scrollTop = 0;
 }
 
@@ -145,4 +154,17 @@ equipmentButton.addEventListener('click', () => {
 equipmentBack.addEventListener('click', () => {
   showScreen(profile);
   equipmentButton.focus();
+});
+
+runesButton.addEventListener('click', () => {
+  runesPortrait.src = portrait.src;
+  runesPortrait.dataset.rank = portrait.dataset.rank;
+  runesHeroName.textContent = title.textContent;
+  showScreen(runes);
+  runesTitle.focus({ preventScroll: true });
+});
+
+runesBack.addEventListener('click', () => {
+  showScreen(profile);
+  runesButton.focus();
 });

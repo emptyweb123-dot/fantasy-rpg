@@ -409,3 +409,19 @@ body { margin: 0; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.rune-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rune-slots .equipment-slot {
+  border-color: #685883;
+  background: linear-gradient(150deg, #342c48, #242039);
+}
+.rune-slots .equipment-slot::before { border-color: #a591c6; }
+#runes-button:enabled { cursor: pointer; border-color: #bc9568; }
+#runes-button:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
