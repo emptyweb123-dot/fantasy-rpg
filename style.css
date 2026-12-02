@@ -172,7 +172,7 @@ body { margin: 0; }
   border: 1px solid #b28e65;
   border-radius: 6px;
 }
-.hero-card figcaption {
+.hero-card .hero-name {
   color: #f3e3c9;
   font-size: 1rem;
   font-weight: 650;
@@ -183,3 +183,79 @@ body { margin: 0; }
   border-color: #bf9a69;
   background: linear-gradient(#494052, #2b2939);
 }
+
+.hero-card {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-card:hover,
+.hero-card:focus-visible { border-color: #f6d28d; }
+.hero-card:focus-visible,
+.profile-back:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
+
+.hero-profile:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+.profile-back,
+.profile-action {
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid #795e59;
+  border-radius: 7px;
+  color: #f3e3c9;
+  background: linear-gradient(#3c3446, #292637);
+  font: 600 .9rem system-ui, sans-serif;
+}
+.profile-back {
+  justify-self: start;
+  cursor: pointer;
+}
+.profile-summary {
+  display: grid;
+  grid-template-columns: 57px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+}
+.profile-summary img {
+  width: 57px;
+  height: 76px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid #b28e65;
+  border-radius: 6px;
+}
+.profile-summary h1 {
+  margin: 0 0 4px;
+  color: #f3e3c9;
+  font-size: 1.25rem;
+}
+.profile-summary p { margin: 0; color: #d8ccd0; font-size: .94rem; }
+.hero-stats {
+  margin: 0;
+  padding: 3px 12px;
+  border: 1px solid #b28e65;
+  border-radius: 9px;
+  background: #262432;
+}
+.hero-stats div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px 0;
+}
+.hero-stats div + div { border-top: 1px solid #4d4252; }
+.hero-stats dd {
+  margin: 0;
+  color: #f6d28d;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hero-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.hero-actions button { padding-inline: 2px; }

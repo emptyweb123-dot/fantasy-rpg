@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=5">
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script src="game.js?v=2" defer></script>
 </head>
 <body>
   <div class="game">
@@ -19,58 +19,81 @@
     </header>
     <main aria-label="Главный экран">
       <section class="heroes" id="heroes" aria-label="Герои" hidden>
-        <figure class="hero-card">
+        <button type="button" class="hero-card" data-description="Рыцарь в стальных доспехах, закалённый в походах.">
           <img src="assets/darian.webp" alt="" width="480" height="600">
-          <figcaption>Дариан</figcaption>
-        </figure>
-        <figure class="hero-card">
+          <span class="hero-name">Дариан</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Колдунья, владеющая магией льда.">
           <img src="assets/elara.webp" alt="" width="480" height="600">
-          <figcaption>Элара</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/silvan.webp" alt="Лесной эльф" width="384" height="384">
-          <figcaption>Сильван</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/grum.webp" alt="Тролль" width="384" height="384">
-          <figcaption>Грум</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/brokk.webp" alt="Гном" width="384" height="384">
-          <figcaption>Брокк</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/karga.webp" alt="Орчиха" width="384" height="384">
-          <figcaption>Карга</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/obsidian.webp" alt="Каменный голем" width="384" height="384">
-          <figcaption>Обсидиан</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/morrak.webp" alt="Трёхглазый демон с бараньими рогами" width="384" height="384">
-          <figcaption>Моррак</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/chitin.webp" alt="Четырёхглазый монстр с хитиновым панцирем" width="384" height="384">
-          <figcaption>Хитин</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/thornfang.webp" alt="Трёхглазый лесной монстр с ветвистыми рогами" width="384" height="384">
-          <figcaption>Шипоклык</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/abyssal.webp" alt="Четырёхглазый монстр с рогами-плавниками" width="384" height="384">
-          <figcaption>Бездна</figcaption>
-        </figure>
-        <figure class="hero-card">
-          <img src="assets/cindermaw.webp" alt="Трёхглазый лавовый монстр с обсидиановыми рогами" width="384" height="384">
-          <figcaption>Пеплоглот</figcaption>
-        </figure>
+          <span class="hero-name">Элара</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Лесной эльф и меткий лучник.">
+          <img src="assets/silvan.webp" alt="" width="384" height="384">
+          <span class="hero-name">Сильван</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Могучий тролль из туманных болот.">
+          <img src="assets/grum.webp" alt="" width="384" height="384">
+          <span class="hero-name">Грум</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Гном-кузнец с огненно-рыжей бородой.">
+          <img src="assets/brokk.webp" alt="" width="384" height="384">
+          <span class="hero-name">Брокк</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Орочья воительница в тяжёлых доспехах.">
+          <img src="assets/karga.webp" alt="" width="384" height="384">
+          <span class="hero-name">Карга</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Каменный голем со светящимися трещинами.">
+          <img src="assets/obsidian.webp" alt="" width="384" height="384">
+          <span class="hero-name">Обсидиан</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Трёхглазый демон с изогнутыми бараньими рогами.">
+          <img src="assets/morrak.webp" alt="" width="384" height="384">
+          <span class="hero-name">Моррак</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Четырёхглазый монстр в синем хитиновом панцире.">
+          <img src="assets/chitin.webp" alt="" width="384" height="384">
+          <span class="hero-name">Хитин</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Лесное чудовище с ветвистыми рогами и тремя глазами.">
+          <img src="assets/thornfang.webp" alt="" width="384" height="384">
+          <span class="hero-name">Шипоклык</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Четырёхглазая тварь из глубин с рогами-плавниками.">
+          <img src="assets/abyssal.webp" alt="" width="384" height="384">
+          <span class="hero-name">Бездна</span>
+        </button>
+        <button type="button" class="hero-card" data-description="Трёхглазый лавовый зверь с обсидиановыми рогами.">
+          <img src="assets/cindermaw.webp" alt="" width="384" height="384">
+          <span class="hero-name">Пеплоглот</span>
+        </button>
+      </section>
+      <section class="hero-profile" id="hero-profile" aria-labelledby="hero-title" hidden>
+        <button type="button" class="profile-back" id="hero-back">К героям</button>
+        <div class="profile-summary">
+          <img id="hero-portrait" alt="" width="57" height="76">
+          <div>
+            <h1 id="hero-title" tabindex="-1"></h1>
+            <p id="hero-description"></p>
+          </div>
+        </div>
+        <button type="button" class="profile-action" disabled>Повысить уровень</button>
+        <dl class="hero-stats" aria-label="Характеристики">
+          <div><dt>Здоровье</dt><dd>1000</dd></div>
+          <div><dt>Физическая атака</dt><dd>250</dd></div>
+          <div><dt>Магическая атака</dt><dd>250</dd></div>
+          <div><dt>Физическая защита</dt><dd>150</dd></div>
+          <div><dt>Магическая защита</dt><dd>150</dd></div>
+        </dl>
+        <div class="hero-actions">
+          <button type="button" class="profile-action" disabled>Снаряжение</button>
+          <button type="button" class="profile-action" disabled>Руны</button>
+          <button type="button" class="profile-action" disabled>Скиллы</button>
+        </div>
       </section>
     </main>
     <nav class="menu" aria-label="Главное меню">
-      <button type="button" id="heroes-button" aria-controls="heroes" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
+      <button type="button" id="heroes-button" aria-controls="heroes hero-profile" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
       <button type="button" disabled><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
       <button type="button" disabled><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
       <button type="button" disabled><i class="icon boss" aria-hidden="true"></i><span>Боссы</span></button>
