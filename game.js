@@ -59,6 +59,23 @@ const itemSets = [
   { id: 'twilight', suffix: 'Сумерек', rank: 2, bonus: 15 },
   { id: 'ember', suffix: 'Пламени', rank: 3, bonus: 35 },
 ];
+const defenseByRank = [25, 50, 100, 250];
+const healthByRank = [100, 250, 1000, 2500];
+const attackByRank = [50, 100, 150, 300];
+const shortStatNames = {
+  health: 'здоровья',
+  physicalAttack: 'физ. атаки',
+  magicAttack: 'маг. атаки',
+  physicalDefense: 'физ. защиты',
+  magicDefense: 'маг. защиты',
+};
+
+function flatItemBonuses(folder, type, rank) {
+  if (folder === 'jewelry') return { health: healthByRank[rank], magicDefense: defenseByRank[rank] };
+  if (type === 'sword') return { physicalAttack: attackByRank[rank], magicAttack: attackByRank[rank] };
+  return { physicalDefense: defenseByRank[rank] };
+}
+
 const equipmentCatalog = [
   { folder: 'jewelry', types: jewelryTypes },
   { folder: 'armor', types: armorTypes },
@@ -68,7 +85,8 @@ const equipmentCatalog = [
     return {
       id, slots: type.slots, quantity: type.quantity,
       name: type.name + ' ' + set.suffix,
-      rank: set.rank, bonus: set.bonus, image: 'assets/' + folder + '/' + id + '.webp',
+      rank: set.rank, bonus: set.bonus, flat: flatItemBonuses(folder, type.id, set.rank),
+      image: 'assets/' + folder + '/' + id + '.webp',
     };
   })
 ));
@@ -160,6 +178,11 @@ function renderStock(list, empty, catalog, heroId) {
       bonus.textContent = '+' + item.bonus + '% ко всем';
       card.append(bonus);
     }
+    for (const [stat, value] of Object.entries(item.flat ?? {})) {
+      const bonus = document.createElement('small');
+      bonus.textContent = '+' + value + ' ' + shortStatNames[stat];
+      card.append(bonus);
+    }
     card.title = ranks[item.rank];
     row.append(card);
     entries.push(row);
@@ -243,11 +266,13 @@ function statMultiplier({ level, rank }) {
 }
 
 function heroStats(heroId, state) {
-  const bonus = heroEquipment(heroId).reduce((sum, entry) => sum + equipmentById.get(entry.item).bonus, 0);
+  const items = heroEquipment(heroId).map(entry => equipmentById.get(entry.item));
+  const percent = items.reduce((sum, item) => sum + item.bonus, 0);
+  const multiplier = statMultiplier(state);
   return Array.from(totals, total => {
-    const base = Number(total.dataset.base) * (100 + bonus) / 100;
-    const cents = Math.round(base * statMultiplier(state));
-    return { base, cents };
+    const flat = items.reduce((sum, item) => sum + (item.flat[total.dataset.stat] ?? 0), 0);
+    const baseCents = Number(total.dataset.base) * (100 + percent) + flat * 100;
+    return { base: baseCents / 100, cents: Math.round(baseCents * multiplier / 100) };
   });
 }
 

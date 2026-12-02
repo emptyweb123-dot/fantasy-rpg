@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
   <link rel="stylesheet" href="style.css?v=17">
-  <script src="game.js?v=12" defer></script>
+  <script src="game.js?v=13" defer></script>
 </head>
 <body>
   <div class="game">
@@ -164,11 +164,11 @@
         </div>
         <button type="button" class="profile-action" id="hero-upgrade" disabled>Повысить уровень</button>
         <dl class="hero-stats" aria-label="Характеристики">
-          <div><dt>Здоровье</dt><dd><span class="hero-base">1000</span> <span class="hero-total" data-base="1000">(1000)</span></dd></div>
-          <div><dt>Физическая атака</dt><dd><span class="hero-base">250</span> <span class="hero-total" data-base="250">(250)</span></dd></div>
-          <div><dt>Магическая атака</dt><dd><span class="hero-base">250</span> <span class="hero-total" data-base="250">(250)</span></dd></div>
-          <div><dt>Физическая защита</dt><dd><span class="hero-base">150</span> <span class="hero-total" data-base="150">(150)</span></dd></div>
-          <div><dt>Магическая защита</dt><dd><span class="hero-base">150</span> <span class="hero-total" data-base="150">(150)</span></dd></div>
+          <div><dt>Здоровье</dt><dd><span class="hero-base">1000</span> <span class="hero-total" data-stat="health" data-base="1000">(1000)</span></dd></div>
+          <div><dt>Физическая атака</dt><dd><span class="hero-base">250</span> <span class="hero-total" data-stat="physicalAttack" data-base="250">(250)</span></dd></div>
+          <div><dt>Магическая атака</dt><dd><span class="hero-base">250</span> <span class="hero-total" data-stat="magicAttack" data-base="250">(250)</span></dd></div>
+          <div><dt>Физическая защита</dt><dd><span class="hero-base">150</span> <span class="hero-total" data-stat="physicalDefense" data-base="150">(150)</span></dd></div>
+          <div><dt>Магическая защита</dt><dd><span class="hero-base">150</span> <span class="hero-total" data-stat="magicDefense" data-base="150">(150)</span></dd></div>
         </dl>
         <div class="hero-actions">
           <button type="button" class="profile-action" id="equipment-button" aria-controls="hero-equipment">Снаряжение</button>
