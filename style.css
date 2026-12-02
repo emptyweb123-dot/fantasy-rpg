@@ -146,36 +146,34 @@ body { margin: 0; }
 .heroes:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 9px;
-  padding: 12px;
+  gap: 6px;
+  padding: 8px;
 }
 .hero-card {
   display: grid;
-  grid-template-columns: 57px minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   min-width: 0;
   margin: 0;
-  padding: 8px;
-  border: 1px solid #b28e65;
-  border-radius: 9px;
-  background: linear-gradient(105deg, #3a2e35, #262432);
-  box-shadow: 0 4px 14px #12131c99;
+  padding: 5px 9px 5px 5px;
+  border: 1px solid #554b59;
+  border-radius: 8px;
+  background: linear-gradient(105deg, #342b37, #242433 82%);
 }
 .hero-card img {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
+  width: 48px;
+  height: 64px;
   object-fit: cover;
   object-position: center 18%;
-  border: 1px solid #b28e65;
-  border-radius: 6px;
+  border-radius: 5px;
 }
 .hero-card .hero-name {
   color: #f3e3c9;
   font-size: 1rem;
   font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .menu button:enabled { cursor: pointer; }
 .menu button:focus-visible { outline: 2px solid #f6d28d; outline-offset: -3px; }
@@ -279,27 +277,36 @@ body { margin: 0; }
 
 .hero-card-details {
   display: grid;
-  gap: 5px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 7px;
   min-width: 0;
+  line-height: 1.2;
 }
 .hero-card-meta {
   display: flex;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 5px 9px;
-  font-size: .8125rem;
-  color: #e3d9df;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3px 8px;
+  padding-top: 5px;
+  border-top: 1px solid #ffffff15;
+  font-size: .875rem;
+  color: #d1c5d1;
 }
 .hero-card-rank {
-  padding: 1px 5px;
+  padding: 2px 5px;
   border: 1px solid var(--rank-frame);
   border-radius: 4px;
   color: var(--rank-frame);
   background: #1a1824;
+  font-size: .8125rem;
 }
 .hero-card-power {
   color: #f6d28d;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .hero-card-power abbr { text-decoration: none; }
