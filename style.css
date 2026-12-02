@@ -151,7 +151,7 @@ body { margin: 0; }
 }
 .hero-card {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 57px minmax(0, 1fr);
   align-items: center;
   gap: 13px;
   min-width: 0;
@@ -166,7 +166,7 @@ body { margin: 0; }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center 18%;
   border: 1px solid #b28e65;
