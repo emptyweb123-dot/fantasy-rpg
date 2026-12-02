@@ -81,7 +81,7 @@ const itemSets = [
 ];
 const defenseByRank = [25, 50, 100, 250];
 const healthByRank = [100, 250, 1000, 2500];
-const attackByRank = [50, 100, 150, 300];
+const attackByRank = [250, 500, 1500, 3000];
 const shortStatNames = {
   health: 'здоровья',
   physicalAttack: 'физ. атаки',
