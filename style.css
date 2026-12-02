@@ -276,3 +276,30 @@ body { margin: 0; }
 .hero-total { color: #ff7d82; }
 #hero-upgrade:enabled { cursor: pointer; border-color: #bc9568; }
 #hero-upgrade:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
+
+.hero-card-details {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.hero-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  font-size: .8125rem;
+  color: #e3d9df;
+}
+.hero-card-rank {
+  padding: 1px 5px;
+  border: 1px solid var(--rank-frame);
+  border-radius: 4px;
+  color: var(--rank-frame);
+  background: #1a1824;
+}
+.hero-card-power {
+  color: #f6d28d;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.hero-card-power abbr { text-decoration: none; }

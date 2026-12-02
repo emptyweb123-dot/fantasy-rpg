@@ -36,12 +36,26 @@ function saveProgress(id, state) {
   }
 }
 
-function renderProgress(card, state) {
+function statMultiplier({ level, rank }) {
+  return 100 + level - 1 + rank * 15;
+}
+
+function renderCard(card, state) {
   const { level, rank } = state;
   card.dataset.rank = rank;
+  card.querySelector('.hero-card-rank').textContent = ranks[rank];
+  card.querySelector('.hero-card-level').textContent = 'Уровень ' + level;
+  const baseSum = Array.from(totals).reduce((sum, total) => sum + Number(total.dataset.base), 0);
+  const power = baseSum * statMultiplier(state) / 100;
+  card.querySelector('.hero-card-power-value').textContent = numberFormat.format(power);
+}
+
+function renderProgress(card, state) {
+  const { level, rank } = state;
+  renderCard(card, state);
   portrait.dataset.rank = rank;
   progress.textContent = ranks[rank] + ' · Уровень ' + level;
-  const multiplier = 100 + level - 1 + rank * 15;
+  const multiplier = statMultiplier(state);
   for (const total of totals) {
     total.textContent = '(' + numberFormat.format(Number(total.dataset.base) * multiplier / 100) + ')';
   }
@@ -52,7 +66,7 @@ function renderProgress(card, state) {
 }
 
 for (const card of heroes.querySelectorAll('.hero-card')) {
-  card.dataset.rank = readProgress(card.dataset.hero).rank;
+  renderCard(card, readProgress(card.dataset.hero));
 }
 
 upgrade.addEventListener('click', () => {
