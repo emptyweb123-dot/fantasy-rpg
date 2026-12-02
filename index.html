@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=6">
-  <script src="game.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script src="game.js?v=3" defer></script>
 </head>
 <body>
   <div class="game">
@@ -19,51 +19,51 @@
     </header>
     <main aria-label="Главный экран">
       <section class="heroes" id="heroes" aria-label="Герои" hidden>
-        <button type="button" class="hero-card" data-description="Рыцарь в стальных доспехах, закалённый в походах.">
+        <button type="button" class="hero-card" data-hero="darian" data-rank="0" data-description="Рыцарь в стальных доспехах, закалённый в походах.">
           <img src="assets/darian.webp" alt="" width="480" height="600">
           <span class="hero-name">Дариан</span>
         </button>
-        <button type="button" class="hero-card" data-description="Колдунья, владеющая магией льда.">
+        <button type="button" class="hero-card" data-hero="elara" data-rank="0" data-description="Колдунья, владеющая магией льда.">
           <img src="assets/elara.webp" alt="" width="480" height="600">
           <span class="hero-name">Элара</span>
         </button>
-        <button type="button" class="hero-card" data-description="Лесной эльф и меткий лучник.">
+        <button type="button" class="hero-card" data-hero="silvan" data-rank="0" data-description="Лесной эльф и меткий лучник.">
           <img src="assets/silvan.webp" alt="" width="384" height="384">
           <span class="hero-name">Сильван</span>
         </button>
-        <button type="button" class="hero-card" data-description="Могучий тролль из туманных болот.">
+        <button type="button" class="hero-card" data-hero="grum" data-rank="0" data-description="Могучий тролль из туманных болот.">
           <img src="assets/grum.webp" alt="" width="384" height="384">
           <span class="hero-name">Грум</span>
         </button>
-        <button type="button" class="hero-card" data-description="Гном-кузнец с огненно-рыжей бородой.">
+        <button type="button" class="hero-card" data-hero="brokk" data-rank="0" data-description="Гном-кузнец с огненно-рыжей бородой.">
           <img src="assets/brokk.webp" alt="" width="384" height="384">
           <span class="hero-name">Брокк</span>
         </button>
-        <button type="button" class="hero-card" data-description="Орочья воительница в тяжёлых доспехах.">
+        <button type="button" class="hero-card" data-hero="karga" data-rank="0" data-description="Орочья воительница в тяжёлых доспехах.">
           <img src="assets/karga.webp" alt="" width="384" height="384">
           <span class="hero-name">Карга</span>
         </button>
-        <button type="button" class="hero-card" data-description="Каменный голем со светящимися трещинами.">
+        <button type="button" class="hero-card" data-hero="obsidian" data-rank="0" data-description="Каменный голем со светящимися трещинами.">
           <img src="assets/obsidian.webp" alt="" width="384" height="384">
           <span class="hero-name">Обсидиан</span>
         </button>
-        <button type="button" class="hero-card" data-description="Трёхглазый демон с изогнутыми бараньими рогами.">
+        <button type="button" class="hero-card" data-hero="morrak" data-rank="0" data-description="Трёхглазый демон с изогнутыми бараньими рогами.">
           <img src="assets/morrak.webp" alt="" width="384" height="384">
           <span class="hero-name">Моррак</span>
         </button>
-        <button type="button" class="hero-card" data-description="Четырёхглазый монстр в синем хитиновом панцире.">
+        <button type="button" class="hero-card" data-hero="chitin" data-rank="0" data-description="Четырёхглазый монстр в синем хитиновом панцире.">
           <img src="assets/chitin.webp" alt="" width="384" height="384">
           <span class="hero-name">Хитин</span>
         </button>
-        <button type="button" class="hero-card" data-description="Лесное чудовище с ветвистыми рогами и тремя глазами.">
+        <button type="button" class="hero-card" data-hero="thornfang" data-rank="0" data-description="Лесное чудовище с ветвистыми рогами и тремя глазами.">
           <img src="assets/thornfang.webp" alt="" width="384" height="384">
           <span class="hero-name">Шипоклык</span>
         </button>
-        <button type="button" class="hero-card" data-description="Четырёхглазая тварь из глубин с рогами-плавниками.">
+        <button type="button" class="hero-card" data-hero="abyssal" data-rank="0" data-description="Четырёхглазая тварь из глубин с рогами-плавниками.">
           <img src="assets/abyssal.webp" alt="" width="384" height="384">
           <span class="hero-name">Бездна</span>
         </button>
-        <button type="button" class="hero-card" data-description="Трёхглазый лавовый зверь с обсидиановыми рогами.">
+        <button type="button" class="hero-card" data-hero="cindermaw" data-rank="0" data-description="Трёхглазый лавовый зверь с обсидиановыми рогами.">
           <img src="assets/cindermaw.webp" alt="" width="384" height="384">
           <span class="hero-name">Пеплоглот</span>
         </button>
@@ -71,19 +71,20 @@
       <section class="hero-profile" id="hero-profile" aria-labelledby="hero-title" hidden>
         <button type="button" class="profile-back" id="hero-back">К героям</button>
         <div class="profile-summary">
-          <img id="hero-portrait" alt="" width="57" height="76">
+          <img id="hero-portrait" data-rank="0" alt="" width="57" height="76">
           <div>
             <h1 id="hero-title" tabindex="-1"></h1>
             <p id="hero-description"></p>
+            <p id="hero-progress" aria-live="polite"></p>
           </div>
         </div>
-        <button type="button" class="profile-action" disabled>Повысить уровень</button>
+        <button type="button" class="profile-action" id="hero-upgrade" disabled>Повысить уровень</button>
         <dl class="hero-stats" aria-label="Характеристики">
-          <div><dt>Здоровье</dt><dd>1000</dd></div>
-          <div><dt>Физическая атака</dt><dd>250</dd></div>
-          <div><dt>Магическая атака</dt><dd>250</dd></div>
-          <div><dt>Физическая защита</dt><dd>150</dd></div>
-          <div><dt>Магическая защита</dt><dd>150</dd></div>
+          <div><dt>Здоровье</dt><dd>1000 <span class="hero-total" data-base="1000">(1000)</span></dd></div>
+          <div><dt>Физическая атака</dt><dd>250 <span class="hero-total" data-base="250">(250)</span></dd></div>
+          <div><dt>Магическая атака</dt><dd>250 <span class="hero-total" data-base="250">(250)</span></dd></div>
+          <div><dt>Физическая защита</dt><dd>150 <span class="hero-total" data-base="150">(150)</span></dd></div>
+          <div><dt>Магическая защита</dt><dd>150 <span class="hero-total" data-base="150">(150)</span></dd></div>
         </dl>
         <div class="hero-actions">
           <button type="button" class="profile-action" disabled>Снаряжение</button>

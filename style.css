@@ -259,3 +259,20 @@ body { margin: 0; }
   gap: 5px;
 }
 .hero-actions button { padding-inline: 2px; }
+
+[data-rank="0"] { --rank-frame: #adb2bb; }
+[data-rank="1"] { --rank-frame: #619cff; }
+[data-rank="2"] { --rank-frame: #b578ff; }
+[data-rank="3"] { --rank-frame: #ff4249; }
+
+.hero-card img,
+.profile-summary img {
+  border: 2px solid var(--rank-frame);
+}
+#hero-progress {
+  margin-top: 4px;
+  color: #f6d28d;
+}
+.hero-total { color: #ff7d82; }
+#hero-upgrade:enabled { cursor: pointer; border-color: #bc9568; }
+#hero-upgrade:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
