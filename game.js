@@ -116,13 +116,16 @@ const runeTypes = [
   { id: 'mystic', name: 'Руна Мистика', stats: ['magicAttack'] },
   { id: 'paladin', name: 'Руна Паладина', stats: ['physicalDefense', 'magicDefense'] },
   { id: 'apostle', name: 'Руна Апостола', stats: ['health'] },
+  { id: 'deity', name: 'Руна Божества', allStats: [5, 10, 15, 25] },
 ];
 const runeSlots = Array.from({ length: 5 }, (_, i) => 'rune-' + (i + 1));
 const runeCatalog = itemSets.flatMap(set => runeTypes.map(type => {
   const id = set.id + '-' + type.id;
   return {
     id, name: type.name, rank: set.rank, quantity: 1, slots: runeSlots,
-    statPercent: Object.fromEntries(type.stats.map(stat => [stat, [10, 15, 25, 50][set.rank]])),
+    ...(type.allStats
+      ? { bonus: type.allStats[set.rank] }
+      : { statPercent: Object.fromEntries(type.stats.map(stat => [stat, [10, 15, 25, 50][set.rank]])) }),
     image: 'assets/runes/' + id + '.webp',
   };
 }));
