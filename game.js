@@ -122,7 +122,7 @@ const runeSlots = Array.from({ length: 5 }, (_, i) => 'rune-' + (i + 1));
 const runeCatalog = itemSets.flatMap(set => runeTypes.map(type => {
   const id = set.id + '-' + type.id;
   return {
-    id, name: type.name, rank: set.rank, quantity: 1, slots: runeSlots,
+    id, name: type.name, rank: set.rank, quantity: 1, slots: runeSlots, runeType: type.id,
     ...(type.allStats
       ? { bonus: type.allStats[set.rank] }
       : { statPercent: Object.fromEntries(type.stats.map(stat => [stat, [10, 15, 25, 50][set.rank]])) }),
@@ -178,7 +178,19 @@ function readEquipment() {
   } catch {
     // Unavailable storage starts with an empty loadout and unenhanced items.
   }
-  return { equipped: valid, enhancements: levels };
+  const bestRunes = new Map();
+  for (const entry of valid) {
+    const item = itemsById.get(entry.item);
+    if (!item.runeType) continue;
+    const key = entry.hero + ':' + item.runeType;
+    const current = bestRunes.get(key);
+    if (!current || item.rank > itemsById.get(current.item).rank) bestRunes.set(key, entry);
+  }
+  const equipped = valid.filter(entry => {
+    const type = itemsById.get(entry.item).runeType;
+    return !type || bestRunes.get(entry.hero + ':' + type) === entry;
+  });
+  return { equipped, enhancements: levels };
 }
 
 function saveEquipment() {
@@ -223,6 +235,9 @@ function enhancementBadge(level) {
 
 function freeSlot(item, heroId) {
   const worn = heroEquipment(heroId);
+  if (item.runeType && worn.some(entry => itemsById.get(entry.item).runeType === item.runeType)) {
+    return undefined;
+  }
   return item.slots.find(slot => !worn.some(entry => entry.slot === slot));
 }
 
