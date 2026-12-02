@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15172b">
+<title>Лощина рун</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./game.js"></script>
+</head>
+<body>
+<main>
+<header><div><p class="level">Кампания · Лунная застава</p><h1>Лощина рун</h1></div><button id="restart" class="quiet">Сначала</button></header>
+<section class="field" aria-label="Поле боя">
+<div class="wave" id="wave"></div>
+<div id="enemies" class="enemies"></div>
+</section>
+<p id="status" role="status"></p>
+<section id="board" aria-label="Руны"></section>
+<div class="party-health"><span id="hp"></span><div class="meter"><i id="health"></i></div></div>
+<section id="party" aria-label="Способности героев"></section>
+<p class="help">Сдвиньте руну или нажмите две соседние. Соберите три одинаковые в ряд.</p>
+<dialog id="result"><h2 id="result-title"></h2><p id="result-text"></p><button class="quiet" id="retry">Играть снова</button></dialog>
+</main>
+</body>
+</html>

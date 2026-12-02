@@ -1,0 +1,58 @@
+:root{color-scheme:dark;--ink:#111424;--gold:#f6d393;--mint:#95ead3;--dim:#bfbed0;--line:#47435e}
+*{box-sizing:border-box}
+body{margin:0;color:#f5f0e8;background:radial-gradient(ellipse at 50% 0,#31264a,transparent 55%),#0d1020;font:1rem/1.35 system-ui,sans-serif}
+main{max-width:540px;margin:auto;padding:14px clamp(10px,3.5vw,22px) 22px}
+header,.party-health{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1,h2,p{margin:0}
+h1,h2{font:normal clamp(28px,7vw,44px)/1.05 Georgia,serif}
+.level{color:var(--gold);font-size:.8rem;margin-bottom:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px;z-index:2}
+.quiet{background:#282541;border:1px solid #71627d;border-radius:8px;padding:7px 11px;white-space:nowrap}
+.quiet:hover{border-color:var(--gold)}
+.field{margin-top:12px;position:relative;isolation:isolate;border:1px solid #51607a;border-radius:15px;overflow:hidden;background:linear-gradient(180deg,#25274a,#28454a 62%,#1a273b)}
+.field::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 20%,#c7e0d8 0 8%,#98d6c351 9%,transparent 32%),repeating-linear-gradient(148deg,transparent 0 50px,#091e384a 52px 55px,transparent 57px 94px)}
+.field::after{content:"";position:absolute;z-index:-1;inset:30% 0 0;opacity:.8;background:#162b3a;clip-path:polygon(0 24%,7% 12%,11% 22%,18% 9%,26% 43%,34% 50%,40% 34%,48% 54%,61% 41%,68% 13%,73% 23%,83% 17%,88% 4%,100% 21%,100% 100%,0 100%)}
+.wave{padding:8px 12px 0;text-align:center;color:#ffe3aa;font-weight:700;text-shadow:0 1px 6px #141924}
+.enemies{display:flex;justify-content:center;gap:clamp(5px,2vw,12px);padding:8px 8px 10px}
+.enemy,.hero{position:relative;text-align:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.enemy{width:min(31%,120px);padding:4px;background:#172038dc}
+.enemy img{width:100%;height:clamp(48px,14vw,77px);object-fit:cover;object-position:50% 40%;display:block;border-radius:4px}
+.enemy small,.hero small{font-size:.73rem;color:var(--dim);display:block}
+.enemy b,.hero b{font-size:clamp(.73rem,2.7vw,.91rem);line-height:1.12;display:block;margin:5px 0 2px}
+.enemy.defeated{opacity:.43;filter:grayscale(.8)}
+.enemy.hit{animation:hit .28s}
+.damage{position:absolute;top:10%;left:0;right:0;text-align:center;color:#fff2ab;font-weight:850;font-size:1.25rem;text-shadow:0 2px 4px #361c39;animation:damage .4s both}
+.meter{height:5px;background:#4f3247;border-radius:6px;overflow:hidden;margin:4px 0 1px}
+.meter i{display:block;height:100%;background:#f29aa7;transition:width .22s}
+#status{min-height:36px;display:grid;place-items:center;text-align:center;color:#e3ebfb;font-size:.86rem}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(3px,1vw,6px);border:1px solid #58536b;background:#14192b;padding:clamp(5px,1.3vw,9px);border-radius:12px;touch-action:none;user-select:none}
+.rune{min-width:0;aspect-ratio:1;border-radius:10px;border:1px solid var(--light);background:radial-gradient(ellipse at 36% 16%,var(--light),var(--mid) 59%,var(--dark));box-shadow:inset 0 -4px 0 #16122e6c,inset 0 2px 0 #fff6,0 2px 2px #0007;display:grid;place-items:center;padding:0;color:#fff8ed;text-shadow:0 2px 3px var(--dark);font:bold clamp(18px,6vw,32px)/1 system-ui;position:relative}
+.rune::after{content:"";position:absolute;inset:4px;border:1px solid #fff3;border-radius:7px;pointer-events:none}
+.rune[data-rune="0"]{--light:#b8ed9e;--mid:#488954;--dark:#21563d}
+.rune[data-rune="1"]{--light:#ffa084;--mid:#b44955;--dark:#652a49}
+.rune[data-rune="2"]{--light:#9bdaff;--mid:#436eb2;--dark:#26396a}
+.rune[data-rune="3"]{--light:#ffe7a0;--mid:#b78237;--dark:#6b432b}
+.rune[data-rune="4"]{--light:#d6a9ff;--mid:#8354a8;--dark:#483267}
+.rune[aria-pressed=true]{outline:2px solid #fff8d0;outline-offset:0;z-index:1;filter:brightness(1.24)}
+.rune.pop{animation:pop .23s both}
+.rune.drop{animation:drop .25s both}
+.rune.invalid{animation:hit .22s}
+.party-health{font-size:.84rem;margin:11px 0 8px;color:var(--mint)}
+.party-health .meter{flex:1;background:#29374b}
+.party-health i,.hero .meter i{background:var(--mint)}
+#party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hero{padding:5px;background:#22243a}
+.hero img{width:100%;height:clamp(40px,12vw,65px);object-fit:cover;display:block;border-radius:4px}
+.hero:disabled{cursor:default}
+.hero.ready{border-color:var(--gold);box-shadow:0 0 10px #ffd78265}
+.hero.ready small{color:var(--gold)}
+.help{font-size:.8rem;color:var(--dim);margin-top:12px;text-align:center}
+dialog{max-width:min(360px,90vw);border:1px solid var(--gold);border-radius:14px;padding:26px;background:#272238;color:inherit;text-align:center}
+dialog::backdrop{background:#0c1023db}
+dialog p{margin:12px 0 18px}
+@keyframes hit{35%{transform:translateX(-4px);filter:brightness(1.65)}70%{transform:translateX(3px)}}
+@keyframes damage{to{transform:translateY(-15px);opacity:.65}}
+@keyframes pop{to{transform:scale(.2);opacity:0}}
+@keyframes drop{from{transform:translateY(-16px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
