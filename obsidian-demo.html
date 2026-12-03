@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обсидиан — полигон анимаций</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #10151b; color: #f5e8d4; font: 1rem system-ui, sans-serif; }
+  main { width: min(100% - 24px, 660px); margin: 20px auto; }
+  h1 { margin: 0 0 12px; font: 700 clamp(1.4rem, 5vw, 2rem) Georgia, serif; }
+  .arena {
+    position: relative; isolation: isolate; overflow: hidden; perspective: 650px;
+    display: grid; grid-template: 1fr 1fr / repeat(3, 1fr); place-items: center;
+    height: clamp(300px, 58dvh, 490px); border: 1px solid #8a7154; border-radius: 14px;
+    background: linear-gradient(#0b151a3b, #10131bdc), url('assets/battle-swamp.webp') center / cover;
+  }
+  .unit { position: relative; display: grid; justify-items: center; gap: 3px; text-align: center; margin: 0; min-width: 0; }
+  .unit img {
+    display: block; width: clamp(52px, 17vw, 100px); aspect-ratio: 3 / 4;
+    object-fit: cover; border: 2px solid #e3ad64; border-radius: 8px; box-shadow: 0 6px 18px #000b;
+  }
+  .unit figcaption { font-weight: 750; font-size: .84rem; text-shadow: 0 2px 4px #000; }
+  .unit output { color: #c7f1d8; font-size: .8rem; }
+  #enemy { grid-area: 1 / 2; }
+  #enemy img { border-color: #ec988a; }
+  #obsidian { grid-area: 2 / 2; }
+  #obsidian img { border-color: #a8d894; }
+  .controls { margin-block: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button {
+    min-height: 52px; padding: 8px; color: #fff0d9; background: #332a26;
+    border: 1px solid #a3815e; border-radius: 8px; font: 700 .9rem system-ui, sans-serif; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 3px solid #e8d0a8; outline-offset: 2px; }
+  button small { display: block; margin-bottom: 2px; color: #f1c688; font-weight: 400; }
+  #status { min-height: 3em; margin: 0; color: #e8d3b4; font-size: .93rem; }
+  .effect { pointer-events: none; position: absolute; z-index: 2; }
+  .petrified img { filter: grayscale(1) contrast(.8); border-color: #c7c4ce !important; }
+  .curse, .shard {
+    width: 25px; height: 25px; clip-path: polygon(48% 0, 93% 26%, 81% 80%, 32% 100%, 4% 62%);
+    background: conic-gradient(from 25deg, #e4ccff, #7a45b9, #3e236a, #c587f7, #e4ccff);
+  }
+  .curse { width: 39px; height: 39px; }
+  .stone-ring, .mend {
+    width: 86px; height: 86px; border-radius: 50%;
+    border: 3px solid #c0a5df; box-shadow: 0 0 14px #a381d2, inset 0 0 16px #a381d2;
+  }
+  .mend { border-color: #a5e7d3; box-shadow: 0 0 15px #5dc3ba, inset 0 0 24px #5dc3ba; }
+  .shard.repair {
+    background: conic-gradient(from 25deg, #e9fff6, #498a8e, #244f61, #9ef4dc, #e9fff6);
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Обсидиан · Полигон анимаций</h1>
+  <section class="arena" aria-label="Постановочный бой">
+    <figure class="unit" id="enemy"><img src="assets/topevik.webp" alt=""><figcaption>Топевик</figcaption><output>100%</output></figure>
+    <figure class="unit" id="obsidian"><img src="assets/obsidian.webp" alt=""><figcaption>Обсидиан</figcaption><output>35%</output></figure>
+  </section>
+  <div class="controls" aria-label="Навыки Обсидиана">
+    <button type="button" id="petrify"><small>Активный · 40%</small>Проклятие окаменения</button>
+    <button type="button" id="recover"><small>Пассивный · 40%</small>Каменное восстановление</button>
+  </div>
+  <p id="status" role="status">Выбери навык, чтобы запустить сцену.</p>
+</main>
+<script type="module">
+  const arena = document.querySelector('.arena');
+  const [enemy, obsidian] = arena.querySelectorAll('.unit');
+  const buttons = [...document.querySelectorAll('.controls button')];
+  const status = document.querySelector('#status');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function center(unit) {
+    const portrait = unit.querySelector('img').getBoundingClientRect();
+    const field = arena.getBoundingClientRect();
+    return [portrait.left - field.left + portrait.width / 2, portrait.top - field.top + portrait.height / 2];
+  }
+
+  async function effect(kind, [x, y], frames, duration, symbol = '') {
+    const node = document.createElement('span');
+    node.className = 'effect ' + kind;
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    node.setAttribute('aria-hidden', 'true');
+    node.textContent = symbol;
+    arena.append(node);
+    try {
+      await node.animate(frames, { duration, easing: 'ease-out' }).finished;
+    } finally {
+      node.remove();
+    }
+  }
+
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function ring(kind, at) {
+    return effect(kind, at, [
+      { transform: 'translate(-50%,-50%) rotateX(62deg) scale(.46)', opacity: .15 },
+      { transform: 'translate(-50%,-50%) rotateX(20deg) scale(.88)', opacity: 1, offset: .47 },
+      { transform: 'translate(-50%,-50%) rotateX(12deg) scale(1.25)', opacity: 0 },
+    ], 480);
+  }
+
+  function shards([x, y], repairing) {
+    return Promise.all(Array.from({ length: 10 }, (_, i) => {
+      const angle = i * Math.PI / 5;
+      const radius = 27 + i % 4 * 8;
+      const dx = Math.cos(angle) * radius;
+      const dy = Math.sin(angle) * radius;
+      const near = 'translate(-50%,-50%) rotate(0deg) scale(.32)';
+      const far = `translate(${dx}px,${dy}px) translateZ(${i % 4 * 14}px) rotate(${50 + i * 37}deg) scale(.72)`;
+      return effect(repairing ? 'shard repair' : 'shard', [x, y], repairing
+        ? [{ transform: far, opacity: 0 }, { transform: far, opacity: 1, offset: .25 }, { transform: near, opacity: .1 }]
+        : [{ transform: near, opacity: 1 }, { transform: far, opacity: 0 }],
+      390 + i * 24);
+    }));
+  }
+
+  async function petrify() {
+    status.textContent = 'Обсидиан направляет проклятие в Топевика.';
+    const target = center(enemy);
+    if (!reduced.matches) {
+      const from = center(obsidian);
+      const dx = target[0] - from[0];
+      const dy = target[1] - from[1];
+      await effect('curse', from, [
+        { transform: 'translate(-50%,-50%) rotate(0deg) scale(.5)', opacity: .4 },
+        { transform: `translate(${dx * .5 + 20}px,${dy * .5}px) translate(-50%,-50%) translateZ(24px) rotate(110deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(${dx}px,${dy}px) translate(-50%,-50%) rotate(230deg) scale(.78)`, opacity: 1 },
+      ], 390);
+    }
+    enemy.classList.add('petrified');
+    status.textContent = 'Топевик окаменел. Его следующий ход пропущен.';
+    if (!reduced.matches) await Promise.all([ring('stone-ring', target), shards(target, false)]);
+    await wait(600);
+    enemy.classList.remove('petrified');
+    status.textContent = 'Топевик пропустил один ход. Окаменение снято.';
+  }
+
+  async function recover() {
+    status.textContent = 'Ход Обсидиана. Осколки стягиваются к его доспехам.';
+    const at = center(obsidian);
+    if (!reduced.matches) await shards(at, true);
+    obsidian.querySelector('output').value = '95%';
+    status.textContent = 'Каменное восстановление: Обсидиан вернул 60% максимального здоровья.';
+    if (!reduced.matches) await ring('mend', at);
+  }
+
+  async function play(scene) {
+    if (buttons.some(button => button.disabled)) return;
+    buttons.forEach(button => { button.disabled = true; });
+    enemy.querySelector('output').value = '100%';
+    obsidian.querySelector('output').value = '35%';
+    try {
+      await scene();
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+  buttons[0].addEventListener('click', () => play(petrify));
+  buttons[1].addEventListener('click', () => play(recover));
+</script>
+</body>
+</html>
