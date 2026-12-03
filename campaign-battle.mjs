@@ -12,7 +12,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function makeCard(unit) {
   const card = document.createElement('article');
-  card.className = 'battle-card';
+  card.className = unit.boss ? 'battle-card battle-boss' : 'battle-card';
   card.dataset.unit = unit.heroId;
   if (unit.rank !== undefined) card.dataset.rank = unit.rank;
   const portrait = document.createElement('img');
@@ -77,6 +77,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal) {
   const turnDelay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 220 : 610;
   allyRow.replaceChildren(...allies.map(unit => views.get(unit).card));
   enemyRow.replaceChildren(...enemies.map(unit => views.get(unit).card));
+  log.closest('details').open = false;
   log.replaceChildren();
   retry.hidden = true;
   status.textContent = 'Бой начинается';

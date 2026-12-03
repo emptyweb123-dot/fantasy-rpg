@@ -1,5 +1,5 @@
 import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=4';
-import { playCampaignBattle } from './campaign-battle.mjs';
+import { playCampaignBattle } from './campaign-battle.mjs?v=2';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
@@ -616,6 +616,7 @@ function startBattle() {
     const stats = Object.fromEntries(Object.entries(monster.stats).map(([key, value]) => [key, value * factor]));
     return {
       ...createBattleUnit('campaign-monster', stats),
+      boss: factor === 1,
       name: factor === 1 ? monster.name : 'Охрана',
       portrait: monster.portrait,
       attackName: factor === 1 ? monster.skill.name : undefined,

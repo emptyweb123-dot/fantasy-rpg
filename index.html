@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=26">
-  <script type="module" src="game.js?v=27"></script>
+  <link rel="stylesheet" href="style.css?v=27">
+  <script type="module" src="game.js?v=28"></script>
 </head>
 <body>
   <div class="game">
@@ -358,20 +358,22 @@
         <p class="battle-setup-note" id="battle-setup-note" hidden>Добавьте хотя бы одного героя в колоду.</p>
       </section>
       <section class="gear-screen" id="campaign-battle" aria-labelledby="battle-title" hidden>
-        <div class="gear-heading">
+        <div class="gear-heading battle-heading">
           <button type="button" class="profile-back" id="battle-back">К кампании</button>
           <h1 id="battle-title" tabindex="-1"></h1>
         </div>
         <div class="battle-field">
           <div class="battle-team battle-enemies" id="battle-enemies" aria-label="Противники"></div>
-          <p id="battle-turn" class="battle-turn" role="status"></p>
+          <div class="battle-center">
+            <details class="battle-journal">
+              <summary>Журнал боя</summary>
+              <ol class="battle-log" id="battle-log" aria-label="Последние события боя"></ol>
+            </details>
+            <p id="battle-turn" class="battle-turn" role="status"></p>
+            <button type="button" class="profile-action battle-retry" id="battle-retry" hidden>Повторить бой</button>
+          </div>
           <div class="battle-team battle-allies" id="battle-allies" aria-label="Союзники"></div>
         </div>
-        <button type="button" class="profile-action battle-retry" id="battle-retry" hidden>Повторить бой</button>
-        <section class="gear-stock" aria-labelledby="battle-log-title">
-          <h2 id="battle-log-title">Журнал боя</h2>
-          <ol class="battle-log" id="battle-log" aria-label="Последние события боя"></ol>
-        </section>
       </section>
       <section class="gear-screen" id="deck-editor" aria-labelledby="deck-title" hidden>
         <div class="gear-heading">
