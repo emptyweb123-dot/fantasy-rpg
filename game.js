@@ -20,6 +20,25 @@ const equipmentTitle = document.querySelector('#equipment-title');
 const equipmentPortrait = document.querySelector('#equipment-portrait');
 const equipmentHeroName = document.querySelector('#equipment-hero-name');
 const equipmentInventory = document.querySelector('#equipment-inventory');
+const campaign = document.querySelector('#campaign');
+const campaignButton = document.querySelector('#campaign-button');
+const campaignTitle = document.querySelector('#campaign-title');
+const campaignLevel = document.querySelector('#campaign-level');
+const campaignEnemies = document.querySelectorAll('#campaign-enemies figure');
+const campaignLevels = [
+  {
+    title: 'Туманные болота',
+    enemies: [['thornfang', 'Шипоклык'], ['grum', 'Грум'], ['abyssal', 'Бездна']],
+  },
+  {
+    title: 'Каменный разлом',
+    enemies: [['chitin', 'Хитин'], ['obsidian', 'Обсидиан'], ['karga', 'Карга']],
+  },
+  {
+    title: 'Пепельные врата',
+    enemies: [['morrak', 'Моррак'], ['cindermaw', 'Пеплоглот'], ['chitin', 'Хитин']],
+  },
+];
 const forge = document.querySelector('#forge');
 const forgeButton = document.querySelector('#forge-button');
 const forgeTitle = document.querySelector('#forge-title');
@@ -463,11 +482,12 @@ inventoryFilters.addEventListener('click', event => {
 });
 
 function showScreen(screen) {
-  for (const view of [heroes, profile, equipment, runes, inventory, forge, forgeUpgrade]) {
+  for (const view of [heroes, profile, equipment, runes, inventory, forge, forgeUpgrade, campaign]) {
     view.hidden = view !== screen;
   }
   heroesButton.setAttribute('aria-expanded', String([heroes, profile, equipment, runes].includes(screen)));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
+  campaignButton.setAttribute('aria-expanded', String(screen === campaign));
   forgeButton.setAttribute('aria-expanded', String(screen === forge || screen === forgeUpgrade));
   if (screen === equipment) {
     equipmentInventory.append(gearStock);
@@ -499,6 +519,25 @@ inventoryButton.addEventListener('click', () => {
   showScreen(open ? inventory : null);
   if (open) inventoryTitle.focus({ preventScroll: true });
 });
+
+function renderCampaign() {
+  const level = campaignLevels[Number(campaignLevel.value)];
+  campaignTitle.textContent = level.title;
+  campaignEnemies.forEach((card, index) => {
+    const [portraitId, name] = level.enemies[index];
+    card.querySelector('img').src = 'assets/' + portraitId + '.webp';
+    card.querySelector('figcaption').textContent = name;
+  });
+}
+
+campaignButton.addEventListener('click', () => {
+  const open = campaign.hidden;
+  if (open) renderCampaign();
+  showScreen(open ? campaign : null);
+  if (open) campaignTitle.focus({ preventScroll: true });
+});
+
+campaignLevel.addEventListener('change', renderCampaign);
 
 forgeButton.addEventListener('click', () => {
   const open = forge.hidden && forgeUpgrade.hidden;

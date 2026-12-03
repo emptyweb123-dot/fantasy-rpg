@@ -606,3 +606,80 @@ button.stock-item:focus-visible,
   outline: 2px solid #f6d28d;
   outline-offset: -3px;
 }
+
+.campaign-screen:not([hidden]) { gap: 12px; }
+.campaign-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border: 1px solid #514456;
+  border-radius: 7px;
+  background: #262432;
+  color: #e6d3b5;
+  font-size: .9rem;
+}
+.campaign-level select {
+  appearance: none;
+  min-width: 63px;
+  min-height: 34px;
+  padding: 4px 24px 4px 9px;
+  border: 1px solid #795e59;
+  border-radius: 5px;
+  background:
+    linear-gradient(45deg, transparent 50%, #e6d3b5 50%) right 12px center / 5px 5px no-repeat,
+    linear-gradient(135deg, #e6d3b5 50%, transparent 50%) right 7px center / 5px 5px no-repeat,
+    #1c1b2b;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.campaign-level select:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
+.campaign-enemies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 6px;
+  padding: 10px 5px;
+  border: 1px solid #514456;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 38%, #3a283e, #231f31 72%);
+}
+.campaign-enemy {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+.campaign-enemy img {
+  width: min(100%, 88px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid #8f789d;
+  border-radius: 6px;
+}
+.campaign-enemy-main img {
+  width: min(100%, 110px);
+  border: 2px solid #d2a06b;
+}
+.enemy-role { color: #d1c5d1; font-size: .75rem; }
+.campaign-enemy figcaption {
+  color: #f3e3c9;
+  font-size: .875rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.campaign-decks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.campaign-decks button { padding-inline: 4px; }
+.campaign-start {
+  border-color: #a58159;
+  background: linear-gradient(#57423e, #362834);
+}

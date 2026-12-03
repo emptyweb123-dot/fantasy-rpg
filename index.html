@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=18">
-  <script src="game.js?v=19" defer></script>
+  <link rel="stylesheet" href="style.css?v=19">
+  <script src="game.js?v=20" defer></script>
 </head>
 <body>
   <div class="game">
@@ -300,11 +300,44 @@
           <ul class="item-stock" id="forge-items"></ul>
         </section>
       </section>
+      <section class="gear-screen campaign-screen" id="campaign" aria-labelledby="campaign-title" hidden>
+        <h1 id="campaign-title" tabindex="-1" aria-live="polite">Туманные болота</h1>
+        <label class="campaign-level" for="campaign-level">
+          <span>Уровень</span>
+          <select id="campaign-level">
+            <option value="0">1</option>
+            <option value="1">2</option>
+            <option value="2">3</option>
+          </select>
+        </label>
+        <div class="campaign-enemies" id="campaign-enemies" aria-label="Противники">
+          <figure class="campaign-enemy">
+            <span class="enemy-role">Охрана</span>
+            <img src="assets/thornfang.webp" alt="" width="75" height="100">
+            <figcaption>Шипоклык</figcaption>
+          </figure>
+          <figure class="campaign-enemy campaign-enemy-main">
+            <span class="enemy-role">Главный монстр</span>
+            <img src="assets/grum.webp" alt="" width="90" height="120">
+            <figcaption>Грум</figcaption>
+          </figure>
+          <figure class="campaign-enemy">
+            <span class="enemy-role">Охрана</span>
+            <img src="assets/abyssal.webp" alt="" width="75" height="100">
+            <figcaption>Бездна</figcaption>
+          </figure>
+        </div>
+        <div class="campaign-decks">
+          <button type="button" class="profile-action" disabled>Настройка колоды 1</button>
+          <button type="button" class="profile-action" disabled>Настройка колоды 2</button>
+        </div>
+        <button type="button" class="profile-action campaign-start" disabled>Начать уровень</button>
+      </section>
     </main>
     <nav class="menu" aria-label="Главное меню">
       <button type="button" id="heroes-button" aria-controls="heroes hero-profile hero-equipment hero-runes" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
       <button type="button" id="inventory-button" aria-controls="inventory" aria-expanded="false"><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
-      <button type="button" disabled><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
+      <button type="button" id="campaign-button" aria-controls="campaign" aria-expanded="false"><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
       <button type="button" disabled><i class="icon boss" aria-hidden="true"></i><span>Боссы</span></button>
       <button type="button" id="forge-button" aria-controls="forge forge-upgrade" aria-expanded="false"><i class="icon hammer" aria-hidden="true"></i><span>Кузня</span></button>
     </nav>
