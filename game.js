@@ -113,6 +113,16 @@ const campaignLevels = [
   { title: 'Медные дюны', name: 'Медножало', portrait: 'assets/campaign/brass-sting.webp', skill: 'Песчаная буря' },
   { title: 'Безмолвная впадина', name: 'Мракоплав', portrait: 'assets/campaign/deep-lure.webp', skill: 'Удар из глубин' },
   { title: 'Трон вечной ночи', name: 'Владыка Тени', portrait: 'assets/campaign/shadow-king.webp', skill: 'Крылья ночи', guardCount: 4 },
+  { title: 'Грозовой карниз', name: 'Громокрыл', portrait: 'assets/campaign/storm-gryphon.webp', skill: 'Грозовой взмах' },
+  { title: 'Багряный лабиринт', name: 'Багровый Минотавр', portrait: 'assets/campaign/crimson-minotaur.webp', skill: 'Таран лабиринта' },
+  { title: 'Аметистовый грот', name: 'Кристальный Колосс', portrait: 'assets/campaign/crystal-colossus.webp', skill: 'Осколочный удар' },
+  { title: 'Роща мёртвых огней', name: 'Пепельный Олень', portrait: 'assets/campaign/ashen-elk.webp', skill: 'Призрачное пламя' },
+  { title: 'Затонувший пролив', name: 'Морской Змей', portrait: 'assets/campaign/sea-serpent.webp', skill: 'Удар прилива' },
+  { title: 'Храм палящего солнца', name: 'Пожиратель Солнца', portrait: 'assets/campaign/sun-devourer.webp', skill: 'Солнечная вспышка' },
+  { title: 'Покинутая домна', name: 'Железный Исполин', portrait: 'assets/campaign/iron-giant.webp', skill: 'Грохот наковальни' },
+  { title: 'Пески безмолвия', name: 'Алебастровая Сфинкс', portrait: 'assets/campaign/alabaster-sphinx.webp', skill: 'Рёв пустыни' },
+  { title: 'Лунный ледник', name: 'Ледяная Гидра', portrait: 'assets/campaign/ice-hydra.webp', skill: 'Морозное дыхание' },
+  { title: 'Врата затмения', name: 'Титан Пустоты', portrait: 'assets/campaign/void-titan.webp', skill: 'Удар затмения', guardCount: 4 },
 ];
 for (const index of campaignLevels.keys()) {
   campaignLevel.add(new Option(String(index + 1), String(index + 1)));
