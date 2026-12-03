@@ -84,7 +84,8 @@ body { margin: 0; }
 }
 .currency dt { font-size: clamp(11px, 3.6vw, 14px); color: #d8ccd0; }
 .currency dd { margin: 0; font-size: .93rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.gold dd { color: #f6d28d; }
+.gold dd { color: #f6d28d; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hero-upgrade-cost { overflow-wrap: anywhere; }
 .crystal dd { color: #b8e8ff; }
 .menu {
   display: grid;

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=30">
-  <script type="module" src="game.js?v=37"></script>
+  <link rel="stylesheet" href="style.css?v=31">
+  <script type="module" src="game.js?v=38"></script>
 </head>
 <body>
   <div class="game">
@@ -162,7 +162,8 @@
             <p id="hero-progress" aria-live="polite"></p>
           </div>
         </div>
-        <button type="button" class="profile-action" id="hero-upgrade" disabled>Повысить уровень</button>
+        <button type="button" class="profile-action" id="hero-upgrade" aria-describedby="hero-upgrade-cost" disabled>Повысить уровень</button>
+        <p class="battle-setup-note" id="hero-upgrade-cost"></p>
         <dl class="hero-stats" aria-label="Характеристики">
           <div><dt>Здоровье</dt><dd><span class="hero-base">1000</span> <span class="hero-total" data-stat="health" data-base="1000">(1000)</span></dd></div>
           <div><dt>Физическая атака</dt><dd><span class="hero-base">250</span> <span class="hero-total" data-stat="physicalAttack" data-base="250">(250)</span></dd></div>

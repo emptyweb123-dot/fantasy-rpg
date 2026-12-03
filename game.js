@@ -14,7 +14,8 @@ const totals = profile.querySelectorAll('.hero-total');
 const caps = [100, 500, 1000];
 const ranks = ['Обычный', 'Редкий', 'Эпический', 'Мифический'];
 const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0, useGrouping: false });
-const inMemory = new Map();
+const rebirthCosts = [1, 1000, 10000];
+const upgradeCost = document.querySelector('#hero-upgrade-cost');
 const skills = document.querySelector('#hero-skills');
 const skillsButton = document.querySelector('#skills-button');
 const skillsTitle = document.querySelector('#skills-title');
@@ -39,39 +40,54 @@ const battleRetry = document.querySelector('#battle-retry');
 let battleController;
 const campaignMonsterSkill = { chance: 70, attackPercent: 110, type: 'physical', targets: Infinity, ignoresTaunt: true };
 const goldBalance = document.querySelector('.currency.gold dd');
-const goldStorageKey = 'campaign-gold';
-let gold = 0;
+const playerProgressKey = 'player-progression-v1';
+let playerProgress = { gold: '0', souls: 10, heroes: {} };
+let progressIsVolatile = false;
 
-function readGold() {
+function readPlayerProgress() {
+  if (progressIsVolatile) return playerProgress;
   try {
-    const saved = Number(localStorage.getItem(goldStorageKey));
-    return Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
+    const saved = JSON.parse(localStorage.getItem(playerProgressKey));
+    if (saved && /^\d+$/.test(saved.gold) && Number.isSafeInteger(saved.souls) &&
+        saved.souls >= 0 && saved.heroes && typeof saved.heroes === 'object') return saved;
+    const legacyGold = localStorage.getItem('campaign-gold');
+    return { gold: /^\d+$/.test(legacyGold) ? legacyGold : '0', souls: 10, heroes: {} };
   } catch {
-    return gold;
+    return playerProgress;
   }
 }
 
 function renderGold() {
-  goldBalance.textContent = numberFormat.format(gold);
+  const balance = numberFormat.format(BigInt(playerProgress.gold));
+  goldBalance.textContent = balance;
+  goldBalance.title = balance;
+}
+
+function savePlayerProgress(next) {
+  try {
+    localStorage.setItem(playerProgressKey, JSON.stringify(next));
+  } catch {
+    // Keep progress available in this tab when storage is unavailable.
+    progressIsVolatile = true;
+  }
+  playerProgress = next;
+  renderGold();
 }
 
 function awardCampaignGold(amount) {
-  gold = Math.max(gold, readGold()) + amount;
-  try {
-    localStorage.setItem(goldStorageKey, String(gold));
-  } catch {
-    // Keep the balance for this session if storage is unavailable.
-  }
-  renderGold();
+  const current = readPlayerProgress();
+  savePlayerProgress({ ...current, gold: String(BigInt(current.gold) + BigInt(amount)) });
   return '+' + numberFormat.format(amount) + ' золота';
 }
 
-gold = readGold();
+playerProgress = readPlayerProgress();
 renderGold();
 window.addEventListener('storage', event => {
-  if (event.key === goldStorageKey || event.key === null) {
-    gold = readGold();
+  if (event.key === playerProgressKey || event.key === 'campaign-gold' || event.key === null) {
+    playerProgress = readPlayerProgress();
     renderGold();
+    if (activeCard && !profile.hidden) renderProgress(activeCard, readProgress(activeCard.dataset.hero));
+    if (!inventory.hidden) renderStock(resourceItems, resourceEmpty, resourceCatalog);
   }
 });
 
@@ -157,6 +173,11 @@ const enchantmentScroll = {
   quantity: 10,
   image: 'assets/resources/enchantment-scroll.webp',
 };
+const demonSoul = {
+  id: 'demon-soul',
+  name: 'Душа демона',
+  image: 'assets/resources/demon-soul.webp',
+};
 const resourceCatalog = [
   ['monster-blood', 'Кровь монстра'],
   ['animal-hide', 'Шкура животных'],
@@ -168,7 +189,6 @@ const resourceCatalog = [
   ['monster-eye', 'Глаз монстра'],
   ['sand', 'Песок'],
   ['wool-ball', 'Клубок шерсти'],
-  ['demon-soul', 'Душа демона'],
   ['fallen-blood', 'Кровь падших'],
   ['armor-blank', 'Заготовка доспехов'],
   ['weapon-blank', 'Заготовка оружия'],
@@ -183,7 +203,7 @@ const resourceCatalog = [
   ['truth-key', 'Ключ истины'],
   ['abyss-key', 'Ключ бездны'],
   ['mist-shard', 'Осколок тумана'],
-].map(([id, name]) => ({ id, name, quantity: 10, image: 'assets/resources/' + id + '.webp' })).concat(enchantmentScroll);
+].map(([id, name]) => ({ id, name, quantity: 10, image: 'assets/resources/' + id + '.webp' })).concat(demonSoul, enchantmentScroll);
 const inventoryFilters = document.querySelector('#inventory-filters');
 let inventoryCategory = 'gear-stock';
 let activeCard;
@@ -341,7 +361,10 @@ function enhancementLevel(item, copy) {
 }
 
 function inventoryStacks(item) {
-  if (item === enchantmentScroll) return scrolls ? [{ copy: 0, level: 0, count: scrolls }] : [];
+  if (item === enchantmentScroll || item === demonSoul) {
+    const count = item === demonSoul ? playerProgress.souls : scrolls;
+    return count ? [{ copy: 0, level: 0, count }] : [];
+  }
   const occupied = new Set(equipped.filter(entry => entry.item === item.id).map(entry => entry.copy));
   const levels = new Map();
   for (let copy = 0; copy < item.quantity; copy++) {
@@ -496,9 +519,8 @@ for (const loadout of [equipmentLoadout, runeLoadout]) {
 }
 
 function readProgress(id) {
-  if (inMemory.has(id)) return inMemory.get(id);
   try {
-    const saved = JSON.parse(localStorage.getItem('hero-progress:' + id));
+    const saved = playerProgress.heroes[id] ?? JSON.parse(localStorage.getItem('hero-progress:' + id));
     if (saved && Number.isInteger(saved.level) && Number.isInteger(saved.rank) &&
         saved.rank >= 0 && saved.rank < ranks.length &&
         saved.level >= (caps[saved.rank - 1] ?? 1) &&
@@ -509,12 +531,16 @@ function readProgress(id) {
   return { level: 1, rank: 0 };
 }
 
-function saveProgress(id, state) {
-  try {
-    localStorage.setItem('hero-progress:' + id, JSON.stringify(state));
-  } catch {
-    inMemory.set(id, state);
-  }
+function progressPrice({ level, rank }) {
+  if (level === caps[rank]) return { souls: rebirthCosts[rank], gold: 0n };
+  // Round only the final price, using exact whole-number arithmetic.
+  const step = BigInt(level - 1);
+  const denominator = 20n ** step;
+  return { souls: 0, gold: (100n * 23n ** step + denominator / 2n) / denominator };
+}
+
+function canPay(price) {
+  return price.gold <= BigInt(playerProgress.gold) && price.souls <= playerProgress.souls;
 }
 
 function statMultiplier({ level, rank }) {
@@ -558,7 +584,16 @@ function renderProgress(card, state) {
     total.textContent = '(' + numberFormat.format(stats[i].total) + ')';
   });
   const finished = rank === ranks.length - 1;
-  upgrade.disabled = finished;
+  const price = finished ? null : progressPrice(state);
+  upgrade.disabled = finished || !canPay(price);
+  upgradeCost.hidden = finished;
+  if (price) {
+    const cost = price.souls
+      ? numberFormat.format(price.souls) + ' · Душа демона'
+      : numberFormat.format(price.gold) + ' золота';
+    const missing = price.souls ? 'душ демона' : 'золота';
+    upgradeCost.textContent = canPay(price) ? cost : cost + ' · Не хватает ' + missing;
+  }
   upgrade.textContent = finished ? 'Максимальный уровень' :
     level === caps[rank] ? 'Перерождение' : 'Повысить уровень';
 }
@@ -570,12 +605,23 @@ for (const card of heroes.querySelectorAll('.hero-card')) {
 upgrade.addEventListener('click', () => {
   if (!activeCard || profile.hidden) return;
   const id = activeCard.dataset.hero;
+  playerProgress = readPlayerProgress();
   const state = readProgress(id);
   if (state.rank === ranks.length - 1) return;
-  const next = state.level === caps[state.rank]
+  const price = progressPrice(state);
+  if (!canPay(price)) {
+    renderGold();
+    renderProgress(activeCard, state);
+    return;
+  }
+  const next = price.souls
     ? { level: state.level, rank: state.rank + 1 }
     : { level: state.level + 1, rank: state.rank };
-  saveProgress(id, next);
+  savePlayerProgress({
+    gold: String(BigInt(playerProgress.gold) - price.gold),
+    souls: playerProgress.souls - price.souls,
+    heroes: { ...playerProgress.heroes, [id]: next },
+  });
   renderProgress(activeCard, next);
 });
 
