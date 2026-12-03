@@ -125,6 +125,7 @@ const forgePortrait = document.querySelector('#forge-portrait');
 const forgeLevel = document.querySelector('#forge-level');
 const forgeItemName = document.querySelector('#forge-item-name');
 const forgeApply = document.querySelector('#forge-apply');
+const forgeScrolls = document.querySelector('#forge-scrolls');
 const forgeStatus = document.querySelector('#forge-status');
 const forgeItems = document.querySelector('#forge-items');
 const forgeEmpty = document.querySelector('#forge-empty');
@@ -150,6 +151,12 @@ const runeInventory = document.querySelector('#hero-rune-inventory');
 const runeStock = document.querySelector('#rune-stock');
 const resourceItems = document.querySelector('#resource-items');
 const resourceEmpty = document.querySelector('#resource-empty');
+const enchantmentScroll = {
+  id: 'enchantment-scroll',
+  name: 'Свиток зачарования',
+  quantity: 10,
+  image: 'assets/resources/enchantment-scroll.webp',
+};
 const resourceCatalog = [
   ['monster-blood', 'Кровь монстра'],
   ['animal-hide', 'Шкура животных'],
@@ -176,7 +183,7 @@ const resourceCatalog = [
   ['truth-key', 'Ключ истины'],
   ['abyss-key', 'Ключ бездны'],
   ['mist-shard', 'Осколок тумана'],
-].map(([id, name]) => ({ id, name, quantity: 10, image: 'assets/resources/' + id + '.webp' }));
+].map(([id, name]) => ({ id, name, quantity: 10, image: 'assets/resources/' + id + '.webp' })).concat(enchantmentScroll);
 const inventoryFilters = document.querySelector('#inventory-filters');
 let inventoryCategory = 'gear-stock';
 let activeCard;
@@ -267,13 +274,15 @@ const runeLoadout = {
   help: document.querySelector('#rune-help'), status: document.querySelector('#rune-status'),
 };
 const heroIds = new Set(Array.from(heroes.querySelectorAll('.hero-card'), card => card.dataset.hero));
-let { equipped, enhancements } = readEquipment();
+let { equipped, enhancements, scrolls } = readEquipment();
 
 function readEquipment() {
   const valid = [];
   const levels = {};
+  let scrolls = enchantmentScroll.quantity;
   try {
     const saved = JSON.parse(localStorage.getItem(equipmentKey));
+    if (Number.isSafeInteger(saved?.scrolls) && saved.scrolls >= 0) scrolls = saved.scrolls;
     for (const item of equipmentCatalog) {
       const stored = saved?.enhancements?.[item.id];
       if (Array.isArray(stored)) {
@@ -312,12 +321,12 @@ function readEquipment() {
     const type = itemsById.get(entry.item).runeType;
     return !type || bestRunes.get(entry.hero + ':' + type) === entry;
   });
-  return { equipped, enhancements: levels };
+  return { equipped, enhancements: levels, scrolls };
 }
 
 function saveEquipment() {
   try {
-    localStorage.setItem(equipmentKey, JSON.stringify({ equipped, enhancements }));
+    localStorage.setItem(equipmentKey, JSON.stringify({ equipped, enhancements, scrolls }));
   } catch {
     // Keep changes available in the current tab if storage is unavailable.
   }
@@ -332,6 +341,7 @@ function enhancementLevel(item, copy) {
 }
 
 function inventoryStacks(item) {
+  if (item === enchantmentScroll) return scrolls ? [{ copy: 0, level: 0, count: scrolls }] : [];
   const occupied = new Set(equipped.filter(entry => entry.item === item.id).map(entry => entry.copy));
   const levels = new Map();
   for (let copy = 0; copy < item.quantity; copy++) {
@@ -850,9 +860,10 @@ function renderForge() {
     delete forgeSelection.dataset.rank;
     forgeItemName.textContent = '';
   }
-  forgeApply.disabled = !item || level === maxEnhancement;
+  forgeScrolls.textContent = numberFormat.format(scrolls);
+  forgeApply.disabled = !item || level === maxEnhancement || scrolls === 0;
   forgeApply.textContent = !item ? 'Улучшить' : level === maxEnhancement ? 'Максимум +16' :
-    'Улучшить до +' + (level + 1) + ' · ' + enhancementChance(level) + '%';
+    scrolls === 0 ? 'Нет свитков' : 'Улучшить до +' + (level + 1) + ' · ' + enhancementChance(level) + '%';
   renderStock(forgeItems, forgeEmpty, equipmentCatalog.filter(entry => entry.category === forgeCategory));
 }
 
@@ -887,19 +898,20 @@ forgeItems.addEventListener('click', event => {
 });
 
 forgeApply.addEventListener('click', () => {
-  if (forgeUpgrade.hidden || !forgeSelected) return;
+  if (forgeUpgrade.hidden || !forgeSelected || scrolls === 0) return;
   const { item: id, copy } = forgeSelected;
   const item = itemsById.get(id);
   const level = enhancementLevel(item, copy);
   if (level >= maxEnhancement || equipped.some(entry => entry.item === id && entry.copy === copy)) return;
+  scrolls--;
   if (Math.random() * 100 < enhancementChance(level)) {
     enhancements[id] ??= [];
     enhancements[id][copy] = level + 1;
-    saveEquipment();
     forgeStatus.textContent = 'Успех! ' + itemName(item, level + 1) + '.';
   } else {
     forgeStatus.textContent = 'Неудача. Уровень предмета сохранился.';
   }
+  saveEquipment();
   renderForge();
 });
 
