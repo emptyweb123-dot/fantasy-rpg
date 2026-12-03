@@ -52,18 +52,31 @@
   button small { display: block; margin-bottom: 2px; color: #f1c688; font-weight: 400; }
   #status { min-height: 3em; margin: 0; color: #e8d3b4; font-size: .93rem; }
   .effect { pointer-events: none; position: absolute; z-index: 2; }
-  .curse, .shard {
+  .curse {
     width: 25px; height: 25px; clip-path: polygon(48% 0, 93% 26%, 81% 80%, 32% 100%, 4% 62%);
     background: conic-gradient(from 25deg, #e4ccff, #7a45b9, #3e236a, #c587f7, #e4ccff);
   }
   .curse { width: 39px; height: 39px; }
-  .stone-ring, .mend {
+  .stone-ring {
     width: 86px; height: 86px; border-radius: 50%;
     border: 3px solid #c0a5df; box-shadow: 0 0 14px #a381d2, inset 0 0 16px #a381d2;
   }
-  .mend { border-color: #a5e7d3; box-shadow: 0 0 15px #5dc3ba, inset 0 0 24px #5dc3ba; }
-  .shard.repair {
-    background: conic-gradient(from 25deg, #e9fff6, #498a8e, #244f61, #9ef4dc, #e9fff6);
+  .healing-frame {
+    position: absolute; z-index: 3; overflow: visible; pointer-events: none;
+    border-radius: 9px;
+  }
+  .healing-beam {
+    position: absolute; top: 0; left: 0; width: 30px; height: 4px;
+    border-radius: 50%; offset-rotate: auto; offset-anchor: 86% 50%;
+    background: linear-gradient(90deg, transparent, #6dffb1 53%, #f3ffdc 90%);
+    filter: drop-shadow(0 0 5px #4dffad);
+  }
+  .healing-light {
+    position: absolute; inset: 1px; border-radius: 8px;
+    border: 2px solid #caffb5;
+    background: linear-gradient(0deg, #38e98739, transparent 68%);
+    box-shadow: 0 0 12px #58eda7, inset 0 0 10px #89f2af;
+    opacity: 0;
   }
 </style>
 </head>
@@ -82,7 +95,7 @@
   </section>
   <div class="controls" aria-label="Навыки Обсидиана">
     <button type="button" id="petrify"><small>Активный · 40%</small>Проклятие окаменения</button>
-    <button type="button" id="recover"><small>Пассивный · 40%</small>Каменное восстановление</button>
+    <button type="button" id="recover"><small>Пассивный · 40%</small>Лечение</button>
   </div>
   <p id="status" role="status">Выбери навык, чтобы запустить сцену.</p>
 </main>
@@ -164,18 +177,55 @@
     ], 480);
   }
 
-  function repairShards([x, y]) {
-    return Promise.all(Array.from({ length: 10 }, (_, i) => {
-      const angle = i * Math.PI / 5;
-      const radius = 27 + i % 4 * 8;
-      const dx = Math.cos(angle) * radius;
-      const dy = Math.sin(angle) * radius;
-      const near = 'translate(-50%,-50%) rotate(0deg) scale(.32)';
-      const far = `translate(${dx}px,${dy}px) translateZ(${i % 4 * 14}px) rotate(${50 + i * 37}deg) scale(.72)`;
-      return effect('shard repair', [x, y], [
-        { transform: far, opacity: 0 }, { transform: far, opacity: 1, offset: .25 }, { transform: near, opacity: .1 },
-      ], 390 + i * 24);
-    }));
+  async function animateHealing(portrait, restoreHealth) {
+    if (reduced.matches) {
+      restoreHealth();
+      return;
+    }
+    const bounds = arena.getBoundingClientRect();
+    const rect = portrait.getBoundingClientRect();
+    const { width, height } = rect;
+    const layer = document.createElement('span');
+    layer.className = 'healing-frame';
+    layer.setAttribute('aria-hidden', 'true');
+    Object.assign(layer.style, {
+      left: rect.left - bounds.left - arena.clientLeft + 'px',
+      top: rect.top - bounds.top - arena.clientTop + 'px',
+      width: width + 'px',
+      height: height + 'px',
+    });
+    const glow = document.createElement('span');
+    glow.className = 'healing-light';
+    layer.append(glow);
+    arena.append(layer);
+
+    const radius = 8;
+    const path = `M ${radius},0 H ${width - radius} Q ${width},0 ${width},${radius}
+      V ${height - radius} Q ${width},${height} ${width - radius},${height}
+      H ${radius} Q 0,${height} 0,${height - radius}
+      V ${radius} Q 0,0 ${radius},0 Z`;
+    try {
+      await Promise.all([0, 50].map(start => {
+        const beam = document.createElement('span');
+        beam.className = 'healing-beam';
+        beam.style.offsetPath = `path("${path.replace(/\s+/g, ' ')}")`;
+        layer.append(beam);
+        return beam.animate([
+          { offsetDistance: start + '%', opacity: 0 },
+          { opacity: 1, offset: .13 },
+          { opacity: 1, offset: .84 },
+          { offsetDistance: start + 100 + '%', opacity: 0 },
+        ], { duration: 760, easing: 'linear' }).finished;
+      }));
+      restoreHealth();
+      await glow.animate([
+        { opacity: .35, transform: 'scale(.99)' },
+        { opacity: 1, transform: 'scale(1.01)', offset: .28 },
+        { opacity: 0, transform: 'scale(1.055)' },
+      ], { duration: 440, easing: 'ease-out' }).finished;
+    } finally {
+      layer.remove();
+    }
   }
 
   async function shatter() {
@@ -237,12 +287,11 @@
   }
 
   async function recover() {
-    status.textContent = 'Ход Обсидиана. Осколки стягиваются к его доспехам.';
-    const at = center(obsidian);
-    if (!reduced.matches) await repairShards(at);
-    obsidian.querySelector('output').value = '95%';
-    status.textContent = 'Каменное восстановление: Обсидиан вернул 60% максимального здоровья.';
-    if (!reduced.matches) await ring('mend', at);
+    status.textContent = 'Ход Обсидиана. По рамке проходит свет лечения.';
+    await animateHealing(obsidian.querySelector('img'), () => {
+      obsidian.querySelector('output').value = '95%';
+      status.textContent = 'Лечение: Обсидиан восстановил 60% максимального здоровья.';
+    });
   }
 
   async function play(scene) {
