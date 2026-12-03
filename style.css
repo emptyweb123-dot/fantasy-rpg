@@ -638,6 +638,12 @@ button.stock-item:focus-visible,
   margin: 0;
   text-align: center;
 }
+.campaign-enemy[hidden] { display: none; }
+.campaign-enemies.four-guards,
+.battle-enemies.four-guards {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+}
+.campaign-enemies.four-guards figcaption { font-size: .72rem; }
 .campaign-enemy img {
   width: min(100%, 88px);
   height: auto;
@@ -879,6 +885,14 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
   grid-column: 2;
   width: clamp(58px, min(23vw, 15dvh), 102px);
   margin-top: 0;
+}
+.battle-enemies.four-guards .battle-card {
+  width: min(100%, 74px, 11dvh);
+  grid-column: auto;
+}
+.battle-enemies.four-guards .battle-boss {
+  width: min(100%, 102px, 15dvh);
+  grid-column: 3;
 }
 .battle-card img {
   display: block;

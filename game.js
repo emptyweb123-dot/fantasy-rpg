@@ -1,5 +1,5 @@
 import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=7';
-import { playCampaignBattle } from './campaign-battle.mjs?v=6';
+import { playCampaignBattle } from './campaign-battle.mjs?v=7';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
@@ -76,24 +76,33 @@ window.addEventListener('storage', event => {
 });
 
 const campaignLevel = document.querySelector('#campaign-level');
+const campaignEnemies = document.querySelector('#campaign-enemies');
 const campaignLevels = [
   { title: 'Туманные болота', name: 'Топевик', portrait: 'assets/topevik.webp', skill: 'Болотный удар' },
   { title: 'Каменный разлом', name: 'Скалоед', portrait: 'assets/campaign/crag-eater.webp', skill: 'Каменный обвал' },
   { title: 'Затонувшие руины', name: 'Сумрачный Дозорный', portrait: 'assets/campaign/dusk-warden.webp', skill: 'Крик из руин' },
   { title: 'Пепельные врата', name: 'Углеклык', portrait: 'assets/campaign/emberfang.webp', skill: 'Пепельный рёв' },
   { title: 'Логово белой паутины', name: 'Костяная Пряха', portrait: 'assets/campaign/bone-weaver.webp', skill: 'Размах хитина' },
+  { title: 'Ледяной перевал', name: 'Морозорог', portrait: 'assets/campaign/frost-stag.webp', skill: 'Ледяной вихрь' },
+  { title: 'Чаща древних корней', name: 'Мохопанцирь', portrait: 'assets/campaign/moss-shell.webp', skill: 'Сотрясение корней' },
+  { title: 'Медные дюны', name: 'Медножало', portrait: 'assets/campaign/brass-sting.webp', skill: 'Песчаная буря' },
+  { title: 'Безмолвная впадина', name: 'Мракоплав', portrait: 'assets/campaign/deep-lure.webp', skill: 'Удар из глубин' },
+  { title: 'Трон вечной ночи', name: 'Владыка Тени', portrait: 'assets/campaign/shadow-king.webp', skill: 'Крылья ночи', guardCount: 4 },
 ];
+for (const index of campaignLevels.keys()) {
+  campaignLevel.add(new Option(String(index + 1), String(index + 1)));
+}
 const campaignBaseStats = { health: 3500, physicalAttack: 250, magicAttack: 250, physicalDefense: 150, magicDefense: 150 };
 const guardFactor = 0.75;
 const guardSkill = { ...campaignMonsterSkill, name: 'Удар охраны', chance: 55 };
 
 function currentCampaignEncounter() {
   const index = Number(campaignLevel.value) - 1;
-  const { title, name, portrait, skill } = campaignLevels[index];
+  const { title, name, portrait, skill, guardCount = 2 } = campaignLevels[index];
   const stats = Object.fromEntries(Object.entries(campaignBaseStats).map(([stat, value]) =>
     [stat, value * 11 ** index / 10 ** index]));
   const goldReward = Math.round(5000 * 1.35 ** index);
-  return { title, name, portrait, stats, goldReward, skill: { ...campaignMonsterSkill, name: skill } };
+  return { title, name, portrait, stats, goldReward, guardCount, skill: { ...campaignMonsterSkill, name: skill } };
 }
 
 const deckEditor = document.querySelector('#deck-editor');
@@ -620,8 +629,12 @@ inventoryButton.addEventListener('click', () => {
 function renderCampaignEncounter() {
   const monster = currentCampaignEncounter();
   campaignTitle.textContent = monster.title;
-  const portraits = campaign.querySelectorAll('.campaign-enemy');
+  const hasExtraGuards = monster.guardCount > 2;
+  campaignEnemies.classList.toggle('four-guards', hasExtraGuards);
+  const portraits = campaignEnemies.querySelectorAll('.campaign-enemy');
   for (const card of portraits) {
+    card.hidden = card.hasAttribute('data-extra-guard') && !hasExtraGuards;
+    if (card.hidden) continue;
     card.querySelector('img').src = monster.portrait;
     card.querySelector('figcaption').textContent = monster.name;
   }
@@ -700,15 +713,17 @@ function startBattle() {
     };
   });
   const monster = currentCampaignEncounter();
-  const enemies = [guardFactor, 1, guardFactor].map(factor => {
+  const enemies = Array.from({ length: monster.guardCount + 1 }, (_, index) => {
+    const boss = index === monster.guardCount / 2;
+    const factor = boss ? 1 : guardFactor;
     const stats = Object.fromEntries(Object.entries(monster.stats).map(([key, value]) => [key, value * factor]));
     return {
       ...createBattleUnit('campaign-monster', stats),
-      boss: factor === 1,
-      guard: factor !== 1,
-      name: factor === 1 ? monster.name : 'Охрана',
+      boss,
+      guard: !boss,
+      name: boss ? monster.name : 'Охрана',
       portrait: monster.portrait,
-      activeSkill: factor === 1 ? monster.skill : guardSkill,
+      activeSkill: boss ? monster.skill : guardSkill,
     };
   });
   battleTitle.textContent = monster.title;

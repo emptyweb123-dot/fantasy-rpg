@@ -161,6 +161,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
   const views = new Map([...allies, ...enemies].map(unit => [unit, makeCard(unit)]));
   const impactDelay = motion ? 390 : 180;
   allyRow.replaceChildren(...allies.map(unit => views.get(unit).card));
+  enemyRow.classList.toggle('four-guards', enemies.length === 5);
   enemyRow.replaceChildren(...enemies.map(unit => views.get(unit).card));
   log.closest('details').open = false;
   log.replaceChildren();

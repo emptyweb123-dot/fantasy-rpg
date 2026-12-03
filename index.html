@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=29">
-  <script type="module" src="game.js?v=35"></script>
+  <link rel="stylesheet" href="style.css?v=30">
+  <script type="module" src="game.js?v=36"></script>
 </head>
 <body>
   <div class="game">
@@ -319,15 +319,14 @@
         <h1 id="campaign-title" tabindex="-1" aria-live="polite">Туманные болота</h1>
         <label class="campaign-level battle-deck-choice" for="campaign-level">
           Уровень кампании
-          <select id="campaign-level">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-          </select>
+          <select id="campaign-level"></select>
         </label>
         <div class="campaign-enemies" id="campaign-enemies" aria-label="Противники">
+          <figure class="campaign-enemy" data-extra-guard hidden>
+            <span class="enemy-role">Охрана</span>
+            <img alt="" width="66" height="88">
+            <figcaption></figcaption>
+          </figure>
           <figure class="campaign-enemy">
             <span class="enemy-role">Охрана</span>
             <img alt="" width="66" height="88">
@@ -339,6 +338,11 @@
             <figcaption></figcaption>
           </figure>
           <figure class="campaign-enemy">
+            <span class="enemy-role">Охрана</span>
+            <img alt="" width="66" height="88">
+            <figcaption></figcaption>
+          </figure>
+          <figure class="campaign-enemy" data-extra-guard hidden>
             <span class="enemy-role">Охрана</span>
             <img alt="" width="66" height="88">
             <figcaption></figcaption>
