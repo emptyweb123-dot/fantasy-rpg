@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сильван — полигон анимаций</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #10151b; color: #f5e8d4; font: 1rem system-ui, sans-serif; }
+  main { width: min(100% - 24px, 660px); margin: 20px auto; }
+  h1 { margin: 0 0 12px; font: 700 clamp(1.4rem, 5vw, 2rem) Georgia, serif; }
+  .arena {
+    position: relative; isolation: isolate; overflow: hidden; perspective: 650px;
+    display: grid; grid-template: 1fr 1fr / repeat(3, 1fr); place-items: center;
+    height: clamp(300px, 58dvh, 490px); border: 1px solid #8a7154; border-radius: 14px;
+    background: linear-gradient(#0b151a3b, #10131bdc), url('assets/battle-swamp.webp') center / cover;
+  }
+  .unit { position: relative; display: grid; justify-items: center; gap: 3px; text-align: center; margin: 0; min-width: 0; }
+  .unit img {
+    display: block; width: clamp(52px, 17vw, 100px); aspect-ratio: 3 / 4;
+    object-fit: cover; border: 2px solid #e3ad64; border-radius: 8px; box-shadow: 0 6px 18px #000b;
+  }
+  .unit figcaption { font-weight: 750; font-size: .84rem; text-shadow: 0 2px 4px #000; }
+  .unit output { color: #c7f1d8; font-size: .8rem; }
+  #enemy { grid-area: 1 / 2; }
+  #enemy img { border-color: #ec988a; }
+  #silvan { grid-area: 2 / 2; }
+  #silvan img { border-color: #a8d894; }
+  .controls { margin-block: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button {
+    min-height: 52px; padding: 8px; color: #fff0d9; background: #332a26;
+    border: 1px solid #a3815e; border-radius: 8px; font: 700 .9rem system-ui, sans-serif; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 3px solid #e8d0a8; outline-offset: 2px; }
+  button small { display: block; margin-bottom: 2px; color: #f1c688; font-weight: 400; }
+  #status { min-height: 3em; margin: 0; color: #e8d3b4; font-size: .93rem; }
+  .effect { pointer-events: none; position: absolute; z-index: 2; }
+  .orb, .drain, .arcane {
+    border-radius: 50%; width: 20px; height: 20px;
+    background: radial-gradient(circle, #faffdb 10%, #acff60 28%, #3ade80 48%, transparent 72%);
+    filter: drop-shadow(0 0 8px #43e966);
+  }
+  .arcane {
+    background: radial-gradient(circle, #fff 10%, #b1e9ff 32%, #619cff 48%, transparent 72%);
+    filter: drop-shadow(0 0 8px #609cff);
+  }
+  .orb { width: 51px; height: 51px; }
+  .ring {
+    width: 86px; height: 86px; border-radius: 50%; border: 2px solid #bcff9e;
+    box-shadow: 0 0 13px #4ee98b, inset 0 0 13px #4ee98b;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Сильван · Полигон анимаций</h1>
+  <section class="arena" aria-label="Постановочный бой">
+    <figure class="unit" id="enemy"><img src="assets/topevik.webp" alt=""><figcaption>Топевик</figcaption><output>100%</output></figure>
+    <figure class="unit" id="silvan"><img src="assets/silvan.webp" alt=""><figcaption>Сильван</figcaption><output>56%</output></figure>
+  </section>
+  <div class="controls" aria-label="Навык Сильвана">
+    <button type="button" id="devour"><small>Активный · 70%</small>Пожирание плоти</button>
+    <button type="button" id="magic"><small>Навык не сработал</small>Обычная атака</button>
+  </div>
+  <p id="status" role="status">Выбери сцену для сравнения двух исходов.</p>
+</main>
+<script type="module">
+  const arena = document.querySelector('.arena');
+  const [enemy, silvan] = arena.querySelectorAll('.unit');
+  const buttons = [...document.querySelectorAll('.controls button')];
+  const status = document.querySelector('#status');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function center(unit) {
+    const portrait = unit.querySelector('img').getBoundingClientRect();
+    const field = arena.getBoundingClientRect();
+    return [portrait.left - field.left + portrait.width / 2, portrait.top - field.top + portrait.height / 2];
+  }
+
+  async function effect(kind, [x, y], frames, duration, symbol = '') {
+    const node = document.createElement('span');
+    node.className = 'effect ' + kind;
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    node.setAttribute('aria-hidden', 'true');
+    node.textContent = symbol;
+    arena.append(node);
+    try {
+      await node.animate(frames, { duration, easing: 'ease-out' }).finished;
+    } finally {
+      node.remove();
+    }
+  }
+
+  function projectile(kind, from, to, curve, duration) {
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    return effect(kind, from, [
+      { transform: 'translate(-50%,-50%) scale(.5)', opacity: .3 },
+      { transform: `translate(${dx * .5 + curve}px,${dy * .5}px) translate(-50%,-50%) translateZ(35px) scale(1.1)`, opacity: 1, offset: .5 },
+      { transform: `translate(${dx}px,${dy}px) translate(-50%,-50%) scale(.65)`, opacity: .9 },
+    ], duration);
+  }
+
+  function ring(unit) {
+    return effect('ring', center(unit), [
+      { transform: 'translate(-50%,-50%) rotateX(58deg) scale(.38)', opacity: .2 },
+      { transform: 'translate(-50%,-50%) rotateX(27deg) scale(.82)', opacity: 1, offset: .48 },
+      { transform: 'translate(-50%,-50%) rotateX(5deg) scale(1.18)', opacity: 0 },
+    ], 430);
+  }
+
+  async function attack(devour) {
+    status.textContent = devour ? 'Сильван выпускает сгусток зелёной магии.' : 'Сильван атакует обычным магическим зарядом.';
+    const from = center(silvan);
+    const to = center(enemy);
+    if (!reduced.matches) await projectile(devour ? 'orb' : 'arcane', from, to, 23, 400);
+    enemy.querySelector('output').value = devour ? '76%' : '70%';
+    if (!devour) {
+      status.textContent = 'Обычная атака: Топевик потерял 30 здоровья.';
+      if (!reduced.matches) {
+        await effect('arcane', to, [
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+          { transform: 'translate(-50%,-50%) scale(3)', opacity: 0 },
+        ], 260);
+      }
+      return;
+    }
+    status.textContent = 'Топевик потерял 24 здоровья. Энергия возвращается к Сильвану.';
+    if (!reduced.matches) {
+      await Promise.all([ring(enemy), ...[-32, -17, 0, 17, 32].map((curve, i) =>
+        projectile('drain', to, from, curve, 370 + i * 36))]);
+    }
+    silvan.querySelector('output').value = '80%';
+    status.textContent = 'Пожирание плоти: 24 урона и 24 здоровья восстановлено.';
+    if (!reduced.matches) await ring(silvan);
+  }
+
+  async function play(scene) {
+    if (buttons.some(button => button.disabled)) return;
+    buttons.forEach(button => { button.disabled = true; });
+    enemy.querySelector('output').value = '100%';
+    silvan.querySelector('output').value = '56%';
+    try {
+      await scene();
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+  buttons[0].addEventListener('click', () => play(() => attack(true)));
+  buttons[1].addEventListener('click', () => play(() => attack(false)));
+</script>
+</body>
+</html>
