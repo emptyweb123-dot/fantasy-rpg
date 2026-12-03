@@ -1,3 +1,4 @@
+import { playAshFlame3D } from './ash-flame-3d.mjs?v=1';
 import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=7';
 
 const statNames = {
@@ -139,6 +140,7 @@ async function playAttackMotion(field, source, targets, type, empowered, signal,
 
   if (!targets.length) return;
   const [x, y] = cardCenter(source);
+  if (ashFlame && await playAshFlame3D(field, [x, y], targets.map(cardCenter), signal)) return;
   if (type === 'physical') {
     const [tx, ty] = cardCenter(targets[0]);
     const distance = Math.hypot(tx - x, ty - y);
