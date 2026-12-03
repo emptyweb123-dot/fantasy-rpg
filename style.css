@@ -673,11 +673,18 @@ button.stock-item:focus-visible,
 .campaign-decks button:focus-visible,
 .deck-slot:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
 .deck-slots {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 5px;
   margin: 0;
-  padding: 0;
+  padding: 5px;
+  border: 1px solid #514456;
+  border-radius: 8px;
+  background: #201e2d;
+  box-shadow: 0 4px 10px #12131c80;
   list-style: none;
 }
 .deck-slot {
@@ -711,5 +718,6 @@ button.stock-item:focus-visible,
 }
 .deck-hint { margin: 0; color: #d1c5d1; font-size: .875rem; }
 .deck-roster { display: grid; gap: 5px; }
+.deck-roster .hero-card { scroll-margin-top: 106px; }
 .deck-roster button:disabled { cursor: default; }
 .deck-roster button[aria-pressed="true"] { border-color: #bc9568; background: #403342; }
