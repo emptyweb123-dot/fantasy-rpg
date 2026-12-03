@@ -38,7 +38,7 @@ export const heroSkills = {
   grum: {
     active: { name: 'Тяжёлый удар', chance: 70, attackPercent: 110, type: 'physical', icon: 'sword',
       description: 'Наносит физический урон силой 110%.' },
-    passive: { name: 'Стойкость отряда', chance: 60, amount: 5, icon: 'shield',
+    passive: { name: 'Стойкость отряда', chance: 40, amount: 5, icon: 'shield',
       description: 'Получив урон, даёт союзникам +5% к обеим защитам. Бафы суммируются.' },
   },
   brokk: {

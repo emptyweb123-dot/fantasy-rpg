@@ -1,4 +1,4 @@
-import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=6';
+import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=7';
 
 const statNames = {
   physicalAttack: 'физ. атака',
