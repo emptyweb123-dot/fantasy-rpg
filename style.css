@@ -747,3 +747,8 @@ button.stock-item:focus-visible,
 .campaign-monster-details th:first-child { text-align: left; }
 .campaign-monster-details th[scope="row"] { font-weight: 400; }
 .campaign-monster-details p { margin: 8px 0 0; }
+
+#skills-button:enabled { cursor: pointer; border-color: #bc9568; }
+#skills-button:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
+.skill-card { padding: 10px; }
+.skill-card .skill-type { color: #f6d28d; font-weight: 650; }

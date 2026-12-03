@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=22">
-  <script src="game.js?v=22" defer></script>
+  <link rel="stylesheet" href="style.css?v=23">
+  <script type="module" src="game.js?v=23"></script>
 </head>
 <body>
   <div class="game">
@@ -173,7 +173,7 @@
         <div class="hero-actions">
           <button type="button" class="profile-action" id="equipment-button" aria-controls="hero-equipment">Снаряжение</button>
           <button type="button" class="profile-action" id="runes-button" aria-controls="hero-runes">Руны</button>
-          <button type="button" class="profile-action" disabled>Скиллы</button>
+          <button type="button" class="profile-action" id="skills-button" aria-controls="hero-skills" disabled>Скиллы</button>
         </div>
       </section>
       <section class="gear-screen" id="hero-equipment" aria-labelledby="equipment-title" hidden>
@@ -229,6 +229,22 @@
         </ul>
         <p id="rune-status" class="visually-hidden" role="status"></p>
         <div id="hero-rune-inventory"></div>
+      </section>
+      <section class="gear-screen" id="hero-skills" aria-labelledby="skills-title" hidden>
+        <div class="gear-heading">
+          <button type="button" class="profile-back" id="skills-back">К герою</button>
+          <h1 id="skills-title" tabindex="-1">Скиллы Дариана</h1>
+        </div>
+        <article class="gear-stock skill-card">
+          <h2 id="darian-passive-name"></h2>
+          <p class="skill-type" id="darian-passive-chance"></p>
+          <p>Пока Дариан жив и на доске, все вражеские удары направлены на него.</p>
+        </article>
+        <article class="gear-stock skill-card">
+          <h2 id="darian-active-name"></h2>
+          <p class="skill-type" id="darian-active-chance"></p>
+          <p id="darian-active-description"></p>
+        </article>
       </section>
       <section class="gear-screen" id="inventory" aria-labelledby="inventory-title" hidden>
         <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
@@ -354,7 +370,7 @@
       </section>
     </main>
     <nav class="menu" aria-label="Главное меню">
-      <button type="button" id="heroes-button" aria-controls="heroes hero-profile hero-equipment hero-runes" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
+      <button type="button" id="heroes-button" aria-controls="heroes hero-profile hero-equipment hero-runes hero-skills" aria-expanded="false"><i class="icon shield" aria-hidden="true"></i><span>Герои</span></button>
       <button type="button" id="inventory-button" aria-controls="inventory" aria-expanded="false"><i class="icon chest" aria-hidden="true"></i><span>Инвентарь</span></button>
       <button type="button" id="campaign-button" aria-controls="campaign deck-editor" aria-expanded="false"><i class="icon flag" aria-hidden="true"></i><span>Кампания</span></button>
       <button type="button" disabled><i class="icon boss" aria-hidden="true"></i><span>Боссы</span></button>

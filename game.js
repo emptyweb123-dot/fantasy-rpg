@@ -1,3 +1,5 @@
+import { darianSkills } from './combat-rules.mjs';
+
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
 const profile = document.querySelector('#hero-profile');
@@ -12,6 +14,10 @@ const caps = [100, 500, 1000];
 const ranks = ['Обычный', 'Редкий', 'Эпический', 'Мифический'];
 const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0, useGrouping: false });
 const inMemory = new Map();
+const skills = document.querySelector('#hero-skills');
+const skillsButton = document.querySelector('#skills-button');
+const skillsTitle = document.querySelector('#skills-title');
+const skillsBack = document.querySelector('#skills-back');
 const screenArea = document.querySelector('main');
 const equipment = document.querySelector('#hero-equipment');
 const equipmentButton = document.querySelector('#equipment-button');
@@ -483,10 +489,10 @@ inventoryFilters.addEventListener('click', event => {
 });
 
 function showScreen(screen) {
-  for (const view of [heroes, profile, equipment, runes, inventory, forge, forgeUpgrade, campaign, deckEditor]) {
+  for (const view of [heroes, profile, equipment, runes, skills, inventory, forge, forgeUpgrade, campaign, deckEditor]) {
     view.hidden = view !== screen;
   }
-  heroesButton.setAttribute('aria-expanded', String([heroes, profile, equipment, runes].includes(screen)));
+  heroesButton.setAttribute('aria-expanded', String([heroes, profile, equipment, runes, skills].includes(screen)));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
   campaignButton.setAttribute('aria-expanded', String(screen === campaign || screen === deckEditor));
   forgeButton.setAttribute('aria-expanded', String(screen === forge || screen === forgeUpgrade));
@@ -731,6 +737,7 @@ heroes.addEventListener('click', event => {
   const card = event.target.closest('.hero-card');
   if (!card) return;
   activeCard = card;
+  skillsButton.disabled = card.dataset.hero !== 'darian';
   rosterScroll = screenArea.scrollTop;
   portrait.src = card.querySelector('img').src;
   title.textContent = card.querySelector('.hero-name').textContent;
@@ -770,4 +777,24 @@ runesButton.addEventListener('click', () => {
 runesBack.addEventListener('click', () => {
   showScreen(profile);
   runesButton.focus();
+});
+
+const { passive, active } = darianSkills;
+document.querySelector('#darian-passive-name').textContent = passive.name;
+document.querySelector('#darian-passive-chance').textContent = 'Пассивный · Шанс ' + passive.chance + '%';
+document.querySelector('#darian-active-name').textContent = active.name;
+document.querySelector('#darian-active-chance').textContent = 'Активный · Шанс ' + active.chance + '%';
+document.querySelector('#darian-active-description').textContent =
+  'Физический удар на ' + active.attackPercent + '% от итоговой атаки из красных скобок. ' +
+  'Если навык не сработал, удар наносится со 100% атаки. Из силы удара вычитается физическая защита цели.';
+
+skillsButton.addEventListener('click', () => {
+  if (activeCard?.dataset.hero !== 'darian' || profile.hidden) return;
+  showScreen(skills);
+  skillsTitle.focus({ preventScroll: true });
+});
+
+skillsBack.addEventListener('click', () => {
+  showScreen(profile);
+  skillsButton.focus();
 });
