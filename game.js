@@ -46,7 +46,6 @@ const campaignEncounter = {
     skill: { ...campaignMonsterSkill, name: 'Болотный удар' },
   },
   guardFactor: 0.75,
-  guardSkill: { ...campaignMonsterSkill, name: 'Удар охраны' },
 };
 const deckEditor = document.querySelector('#deck-editor');
 const deckTitle = document.querySelector('#deck-title');
@@ -624,7 +623,7 @@ function startBattle() {
       guard: factor !== 1,
       name: factor === 1 ? monster.name : 'Охрана',
       portrait: monster.portrait,
-      activeSkill: factor === 1 ? monster.skill : campaignEncounter.guardSkill,
+      activeSkill: factor === 1 ? monster.skill : undefined,
     };
   });
   battleTitle.textContent = campaignTitle.textContent;
