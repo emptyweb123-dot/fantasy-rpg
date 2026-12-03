@@ -23,7 +23,23 @@
   .unit figcaption { font-weight: 750; font-size: .84rem; text-shadow: 0 2px 4px #000; }
   .unit output { color: #c7f1d8; font-size: .8rem; }
   #enemy { grid-area: 1 / 2; }
-  #enemy img { border-color: #ec988a; }
+  #enemy img { width: clamp(72px, 22vw, 126px); border-color: #ec988a; }
+  .enemy-portrait { position: relative; }
+  .stone-skin {
+    position: absolute; inset: 0; overflow: hidden; border: 2px solid #dfcfed;
+    border-radius: 8px; pointer-events: none; background: #878094;
+  }
+  #enemy .stone-skin img {
+    width: 100%; height: 100%; border: 0; border-radius: 0;
+    filter: grayscale(1) contrast(1.18) brightness(1.29);
+  }
+  .stone-skin::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--stone-texture) center / 100% 100%;
+  }
+  .stone-fragment { z-index: 4; }
+  .stone-skin[hidden] { display: none; }
+  .petrified .enemy-portrait { filter: drop-shadow(0 0 9px #b889f8a9); }
   #obsidian { grid-area: 2 / 2; }
   #obsidian img { border-color: #a8d894; }
   .controls { margin-block: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -36,7 +52,6 @@
   button small { display: block; margin-bottom: 2px; color: #f1c688; font-weight: 400; }
   #status { min-height: 3em; margin: 0; color: #e8d3b4; font-size: .93rem; }
   .effect { pointer-events: none; position: absolute; z-index: 2; }
-  .petrified img { filter: grayscale(1) contrast(.8); border-color: #c7c4ce !important; }
   .curse, .shard {
     width: 25px; height: 25px; clip-path: polygon(48% 0, 93% 26%, 81% 80%, 32% 100%, 4% 62%);
     background: conic-gradient(from 25deg, #e4ccff, #7a45b9, #3e236a, #c587f7, #e4ccff);
@@ -56,7 +71,13 @@
 <main>
   <h1>Обсидиан · Полигон анимаций</h1>
   <section class="arena" aria-label="Постановочный бой">
-    <figure class="unit" id="enemy"><img src="assets/topevik.webp" alt=""><figcaption>Топевик</figcaption><output>100%</output></figure>
+    <figure class="unit" id="enemy">
+      <div class="enemy-portrait">
+        <img src="assets/topevik.webp" alt="">
+        <div class="stone-skin" aria-hidden="true" hidden><img alt=""></div>
+      </div>
+      <figcaption>Топевик</figcaption><output>100%</output>
+    </figure>
     <figure class="unit" id="obsidian"><img src="assets/obsidian.webp" alt=""><figcaption>Обсидиан</figcaption><output>35%</output></figure>
   </section>
   <div class="controls" aria-label="Навыки Обсидиана">
@@ -68,6 +89,46 @@
 <script type="module">
   const arena = document.querySelector('.arena');
   const [enemy, obsidian] = arena.querySelectorAll('.unit');
+  const stoneSkin = enemy.querySelector('.stone-skin');
+  const livingPortrait = enemy.querySelector('img');
+  const frozenPortrait = stoneSkin.querySelector('img');
+
+  function stoneTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 144;
+    canvas.height = 192;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const pixels = ctx.createImageData(canvas.width, canvas.height);
+    let seed = 321;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const grain = seed >>> 24;
+      const value = 68 + grain % 153;
+      pixels.data.set([value, value, value + 8, 38 + grain % 47], i);
+    }
+    ctx.putImageData(pixels, 0, 0);
+
+    const cracks = [
+      [[0,27],[28,40],[36,64],[59,75],[68,98],[89,112],[94,141],[112,164],[144,172]],
+      [[59,75],[79,60],[96,63],[116,39],[144,24]],
+      [[68,98],[45,113],[48,127],[22,143],[7,165]],
+      [[89,112],[110,102],[125,79],[144,73]],
+    ];
+    for (const points of cracks) {
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.strokeStyle = '#31283ef2';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.strokeStyle = '#e7beffa8';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    stoneSkin.parentElement.style.setProperty('--stone-texture', `url("${canvas.toDataURL()}")`);
+  }
+  stoneTexture();
   const buttons = [...document.querySelectorAll('.controls button')];
   const status = document.querySelector('#status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -103,7 +164,7 @@
     ], 480);
   }
 
-  function shards([x, y], repairing) {
+  function repairShards([x, y]) {
     return Promise.all(Array.from({ length: 10 }, (_, i) => {
       const angle = i * Math.PI / 5;
       const radius = 27 + i % 4 * 8;
@@ -111,11 +172,32 @@
       const dy = Math.sin(angle) * radius;
       const near = 'translate(-50%,-50%) rotate(0deg) scale(.32)';
       const far = `translate(${dx}px,${dy}px) translateZ(${i % 4 * 14}px) rotate(${50 + i * 37}deg) scale(.72)`;
-      return effect(repairing ? 'shard repair' : 'shard', [x, y], repairing
-        ? [{ transform: far, opacity: 0 }, { transform: far, opacity: 1, offset: .25 }, { transform: near, opacity: .1 }]
-        : [{ transform: near, opacity: 1 }, { transform: far, opacity: 0 }],
-      390 + i * 24);
+      return effect('shard repair', [x, y], [
+        { transform: far, opacity: 0 }, { transform: far, opacity: 1, offset: .25 }, { transform: near, opacity: .1 },
+      ], 390 + i * 24);
     }));
+  }
+
+  async function shatter() {
+    const edges = [[0, 0], [49, 0], [100, 0], [100, 49],
+      [100, 100], [47, 100], [0, 100], [0, 54]];
+    const jobs = edges.map(([x, y], index) => {
+      const [nx, ny] = edges[(index + 1) % edges.length];
+      const fragment = stoneSkin.cloneNode(true);
+      fragment.hidden = false;
+      fragment.classList.add('stone-fragment');
+      fragment.style.clipPath = `polygon(${x}% ${y}%, ${nx}% ${ny}%, 53% 46%)`;
+      stoneSkin.parentElement.append(fragment);
+      const dx = ((x + nx) / 2 - 53) * .92;
+      const dy = ((y + ny) / 2 - 46) * .58;
+      return fragment.animate([
+        { transform: 'translate3d(0,0,0)', opacity: 1 },
+        { transform: `translate3d(${dx * .32}px,${dy * .32}px,16px) rotate(${index % 2 ? -6 : 6}deg)`, opacity: 1, offset: .26 },
+        { transform: `translate3d(${dx}px,${dy + 46}px,42px) rotate(${index % 2 ? -34 : 34}deg)`, opacity: 0 },
+      ], { duration: 540, easing: 'ease-in' }).finished.finally(() => fragment.remove());
+    });
+    stoneSkin.hidden = true;
+    await Promise.all(jobs);
   }
 
   async function petrify() {
@@ -131,10 +213,25 @@
         { transform: `translate(${dx}px,${dy}px) translate(-50%,-50%) rotate(230deg) scale(.78)`, opacity: 1 },
       ], 390);
     }
+    frozenPortrait.src = livingPortrait.currentSrc || livingPortrait.src;
+    stoneSkin.hidden = false;
     enemy.classList.add('petrified');
+    status.textContent = 'Камень покрывает Топевика.';
+    if (!reduced.matches) {
+      await Promise.all([
+        ring('stone-ring', target),
+        stoneSkin.animate([
+          { clipPath: 'polygon(0 100%,100% 100%,100% 100%,76% 100%,51% 100%,25% 100%,0 100%)', filter: 'brightness(1.9)' },
+          { clipPath: 'polygon(0 100%,100% 100%,100% 48%,76% 32%,51% 54%,25% 37%,0 52%)', filter: 'brightness(1.35)', offset: .47 },
+          { clipPath: 'polygon(0 100%,100% 100%,100% 0,76% 0,51% 0,25% 0,0 0)', filter: 'brightness(1)' },
+        ], { duration: 590, easing: 'ease-out' }).finished,
+      ]);
+    }
     status.textContent = 'Топевик окаменел. Его следующий ход пропущен.';
-    if (!reduced.matches) await Promise.all([ring('stone-ring', target), shards(target, false)]);
-    await wait(600);
+    await wait(730);
+    status.textContent = 'Каменная оболочка раскалывается.';
+    if (!reduced.matches) await shatter();
+    else stoneSkin.hidden = true;
     enemy.classList.remove('petrified');
     status.textContent = 'Топевик пропустил один ход. Окаменение снято.';
   }
@@ -142,7 +239,7 @@
   async function recover() {
     status.textContent = 'Ход Обсидиана. Осколки стягиваются к его доспехам.';
     const at = center(obsidian);
-    if (!reduced.matches) await shards(at, true);
+    if (!reduced.matches) await repairShards(at);
     obsidian.querySelector('output').value = '95%';
     status.textContent = 'Каменное восстановление: Обсидиан вернул 60% максимального здоровья.';
     if (!reduced.matches) await ring('mend', at);
