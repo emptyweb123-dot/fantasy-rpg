@@ -149,7 +149,7 @@ async function playAttackMotion(field, source, targets, type, empowered, signal)
   }));
 }
 
-export async function playCampaignBattle(screen, allies, enemies, signal) {
+export async function playCampaignBattle(screen, allies, enemies, signal, awardVictory) {
   const allyRow = screen.querySelector('#battle-allies');
   const enemyRow = screen.querySelector('#battle-enemies');
   const status = screen.querySelector('#battle-turn');
@@ -255,8 +255,10 @@ export async function playCampaignBattle(screen, allies, enemies, signal) {
   }
   if (signal.aborted) return;
   const result = !allies.some(alive) ? 'Поражение' : !enemies.some(alive) ? 'Победа' : 'Ничья';
-  status.textContent = result;
+  const reward = result === 'Победа' ? awardVictory() : '';
+  const outcome = reward ? result + ' · ' + reward : result;
+  status.textContent = outcome;
   showSkillEffect([]);
-  record(result + '.');
+  record(outcome + '.');
   retry.hidden = false;
 }

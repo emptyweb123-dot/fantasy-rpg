@@ -1,5 +1,5 @@
 import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=7';
-import { playCampaignBattle } from './campaign-battle.mjs?v=5';
+import { playCampaignBattle } from './campaign-battle.mjs?v=6';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
@@ -38,6 +38,43 @@ const battleSetupNote = document.querySelector('#battle-setup-note');
 const battleRetry = document.querySelector('#battle-retry');
 let battleController;
 const campaignMonsterSkill = { chance: 70, attackPercent: 110, type: 'physical', targets: Infinity, ignoresTaunt: true };
+const goldBalance = document.querySelector('.currency.gold dd');
+const goldStorageKey = 'campaign-gold';
+let gold = 0;
+
+function readGold() {
+  try {
+    const saved = Number(localStorage.getItem(goldStorageKey));
+    return Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
+  } catch {
+    return gold;
+  }
+}
+
+function renderGold() {
+  goldBalance.textContent = numberFormat.format(gold);
+}
+
+function awardCampaignGold(amount) {
+  gold = Math.max(gold, readGold()) + amount;
+  try {
+    localStorage.setItem(goldStorageKey, String(gold));
+  } catch {
+    // Keep the balance for this session if storage is unavailable.
+  }
+  renderGold();
+  return '+' + numberFormat.format(amount) + ' золота';
+}
+
+gold = readGold();
+renderGold();
+window.addEventListener('storage', event => {
+  if (event.key === goldStorageKey || event.key === null) {
+    gold = readGold();
+    renderGold();
+  }
+});
+
 const campaignLevel = document.querySelector('#campaign-level');
 const campaignLevels = [
   { title: 'Туманные болота', name: 'Топевик', portrait: 'assets/topevik.webp', skill: 'Болотный удар' },
@@ -55,7 +92,8 @@ function currentCampaignEncounter() {
   const { title, name, portrait, skill } = campaignLevels[index];
   const stats = Object.fromEntries(Object.entries(campaignBaseStats).map(([stat, value]) =>
     [stat, value * 11 ** index / 10 ** index]));
-  return { title, name, portrait, stats, skill: { ...campaignMonsterSkill, name: skill } };
+  const goldReward = Math.round(5000 * 1.35 ** index);
+  return { title, name, portrait, stats, goldReward, skill: { ...campaignMonsterSkill, name: skill } };
 }
 
 const deckEditor = document.querySelector('#deck-editor');
@@ -113,6 +151,22 @@ const resourceCatalog = [
   ['cursed-scroll', 'Свиток проклятых'],
   ['monster-eye', 'Глаз монстра'],
   ['sand', 'Песок'],
+  ['wool-ball', 'Клубок шерсти'],
+  ['demon-soul', 'Душа демона'],
+  ['fallen-blood', 'Кровь падших'],
+  ['armor-blank', 'Заготовка доспехов'],
+  ['weapon-blank', 'Заготовка оружия'],
+  ['jewelry-blank', 'Заготовка бижутерии'],
+  ['gray-powder', 'Серый порошок'],
+  ['gold-powder', 'Золотой порошок'],
+  ['saints-scroll', 'Свиток святых'],
+  ['monster-horn', 'Рог монстра'],
+  ['fallen-fang', 'Клык падшего'],
+  ['purity-scroll', 'Свиток чистоты'],
+  ['lizard-horn', 'Рог ящера'],
+  ['truth-key', 'Ключ истины'],
+  ['abyss-key', 'Ключ бездны'],
+  ['mist-shard', 'Осколок тумана'],
 ].map(([id, name]) => ({ id, name, quantity: 10, image: 'assets/resources/' + id + '.webp' }));
 const inventoryFilters = document.querySelector('#inventory-filters');
 let inventoryCategory = 'gear-stock';
@@ -571,6 +625,7 @@ function renderCampaignEncounter() {
     card.querySelector('img').src = monster.portrait;
     card.querySelector('figcaption').textContent = monster.name;
   }
+  campaign.querySelector('#campaign-gold-reward').textContent = numberFormat.format(monster.goldReward);
   campaign.querySelector('#campaign-monster-name').textContent = monster.name;
   for (const row of campaign.querySelectorAll('[data-monster-stat]')) {
     const value = monster.stats[row.dataset.monsterStat];
@@ -659,7 +714,8 @@ function startBattle() {
   battleTitle.textContent = monster.title;
   showScreen(battleScreen);
   battleTitle.focus({ preventScroll: true });
-  void playCampaignBattle(battleScreen, allies, enemies, battleController.signal);
+  void playCampaignBattle(battleScreen, allies, enemies, battleController.signal,
+    () => awardCampaignGold(monster.goldReward));
 }
 
 battleDeck.addEventListener('change', updateBattleDeckChoices);
