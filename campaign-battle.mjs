@@ -13,25 +13,25 @@ const alive = unit => unit.onBoard && unit.health > 0;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const attackEffects = {
-  darian: ['steel', '✦', 'Мощный удар'],
-  silvan: ['life', '◈', 'Пожирание плоти'],
-  grum: ['earth', '✹', 'Тяжёлый удар'],
-  brokk: ['gold', '✷', 'Размашистый удар'],
-  karga: ['rage', '✧', 'Яростный удар'],
-  chitin: ['spark', 'ϟ', 'Хитиновый разряд'],
-  thornfang: ['thorn', '✣', 'Хватка шипов'],
-  abyssal: ['tide', '≈', 'Удар глубин'],
-  cindermaw: ['fire', '✷', 'Пепельное пламя'],
+  darian: 'steel',
+  silvan: 'life',
+  grum: 'earth',
+  brokk: 'gold',
+  karga: 'rage',
+  chitin: 'spark',
+  thornfang: 'thorn',
+  abyssal: 'tide',
+  cindermaw: 'fire',
 };
 const battleEffects = {
-  magic: ['arcane', '✦', 'Магическая атака усилена'],
-  ward: ['shield', '⬟', 'Защита усилена'],
-  taunt: ['shield', '⬟', 'Принимает удар'],
-  heal: ['life', '✚', 'Лечение'],
-  revive: ['revive', '✚', 'Воскрешение'],
-  reflect: ['rage', '↶', 'Отражение'],
-  stone: ['stone', '◆', 'Окаменение'],
-  health: ['gold', '♥', 'Запас здоровья увеличен'],
+  magic: 'arcane',
+  ward: 'shield',
+  taunt: 'shield',
+  heal: 'life',
+  revive: 'revive',
+  reflect: 'rage',
+  stone: 'stone',
+  health: 'gold',
 };
 
 function makeCard(unit) {
@@ -57,6 +57,7 @@ function makeCard(unit) {
   effect.setAttribute('aria-hidden', 'true');
   const effects = document.createElement('div');
   effects.className = 'battle-card-effects';
+  effects.hidden = true;
   effects.setAttribute('aria-hidden', 'true');
   card.append(portrait, name, meter, health, buffs, effect, effects);
   return { card, health, meter, buffs, effect, effects };
@@ -229,17 +230,10 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
   }
 
   function showCardEffects(effectsByUnit) {
-    for (const [unit, effects] of effectsByUnit) {
+    for (const [unit, theme] of effectsByUnit) {
       const holder = views.get(unit).effects;
-      const marks = [...effects].map(([theme, symbol, label]) => {
-        const mark = document.createElement('span');
-        mark.dataset.theme = theme;
-        mark.textContent = symbol;
-        mark.title = label;
-        return mark;
-      });
-      holder.dataset.theme = effects.values().next().value[0];
-      holder.replaceChildren(...marks);
+      holder.dataset.theme = theme;
+      holder.hidden = false;
     }
   }
 
@@ -247,16 +241,15 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
     const effects = new Map();
     return {
       effects,
-      add(unit, effect) {
-        if (!effects.has(unit)) effects.set(unit, new Set());
-        effects.get(unit).add(effect);
+      add(unit, theme) {
+        if (!effects.has(unit)) effects.set(unit, theme);
       },
     };
   }
 
   function updateCards(actor, turn) {
     for (const [unit, view] of views) {
-      if (!turn) view.effects.replaceChildren();
+      if (!turn) view.effects.hidden = true;
       const hit = turn?.hits.find(entry => entry.target === unit);
       const impact = hit?.damage || (unit === actor ? turn?.hits.reduce((sum, entry) => sum + entry.reflected, 0) : 0);
       const revived = hit?.revived || turn?.revived.includes(unit);
@@ -291,8 +284,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
     }
     if (ally.heroId === 'brokk' || passive?.stat) {
       entryNames.push(passive.name);
-      const [theme] = attackEffects[ally.heroId];
-      entry.add(ally, ally.heroId === 'brokk' ? battleEffects.health : [theme, '↑', passive.name]);
+      entry.add(ally, ally.heroId === 'brokk' ? battleEffects.health : attackEffects[ally.heroId]);
     }
   }
   updateCards();
@@ -315,7 +307,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
         const names = triggeredSkills(actor, turn);
         showSkillEffect(names);
         const attack = turn.skillTriggered && attackEffects[actor.heroId];
-        if (attack) showCardEffects(new Map([[actor, new Set([attack])]]));
+        if (attack) showCardEffects(new Map([[actor, attack]]));
         const source = views.get(actor).card;
         const firstHit = turn.hits[0];
         const firstTarget = firstHit && views.get(firstHit.target).card;
@@ -326,7 +318,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
             await skillMotion.silvanShot(source, firstTarget, turn.skillTriggered);
           } else {
             const cards = turn.hits.map(hit => views.get(hit.target).card);
-            const theme = attack ? attack[0] : undefined;
+            const theme = attack || undefined;
             await playAttackMotion(field, source, cards, turn.attackType, turn.skillTriggered, signal, theme);
           }
           if (signal.aborted) return;

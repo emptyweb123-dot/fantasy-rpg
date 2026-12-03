@@ -1110,12 +1110,8 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
   aspect-ratio: 3 / 4;
   z-index: 2;
   pointer-events: none;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 2px;
 }
-.battle-card-effects:empty { display: none; }
+.battle-card-effects[hidden] { display: none; }
 .battle-card-effects::before {
   content: '';
   position: absolute;
@@ -1124,20 +1120,6 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
   border-radius: 9px;
   box-shadow: 0 0 10px var(--effect-color), inset 0 0 14px var(--effect-color);
   animation: skill-halo .62s ease-out both;
-}
-.battle-card-effects span {
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  color: var(--effect-color);
-  background: #161322f2;
-  box-shadow: 0 0 7px currentColor;
-  font: 700 .8rem/1 system-ui;
-  animation: skill-symbol .62s ease-out both;
 }
 .battle-field [data-theme] { --effect-color: #d3b4ff; }
 .battle-field [data-theme="steel"] { --effect-color: #fff0d0; }
@@ -1161,14 +1143,8 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
   35% { opacity: .95; transform: scale(1.02); }
   100% { opacity: .22; transform: scale(1.08); }
 }
-@keyframes skill-symbol {
-  0% { opacity: .25; transform: translateY(6px) scale(.75); }
-  35% { opacity: 1; transform: translateY(-5px) scale(1.05); }
-  100% { opacity: 1; transform: translateY(-8px); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .battle-card-effects::before,
-  .battle-card-effects span { animation: none; }
+  .battle-card-effects::before { animation: none; }
 }
 
 .battle-card-effects:is([data-theme="arcane"], [data-theme="revive"])::before { border-radius: 50%; }
