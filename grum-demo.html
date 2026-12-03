@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Грум — полигон анимаций</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #10151b; color: #f5e8d4; font: 1rem system-ui, sans-serif; }
+  main { width: min(100% - 24px, 660px); margin: 20px auto; }
+  h1 { margin: 0 0 12px; font: 700 clamp(1.4rem, 5vw, 2rem) Georgia, serif; }
+  .arena {
+    position: relative; isolation: isolate; overflow: hidden; perspective: 650px;
+    display: grid; grid-template: 1fr 1fr / repeat(3, 1fr); place-items: center;
+    height: clamp(300px, 58dvh, 490px); border: 1px solid #8a7154; border-radius: 14px;
+    background: linear-gradient(#0b151a3b, #10131bdc), url('assets/battle-swamp.webp') center / cover;
+  }
+  .unit { position: relative; display: grid; justify-items: center; gap: 3px; text-align: center; margin: 0; min-width: 0; }
+  .unit img {
+    display: block; width: clamp(52px, 17vw, 100px); aspect-ratio: 3 / 4;
+    object-fit: cover; border: 2px solid #e3ad64; border-radius: 8px; box-shadow: 0 6px 18px #000b;
+  }
+  .unit figcaption { font-weight: 750; font-size: .84rem; text-shadow: 0 2px 4px #000; }
+  .unit output { color: #c7f1d8; font-size: .8rem; }
+  #enemy { grid-area: 1 / 2; }
+  #enemy img { border-color: #ec988a; }
+  #grum { grid-area: 2 / 2; }
+  #grum img { border-color: #b8c77b; }
+  #darian { grid-area: 2 / 3; }
+  #silvan { grid-area: 2 / 1; }
+  #darian img, #silvan img { width: clamp(42px, 13vw, 76px); }
+  .buff { color: #e6eead; font-size: .7rem; min-height: 1.5em; }
+  .buff[hidden] { display: block; visibility: hidden; }
+  .controls { margin-block: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button {
+    min-height: 52px; padding: 8px; color: #fff0d9; background: #332a26;
+    border: 1px solid #a3815e; border-radius: 8px; font: 700 .9rem system-ui, sans-serif; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 3px solid #e8d0a8; outline-offset: 2px; }
+  button small { display: block; margin-bottom: 2px; color: #f1c688; font-weight: 400; }
+  #status { min-height: 3em; margin: 0; color: #e8d3b4; font-size: .93rem; }
+  .effect { pointer-events: none; position: absolute; z-index: 2; }
+  .quake {
+    width: 132px; height: 73px; border-radius: 50%; border: 4px solid #ffd193;
+    box-shadow: 0 0 18px #ff943e, inset 0 0 13px #ff9e4a;
+    background: radial-gradient(ellipse, #ef9b514b, transparent 65%);
+  }
+  .debris {
+    width: 9px; height: 9px; clip-path: polygon(18% 0, 95% 25%, 78% 91%, 0 73%);
+    background: #f7bc76; filter: drop-shadow(0 0 3px #f95);
+  }
+  .ward {
+    width: clamp(48px, 16vw, 90px); aspect-ratio: 4 / 5;
+    border: 2px solid #e6f5a0; border-radius: 15px 15px 44% 44%;
+    background: radial-gradient(ellipse, #a9c8533e 28%, #839b356b 77%, transparent);
+    box-shadow: 0 0 16px #a6d15e, inset 0 0 12px #b0d65b;
+  }
+  .pulse {
+    width: 15px; height: 7px; border-radius: 50%; background: #f4ffc2;
+    box-shadow: 0 0 12px 4px #9bc647;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Грум · Полигон анимаций</h1>
+  <section class="arena" aria-label="Постановочный бой">
+    <figure class="unit" id="enemy"><img src="assets/topevik.webp" alt=""><figcaption>Топевик</figcaption><output>100%</output></figure>
+    <figure class="unit" id="silvan"><img src="assets/silvan.webp" alt=""><figcaption>Сильван</figcaption><output>100%</output><span class="buff" hidden></span></figure>
+    <figure class="unit" id="grum"><img src="assets/grum.webp" alt=""><figcaption>Грум</figcaption><output>100%</output><span class="buff" hidden></span></figure>
+    <figure class="unit" id="darian"><img src="assets/darian.webp" alt=""><figcaption>Дариан</figcaption><output>100%</output><span class="buff" hidden></span></figure>
+  </section>
+  <div class="controls" aria-label="Навыки Грума">
+    <button type="button" id="heavy"><small>Активный · 70%</small>Тяжёлый удар</button>
+    <button type="button" id="fortify"><small>Пассивный · 40%</small>Стойкость отряда</button>
+  </div>
+  <p id="status" role="status">Выбери навык, чтобы запустить сцену.</p>
+</main>
+<script type="module">
+  const arena = document.querySelector('.arena');
+  const enemy = document.querySelector('#enemy');
+  const grum = document.querySelector('#grum');
+  const allies = [...arena.querySelectorAll('.unit:not(#enemy)')];
+  const buttons = [...document.querySelectorAll('.controls button')];
+  const status = document.querySelector('#status');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function center(unit) {
+    const portrait = unit.querySelector('img').getBoundingClientRect();
+    const field = arena.getBoundingClientRect();
+    return [portrait.left - field.left + portrait.width / 2, portrait.top - field.top + portrait.height / 2];
+  }
+
+  async function effect(kind, [x, y], frames, duration, symbol = '') {
+    const node = document.createElement('span');
+    node.className = 'effect ' + kind;
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    node.setAttribute('aria-hidden', 'true');
+    node.textContent = symbol;
+    arena.append(node);
+    try {
+      await node.animate(frames, { duration, easing: 'ease-out' }).finished;
+    } finally {
+      node.remove();
+    }
+  }
+
+  function quake(unit) {
+    const at = center(unit);
+    const shards = Array.from({ length: 14 }, (_, index) => {
+      const angle = index * Math.PI / 7;
+      const radius = 24 + index % 4 * 10;
+      return effect('debris', at, [
+        { transform: 'translate(-50%,-50%) scale(.45)', opacity: .8 },
+        { transform: `translate(${Math.cos(angle) * radius}px,${Math.sin(angle) * radius - 10}px) translateZ(${index % 5 * 11}px) rotate(${index * 37}deg) scale(.35)`, opacity: 0 },
+      ], 395);
+    });
+    return Promise.all([effect('quake', at, [
+      { transform: 'translate(-50%,-30%) rotateX(64deg) scale(.32)', opacity: 1 },
+      { transform: 'translate(-50%,-30%) rotateX(46deg) scale(1.2)', opacity: 0 },
+    ], 420), ...shards]);
+  }
+
+  async function heavy() {
+    status.textContent = 'Грум замахивается и бросается вперёд.';
+    if (!reduced.matches) {
+      const [x, y] = center(grum);
+      const [tx, ty] = center(enemy);
+      await grum.animate([
+        { transform: 'translateY(9px) rotate(-6deg)' },
+        { transform: `translate(${(tx - x) * .42}px,${(ty - y) * .42}px) translateZ(24px)`, offset: .66 },
+        { transform: 'translate(0,0)' },
+      ], { duration: 370, easing: 'ease-in-out' }).finished;
+    }
+    enemy.querySelector('output').value = '67%';
+    status.textContent = 'Тяжёлый удар: физическая атака с силой 110%.';
+    if (!reduced.matches) await quake(enemy);
+  }
+
+  async function fortify() {
+    status.textContent = 'Топевик атакует Грума.';
+    if (!reduced.matches) {
+      await enemy.animate([
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(28px) scale(1.08)', offset: .62 },
+        { transform: 'translateY(0)' },
+      ], { duration: 310, easing: 'ease-in-out' }).finished;
+    }
+    grum.querySelector('output').value = '81%';
+    status.textContent = 'Стойкость отряда: Грум усиливает обе защиты всей команды.';
+    if (!reduced.matches) {
+      const origin = center(grum);
+      await Promise.all(allies.filter(unit => unit !== grum).map(unit => {
+        const target = center(unit);
+        return effect('pulse', origin, [
+          { transform: 'translate(-50%,-50%) scale(.4)', opacity: .45 },
+          { transform: `translate(${target[0] - origin[0]}px,${target[1] - origin[1]}px) translate(-50%,-50%)`, opacity: 1 },
+        ], 240);
+      }));
+    }
+    for (const unit of allies) {
+      const badge = unit.querySelector('.buff');
+      badge.hidden = false;
+      badge.textContent = '+5% к обеим защитам';
+    }
+    if (!reduced.matches) await Promise.all(allies.map(unit => effect('ward', center(unit), [
+      { transform: 'translate(-50%,-50%) rotateY(-45deg) scale(.58)', opacity: .2 },
+      { transform: 'translate(-50%,-50%) rotateY(0) scale(1)', opacity: 1, offset: .44 },
+      { transform: 'translate(-50%,-50%) scale(1.14)', opacity: 0 },
+    ], 520)));
+  }
+
+  async function play(scene) {
+    if (buttons.some(button => button.disabled)) return;
+    buttons.forEach(button => { button.disabled = true; });
+    arena.querySelectorAll('output').forEach(health => { health.value = '100%'; });
+    arena.querySelectorAll('.buff').forEach(badge => { badge.hidden = true; });
+    try {
+      await scene();
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+  buttons[0].addEventListener('click', () => play(heavy));
+  buttons[1].addEventListener('click', () => play(fortify));
+</script>
+</body>
+</html>
