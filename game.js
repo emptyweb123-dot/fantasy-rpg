@@ -1,4 +1,4 @@
-import { heroSkills } from './combat-rules.mjs?v=2';
+import { heroSkills } from './combat-rules.mjs?v=3';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');

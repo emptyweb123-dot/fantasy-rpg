@@ -59,6 +59,34 @@ export const heroSkills = {
     passive: { name: 'Каменное восстановление', chance: 40, amount: 60, icon: '✚',
       description: 'В свой ход восстанавливает 60% максимального здоровья.' },
   },
+  morrak: {
+    passive: { name: 'Зов из бездны', chance: 50, icon: '✚',
+      description: 'В свой ход воскрешает всех погибших союзников.' },
+  },
+  chitin: {
+    active: { name: 'Хитиновый разряд', chance: 70, attackPercent: 110, type: 'magic', targets: 2, icon: '✦',
+      description: 'Наносит магический урон силой 110% двум противникам.' },
+    passive: { name: 'Хитиновый резонанс', chance: 100, amount: 15, stat: 'magicAttack', icon: '◈',
+      description: 'Повышает свою магическую атаку на 15% от итогового значения.' },
+  },
+  thornfang: {
+    active: { name: 'Хватка шипов', chance: 70, attackPercent: 100, type: 'magic', targets: 3, icon: '✦',
+      description: 'Наносит магический урон силой 100% трём противникам.' },
+    passive: { name: 'Сила терний', chance: 100, amount: 15, stat: 'magicAttack', icon: '◈',
+      description: 'Повышает свою магическую атаку на 15% от итогового значения.' },
+  },
+  abyssal: {
+    active: { name: 'Удар глубин', chance: 70, attackPercent: 120, type: 'physical', targets: Infinity, icon: 'sword',
+      description: 'Наносит всем противникам физический урон силой 120%.' },
+    passive: { name: 'Ярость глубин', chance: 100, amount: 20, stat: 'physicalAttack', icon: '◆',
+      description: 'Повышает свою физическую атаку на 20% от итогового значения.' },
+  },
+  cindermaw: {
+    active: { name: 'Пепельное пламя', chance: 70, attackPercent: 120, type: 'magic', targets: Infinity, icon: '✦',
+      description: 'Наносит всем противникам магический урон силой 120%.' },
+    passive: { name: 'Жар пепла', chance: 100, amount: 20, stat: 'magicAttack', icon: '◈',
+      description: 'Повышает свою магическую атаку на 20% от итогового значения.' },
+  },
 };
 
 const isOnBoard = unit => unit.onBoard && unit.health > 0;
@@ -67,7 +95,9 @@ const triggers = (skill, random) => random() * 100 < skill.chance;
 export function createBattleUnit(heroId, stats, baseHealth = stats.health) {
   const bonusHealth = heroId === 'brokk' ? baseHealth * heroSkills.brokk.passive.amount / 100 : 0;
   const maxHealth = stats.health + bonusHealth;
-  return { heroId, stats: { ...stats }, maxHealth, health: maxHealth, onBoard: true, buffs: {}, petrifiedTurns: 0 };
+  const passive = heroSkills[heroId]?.passive;
+  const buffs = passive?.stat ? { [passive.stat]: passive.amount } : {};
+  return { heroId, stats: { ...stats }, maxHealth, health: maxHealth, onBoard: true, buffs, petrifiedTurns: 0 };
 }
 
 function buffAllies(allies, stats, amount) {
@@ -90,6 +120,11 @@ export function effectiveStats(unit) {
   return stats;
 }
 
+function revive(unit) {
+  unit.health = unit.maxHealth;
+  unit.petrifiedTurns = 0;
+}
+
 function heal(unit, amount) {
   if (!isOnBoard(unit)) return 0;
   const restored = Math.min(amount, unit.maxHealth - unit.health);
@@ -110,8 +145,7 @@ export function receiveBattleDamage(target, amount, defenders, attacker, attacke
 
   const revived = target.heroId === 'elara' && target.health === 0 && triggers(heroSkills.elara.passive, random);
   if (revived) {
-    target.health = target.maxHealth;
-    target.petrifiedTurns = 0;
+    revive(target);
     applyEntrySkill(target, defenders);
   }
   if (reflect) receiveBattleDamage(attacker, amount, attackers, null, [], random);
@@ -119,12 +153,20 @@ export function receiveBattleDamage(target, amount, defenders, attacker, attacke
 }
 
 export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
-  const turn = { skipped: false, skillTriggered: false, healed: 0, hits: [] };
+  const turn = { skipped: false, skillTriggered: false, healed: 0, revived: [], hits: [] };
   if (!isOnBoard(unit)) return turn;
   if (unit.petrifiedTurns > 0) {
     unit.petrifiedTurns--;
     turn.skipped = true;
     return turn;
+  }
+  if (unit.heroId === 'morrak') {
+    const fallen = allies.filter(ally => ally.onBoard && ally.health <= 0);
+    if (fallen.length && triggers(heroSkills.morrak.passive, random)) {
+      for (const ally of fallen) revive(ally);
+      for (const ally of fallen) applyEntrySkill(ally, allies);
+      turn.revived = fallen;
+    }
   }
   if (unit.heroId === 'obsidian' && unit.health < unit.maxHealth && triggers(heroSkills.obsidian.passive, random)) {
     turn.healed = heal(unit, unit.maxHealth * heroSkills.obsidian.passive.amount / 100);
