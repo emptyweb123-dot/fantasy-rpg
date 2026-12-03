@@ -204,7 +204,10 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
       view.card.classList.toggle('battle-hit', Boolean(hit?.damage || impact));
       view.card.classList.toggle('battle-skill-hit', Boolean(hit && turn.skillTriggered));
       view.card.classList.toggle('battle-petrified', unit.petrifiedTurns > 0);
-      view.health.textContent = number.format(unit.health) + '/' + number.format(unit.maxHealth);
+      const healthRatio = unit.health / unit.maxHealth;
+      const percent = Math.round(healthRatio * 100);
+      view.health.textContent = healthRatio > 0 && percent === 0 ? '<1%' :
+        healthRatio < 1 && percent === 100 ? '>99%' : percent + '%';
       view.meter.value = unit.health;
       view.buffs.textContent = Object.entries(unit.buffs)
         .map(([stat, amount]) => '+' + number.format(amount) + '% ' + statNames[stat]).join(' · ');
