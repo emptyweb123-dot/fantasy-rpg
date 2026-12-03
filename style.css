@@ -609,6 +609,7 @@ button.stock-item:focus-visible,
 
 .campaign-screen:not([hidden]) { gap: 12px; }
 .campaign-level {
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -619,22 +620,6 @@ button.stock-item:focus-visible,
   color: #e6d3b5;
   font-size: .9rem;
 }
-.campaign-level select {
-  appearance: none;
-  min-width: 63px;
-  min-height: 34px;
-  padding: 4px 24px 4px 9px;
-  border: 1px solid #795e59;
-  border-radius: 5px;
-  background:
-    linear-gradient(45deg, transparent 50%, #e6d3b5 50%) right 12px center / 5px 5px no-repeat,
-    linear-gradient(135deg, #e6d3b5 50%, transparent 50%) right 7px center / 5px 5px no-repeat,
-    #1c1b2b;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.campaign-level select:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
 .campaign-enemies {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
@@ -683,3 +668,48 @@ button.stock-item:focus-visible,
   border-color: #a58159;
   background: linear-gradient(#57423e, #362834);
 }
+
+.campaign-decks button:enabled { cursor: pointer; border-color: #bc9568; }
+.campaign-decks button:focus-visible,
+.deck-slot:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
+.deck-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-slot {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 86px;
+  height: 100%;
+  padding: 4px 2px;
+  border: 1px dashed #8c778c;
+  border-radius: 6px;
+  background: #252332;
+  color: #d1c5d1;
+  font: 600 .75rem/1.15 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.deck-slot:enabled {
+  border: 1px solid var(--rank-frame);
+  color: #f3e3c9;
+  cursor: pointer;
+}
+.deck-slot img {
+  width: min(100%, 44px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 3px;
+}
+.deck-hint { margin: 0; color: #d1c5d1; font-size: .875rem; }
+.deck-roster { display: grid; gap: 5px; }
+.deck-roster button:disabled { cursor: default; }
+.deck-roster button[aria-pressed="true"] { border-color: #bc9568; background: #403342; }

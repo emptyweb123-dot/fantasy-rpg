@@ -23,22 +23,14 @@ const equipmentInventory = document.querySelector('#equipment-inventory');
 const campaign = document.querySelector('#campaign');
 const campaignButton = document.querySelector('#campaign-button');
 const campaignTitle = document.querySelector('#campaign-title');
-const campaignLevel = document.querySelector('#campaign-level');
-const campaignEnemies = document.querySelectorAll('#campaign-enemies figure');
-const campaignLevels = [
-  {
-    title: 'Туманные болота',
-    enemies: [['thornfang', 'Шипоклык'], ['grum', 'Грум'], ['abyssal', 'Бездна']],
-  },
-  {
-    title: 'Каменный разлом',
-    enemies: [['chitin', 'Хитин'], ['obsidian', 'Обсидиан'], ['karga', 'Карга']],
-  },
-  {
-    title: 'Пепельные врата',
-    enemies: [['morrak', 'Моррак'], ['cindermaw', 'Пеплоглот'], ['chitin', 'Хитин']],
-  },
-];
+const deckEditor = document.querySelector('#deck-editor');
+const deckTitle = document.querySelector('#deck-title');
+const deckBack = document.querySelector('#deck-back');
+const deckSlots = document.querySelector('#deck-slots');
+const deckRoster = document.querySelector('#deck-roster');
+const deckSize = 5;
+let activeDeck;
+let deck;
 const forge = document.querySelector('#forge');
 const forgeButton = document.querySelector('#forge-button');
 const forgeTitle = document.querySelector('#forge-title');
@@ -482,12 +474,12 @@ inventoryFilters.addEventListener('click', event => {
 });
 
 function showScreen(screen) {
-  for (const view of [heroes, profile, equipment, runes, inventory, forge, forgeUpgrade, campaign]) {
+  for (const view of [heroes, profile, equipment, runes, inventory, forge, forgeUpgrade, campaign, deckEditor]) {
     view.hidden = view !== screen;
   }
   heroesButton.setAttribute('aria-expanded', String([heroes, profile, equipment, runes].includes(screen)));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
-  campaignButton.setAttribute('aria-expanded', String(screen === campaign));
+  campaignButton.setAttribute('aria-expanded', String(screen === campaign || screen === deckEditor));
   forgeButton.setAttribute('aria-expanded', String(screen === forge || screen === forgeUpgrade));
   if (screen === equipment) {
     equipmentInventory.append(gearStock);
@@ -520,24 +512,115 @@ inventoryButton.addEventListener('click', () => {
   if (open) inventoryTitle.focus({ preventScroll: true });
 });
 
-function renderCampaign() {
-  const level = campaignLevels[Number(campaignLevel.value)];
-  campaignTitle.textContent = level.title;
-  campaignEnemies.forEach((card, index) => {
-    const [portraitId, name] = level.enemies[index];
-    card.querySelector('img').src = 'assets/' + portraitId + '.webp';
-    card.querySelector('figcaption').textContent = name;
-  });
-}
-
 campaignButton.addEventListener('click', () => {
   const open = campaign.hidden;
-  if (open) renderCampaign();
   showScreen(open ? campaign : null);
   if (open) campaignTitle.focus({ preventScroll: true });
 });
 
-campaignLevel.addEventListener('change', renderCampaign);
+const heroCards = new Map(Array.from(heroes.querySelectorAll('.hero-card'), card => [card.dataset.hero, card]));
+const savedDecks = new Map();
+
+function readDeck(number) {
+  if (savedDecks.has(number)) return savedDecks.get(number);
+  let stored;
+  try {
+    stored = JSON.parse(localStorage.getItem('campaign-deck:' + number));
+  } catch {
+    // Use an empty deck if storage is unavailable or invalid.
+  }
+  const seen = new Set();
+  return Array.from({ length: deckSize }, (_, index) => {
+    const id = Array.isArray(stored) ? stored[index] : null;
+    if (!heroCards.has(id) || seen.has(id)) return null;
+    seen.add(id);
+    return id;
+  });
+}
+
+function saveDeck() {
+  try {
+    localStorage.setItem('campaign-deck:' + activeDeck, JSON.stringify(deck));
+  } catch {
+    savedDecks.set(activeDeck, deck);
+  }
+}
+
+function renderDeck() {
+  deckSlots.replaceChildren(...deck.map((id, index) => {
+    const entry = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'deck-slot';
+    button.dataset.deckSlot = index;
+    button.disabled = !id;
+    if (id) {
+      const hero = heroCards.get(id);
+      const name = hero.querySelector('.hero-name').textContent;
+      button.dataset.rank = hero.dataset.rank;
+      button.setAttribute('aria-label', 'Ячейка ' + (index + 1) + ': убрать ' + name);
+      const portrait = hero.querySelector('img').cloneNode();
+      const label = document.createElement('span');
+      label.textContent = name;
+      button.append(portrait, label);
+    } else {
+      button.setAttribute('aria-label', 'Ячейка ' + (index + 1) + ': пусто');
+      button.textContent = 'Пусто';
+    }
+    entry.append(button);
+    return entry;
+  }));
+  const full = !deck.includes(null);
+  for (const card of deckRoster.children) {
+    const selected = deck.includes(card.dataset.deckHero);
+    card.disabled = full || selected;
+    card.setAttribute('aria-pressed', String(selected));
+  }
+}
+
+campaign.addEventListener('click', event => {
+  const button = event.target.closest('[data-deck]');
+  if (!button) return;
+  activeDeck = button.dataset.deck;
+  deck = readDeck(activeDeck);
+  deckTitle.textContent = 'Колода ' + activeDeck;
+  deckRoster.replaceChildren(...Array.from(heroCards, ([id, original]) => {
+    const card = original.cloneNode(true);
+    delete card.dataset.hero;
+    delete card.dataset.description;
+    card.dataset.deckHero = id;
+    return card;
+  }));
+  renderDeck();
+  showScreen(deckEditor);
+  deckTitle.focus({ preventScroll: true });
+});
+
+deckRoster.addEventListener('click', event => {
+  const card = event.target.closest('[data-deck-hero]');
+  const slot = deck.indexOf(null);
+  if (!card || slot < 0 || deck.includes(card.dataset.deckHero)) return;
+  deck[slot] = card.dataset.deckHero;
+  saveDeck();
+  renderDeck();
+  deckSlots.querySelector('[data-deck-slot="' + slot + '"]').focus({ preventScroll: true });
+});
+
+deckSlots.addEventListener('click', event => {
+  const button = event.target.closest('[data-deck-slot]');
+  if (!button || button.disabled) return;
+  const index = Number(button.dataset.deckSlot);
+  const id = deck[index];
+  deck[index] = null;
+  saveDeck();
+  renderDeck();
+  deckRoster.querySelector('[data-deck-hero="' + id + '"]').focus({ preventScroll: true });
+});
+
+deckBack.addEventListener('click', () => {
+  showScreen(campaign);
+  campaign.querySelector('[data-deck="' + activeDeck + '"]').focus();
+});
 
 forgeButton.addEventListener('click', () => {
   const open = forge.hidden && forgeUpgrade.hidden;
