@@ -74,10 +74,18 @@ function savePlayerProgress(next) {
   renderGold();
 }
 
-function awardCampaignGold(amount) {
+function awardCampaignLoot(amount) {
   const current = readPlayerProgress();
-  savePlayerProgress({ ...current, gold: String(BigInt(current.gold) + BigInt(amount)) });
-  return '+' + numberFormat.format(amount) + ' золота';
+  const chests = { ...current.chests };
+  const drops = [];
+  for (const chest of chestCatalog) {
+    if (chest.chance && Math.random() < chest.chance) {
+      chests[chest.id] = chestCount(current, chest) + 1;
+      drops.push(chest.name);
+    }
+  }
+  savePlayerProgress({ ...current, chests, gold: String(BigInt(current.gold) + BigInt(amount)) });
+  return '+' + numberFormat.format(amount) + ' золота' + (drops.length ? ' · ' + drops.join(', ') : '');
 }
 
 playerProgress = readPlayerProgress();
@@ -87,7 +95,8 @@ window.addEventListener('storage', event => {
     playerProgress = readPlayerProgress();
     renderGold();
     if (activeCard && !profile.hidden) renderProgress(activeCard, readProgress(activeCard.dataset.hero));
-    if (!inventory.hidden) renderStock(resourceItems, resourceEmpty, resourceCatalog);
+    if (!inventory.hidden) renderResourceInventory();
+    if (!forgeUpgrade.hidden) renderForge();
   }
 });
 
@@ -204,6 +213,74 @@ const resourceCatalog = [
   ['abyss-key', 'Ключ бездны'],
   ['mist-shard', 'Осколок тумана'],
 ].map(([id, name]) => ({ id, name, quantity: 10, image: 'assets/resources/' + id + '.webp' })).concat(demonSoul, enchantmentScroll);
+const resourcesById = new Map(resourceCatalog.map(item => [item.id, item]));
+const chestList = document.querySelector('#resource-chests');
+const chestResult = document.querySelector('#chest-result');
+const chestCatalog = [
+  {
+    id: 'materials', name: 'Сундук ресурсов', chance: .7, maxItems: 3,
+    loot: ['animal-hide', 'animal-bones', 'coal', 'iron-ingot', 'monster-eye', 'sand',
+      'wool-ball', 'gray-powder', 'gold-powder', 'fallen-fang'],
+  },
+  {
+    id: 'cursed', name: 'Сундук проклятых', chance: .1, maxItems: 1,
+    loot: ['monster-blood', 'fallen-blood', 'cursed-scroll', 'saints-scroll',
+      'enchantment-scroll', 'purity-scroll'],
+  },
+  {
+    id: 'oblivion', name: 'Сундук забвения', maxItems: 1,
+    loot: ['armor-blank', 'weapon-blank', 'jewelry-blank'],
+  },
+];
+
+function chestCount(state, chest) {
+  return state.chests?.[chest.id] ?? 1;
+}
+
+function bonusResourceCount(state, id) {
+  return state.chestResources?.[id] ?? 0;
+}
+
+function availableScrolls() {
+  return scrolls + bonusResourceCount(playerProgress, enchantmentScroll.id);
+}
+
+function renderResourceInventory() {
+  const buttons = chestList.querySelectorAll('button');
+  for (const [index, chest] of chestCatalog.entries()) {
+    const count = chestCount(playerProgress, chest);
+    buttons[index].disabled = count === 0;
+    buttons[index].querySelector('span:last-child').textContent = '×' + count;
+  }
+  renderStock(resourceItems, resourceEmpty, resourceCatalog);
+}
+
+chestList.addEventListener('click', event => {
+  const button = event.target.closest('[data-chest]');
+  if (!button || inventory.hidden || inventoryCategory !== 'resource-stock') return;
+  const chest = chestCatalog.find(entry => entry.id === button.dataset.chest);
+  if (!chest) return;
+  const current = readPlayerProgress();
+  const count = chestCount(current, chest);
+  if (count <= 0) return;
+  const pool = [...chest.loot];
+  const amount = chest.maxItems === 1 ? 1 : 1 + Math.floor(Math.random() * chest.maxItems);
+  const chestResources = { ...current.chestResources };
+  const loot = [];
+  for (let i = 0; i < amount; i++) {
+    const [id] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+    chestResources[id] = bonusResourceCount(current, id) + 1;
+    loot.push(resourcesById.get(id).name);
+  }
+  savePlayerProgress({
+    ...current,
+    chests: { ...current.chests, [chest.id]: count - 1 },
+    chestResources,
+  });
+  renderResourceInventory();
+  chestResult.textContent = 'Получено: ' + loot.join(', ') + '.';
+});
+
 const inventoryFilters = document.querySelector('#inventory-filters');
 let inventoryCategory = 'gear-stock';
 let activeCard;
@@ -299,10 +376,11 @@ let { equipped, enhancements, scrolls } = readEquipment();
 function readEquipment() {
   const valid = [];
   const levels = {};
+  // Balance before chest rewards, which are stored with the rest of the chest loot.
   let scrolls = enchantmentScroll.quantity;
   try {
     const saved = JSON.parse(localStorage.getItem(equipmentKey));
-    if (Number.isSafeInteger(saved?.scrolls) && saved.scrolls >= 0) scrolls = saved.scrolls;
+    if (Number.isSafeInteger(saved?.scrolls)) scrolls = saved.scrolls;
     for (const item of equipmentCatalog) {
       const stored = saved?.enhancements?.[item.id];
       if (Array.isArray(stored)) {
@@ -361,9 +439,11 @@ function enhancementLevel(item, copy) {
 }
 
 function inventoryStacks(item) {
-  if (item === enchantmentScroll || item === demonSoul) {
-    const count = item === demonSoul ? playerProgress.souls : scrolls;
-    return count ? [{ copy: 0, level: 0, count }] : [];
+  if (resourcesById.has(item.id)) {
+    const count = item === demonSoul ? playerProgress.souls : item === enchantmentScroll
+      ? availableScrolls()
+      : item.quantity + bonusResourceCount(playerProgress, item.id);
+    return count > 0 ? [{ copy: 0, level: 0, count }] : [];
   }
   const occupied = new Set(equipped.filter(entry => entry.item === item.id).map(entry => entry.copy));
   const levels = new Map();
@@ -618,6 +698,7 @@ upgrade.addEventListener('click', () => {
     ? { level: state.level, rank: state.rank + 1 }
     : { level: state.level + 1, rank: state.rank };
   savePlayerProgress({
+    ...playerProgress,
     gold: String(BigInt(playerProgress.gold) - price.gold),
     souls: playerProgress.souls - price.souls,
     heroes: { ...playerProgress.heroes, [id]: next },
@@ -665,7 +746,7 @@ function showScreen(screen) {
     runeLoadout.help.hidden = true;
     renderStock(gearItems, gearEmpty, equipmentCatalog);
     renderStock(runeItems, runeEmpty, runeCatalog);
-    renderStock(resourceItems, resourceEmpty, resourceCatalog);
+    renderResourceInventory();
     showInventoryCategory(inventoryCategory);
   }
   if (screen === campaign) updateBattleDeckChoices();
@@ -786,7 +867,7 @@ function startBattle() {
   showScreen(battleScreen);
   battleTitle.focus({ preventScroll: true });
   void playCampaignBattle(battleScreen, allies, enemies, battleController.signal,
-    () => awardCampaignGold(monster.goldReward));
+    () => awardCampaignLoot(monster.goldReward));
 }
 
 battleDeck.addEventListener('change', updateBattleDeckChoices);
@@ -906,10 +987,11 @@ function renderForge() {
     delete forgeSelection.dataset.rank;
     forgeItemName.textContent = '';
   }
-  forgeScrolls.textContent = numberFormat.format(scrolls);
-  forgeApply.disabled = !item || level === maxEnhancement || scrolls === 0;
+  const remainingScrolls = availableScrolls();
+  forgeScrolls.textContent = numberFormat.format(remainingScrolls);
+  forgeApply.disabled = !item || level === maxEnhancement || remainingScrolls <= 0;
   forgeApply.textContent = !item ? 'Улучшить' : level === maxEnhancement ? 'Максимум +16' :
-    scrolls === 0 ? 'Нет свитков' : 'Улучшить до +' + (level + 1) + ' · ' + enhancementChance(level) + '%';
+    remainingScrolls <= 0 ? 'Нет свитков' : 'Улучшить до +' + (level + 1) + ' · ' + enhancementChance(level) + '%';
   renderStock(forgeItems, forgeEmpty, equipmentCatalog.filter(entry => entry.category === forgeCategory));
 }
 
@@ -944,7 +1026,12 @@ forgeItems.addEventListener('click', event => {
 });
 
 forgeApply.addEventListener('click', () => {
-  if (forgeUpgrade.hidden || !forgeSelected || scrolls === 0) return;
+  if (forgeUpgrade.hidden || !forgeSelected) return;
+  playerProgress = readPlayerProgress();
+  if (availableScrolls() <= 0) {
+    renderForge();
+    return;
+  }
   const { item: id, copy } = forgeSelected;
   const item = itemsById.get(id);
   const level = enhancementLevel(item, copy);

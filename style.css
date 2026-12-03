@@ -1044,3 +1044,19 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
   inset: 5px 2px 3px;
   border-block: 1px solid #ffe0a0;
 }
+
+.resource-chests {
+  display: grid;
+  gap: 5px;
+}
+.resource-chests button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.resource-chests [data-chest="materials"] .chest { color: #ecc384; }
+.resource-chests [data-chest="cursed"] .chest { color: #c98ce9; }
+.resource-chests [data-chest="oblivion"] .chest { color: #87cde4; }
+#chest-result:empty { display: none; }

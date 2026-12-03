@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=31">
-  <script type="module" src="game.js?v=38"></script>
+  <link rel="stylesheet" href="style.css?v=32">
+  <script type="module" src="game.js?v=39"></script>
 </head>
 <body>
   <div class="game">
@@ -265,6 +265,12 @@
         </section>
         <section class="gear-stock" id="resource-stock" aria-labelledby="resource-stock-title" hidden>
           <h2 id="resource-stock-title">Ресурсы</h2>
+          <div class="resource-chests" id="resource-chests" role="group" aria-label="Сундуки">
+            <button type="button" class="profile-action" data-chest="materials"><i class="icon chest" aria-hidden="true"></i><span>Сундук ресурсов</span><span></span></button>
+            <button type="button" class="profile-action" data-chest="cursed"><i class="icon chest" aria-hidden="true"></i><span>Сундук проклятых</span><span></span></button>
+            <button type="button" class="profile-action" data-chest="oblivion"><i class="icon chest" aria-hidden="true"></i><span>Сундук забвения</span><span></span></button>
+          </div>
+          <p id="chest-result" class="battle-setup-note" role="status"></p>
           <p id="resource-empty" hidden>Ресурсов пока нет</p>
           <ul class="item-stock" id="resource-items" aria-label="Ресурсы"></ul>
         </section>
@@ -380,6 +386,7 @@
           </select>
         </label>
         <p class="battle-setup-note">За победу: <strong id="campaign-gold-reward"></strong> золота</p>
+        <p class="battle-setup-note">Сундук ресурсов 70% · Сундук проклятых 10%</p>
         <button type="button" class="profile-action campaign-start" id="campaign-start" disabled>Начать уровень</button>
         <p class="battle-setup-note" id="battle-setup-note" hidden>Добавьте хотя бы одного героя в колоду.</p>
       </section>
