@@ -65,18 +65,24 @@
     position: absolute; z-index: 3; overflow: visible; pointer-events: none;
     border-radius: 9px;
   }
-  .healing-beam {
-    position: absolute; top: 0; left: 0; width: 30px; height: 4px;
-    border-radius: 50%; offset-rotate: auto; offset-anchor: 86% 50%;
-    background: linear-gradient(90deg, transparent, #6dffb1 53%, #f3ffdc 90%);
-    filter: drop-shadow(0 0 5px #4dffad);
+  .healing-uplight {
+    position: absolute; inset: 0; border-radius: inherit;
+    background:
+      radial-gradient(ellipse at 50% 105%, #f8ffe6d9, #a6ff9f68 32%, transparent 74%),
+      linear-gradient(0deg, #79ff9d45, transparent 68%);
+    box-shadow: inset 0 -4px 9px #dcffc6c9, inset 0 -13px 24px #72ffa867;
+    opacity: 0; transform-origin: center bottom;
   }
-  .healing-light {
-    position: absolute; inset: 1px; border-radius: 8px;
-    border: 2px solid #caffb5;
-    background: linear-gradient(0deg, #38e98739, transparent 68%);
-    box-shadow: 0 0 12px #58eda7, inset 0 0 10px #89f2af;
-    opacity: 0;
+  .healing-uplight::before {
+    content: ''; position: absolute; inset: 4% 2% 0;
+    clip-path: polygon(47% 100%, 0 12%, 50% 0, 100% 12%, 53% 100%);
+    background: linear-gradient(0deg, #edffd9c9, #99ffad2b 70%, transparent);
+  }
+  .healing-flash {
+    position: absolute; left: 50%; bottom: -7%; width: 115%; height: 22%;
+    border-radius: 50%; transform: translateX(-50%); opacity: 0;
+    background: radial-gradient(ellipse, #ffffeb 0%, #e9ffb8 13%, #83ff9cb3 31%, transparent 70%);
+    filter: drop-shadow(0 -3px 6px #79ffad);
   }
 </style>
 </head>
@@ -195,34 +201,33 @@
       height: height + 'px',
     });
     const glow = document.createElement('span');
-    glow.className = 'healing-light';
-    layer.append(glow);
+    glow.className = 'healing-uplight';
+    const flash = document.createElement('span');
+    flash.className = 'healing-flash';
+    layer.append(glow, flash);
     arena.append(layer);
 
-    const radius = 8;
-    const path = `M ${radius},0 H ${width - radius} Q ${width},0 ${width},${radius}
-      V ${height - radius} Q ${width},${height} ${width - radius},${height}
-      H ${radius} Q 0,${height} 0,${height - radius}
-      V ${radius} Q 0,0 ${radius},0 Z`;
     try {
-      await Promise.all([0, 50].map(start => {
-        const beam = document.createElement('span');
-        beam.className = 'healing-beam';
-        beam.style.offsetPath = `path("${path.replace(/\s+/g, ' ')}")`;
-        layer.append(beam);
-        return beam.animate([
-          { offsetDistance: start + '%', opacity: 0 },
-          { opacity: 1, offset: .13 },
-          { opacity: 1, offset: .84 },
-          { offsetDistance: start + 100 + '%', opacity: 0 },
-        ], { duration: 760, easing: 'linear' }).finished;
-      }));
+      const rise = { duration: 185, easing: 'ease-out', fill: 'forwards' };
+      await Promise.all([
+        glow.animate([
+          { opacity: 0, transform: 'scaleY(.28)' },
+          { opacity: 1, transform: 'scaleY(1)' },
+        ], rise).finished,
+        flash.animate([
+          { opacity: 0, transform: 'translateX(-50%) scale(.38)' },
+          { opacity: 1, transform: 'translateX(-50%) scale(1)' },
+        ], rise).finished,
+      ]);
       restoreHealth();
-      await glow.animate([
-        { opacity: .35, transform: 'scale(.99)' },
-        { opacity: 1, transform: 'scale(1.01)', offset: .28 },
-        { opacity: 0, transform: 'scale(1.055)' },
-      ], { duration: 440, easing: 'ease-out' }).finished;
+      const fade = { duration: 530, easing: 'ease-out', fill: 'forwards' };
+      await Promise.all([
+        glow.animate([{ opacity: 1 }, { opacity: .42, offset: .5 }, { opacity: 0 }], fade).finished,
+        flash.animate([
+          { opacity: 1, transform: 'translateX(-50%) scale(1)' },
+          { opacity: 0, transform: 'translateX(-50%) scale(1.24,.7)' },
+        ], fade).finished,
+      ]);
     } finally {
       layer.remove();
     }
@@ -287,7 +292,7 @@
   }
 
   async function recover() {
-    status.textContent = 'Ход Обсидиана. По рамке проходит свет лечения.';
+    status.textContent = 'Ход Обсидиана. Рамка вспыхивает светом снизу.';
     await animateHealing(obsidian.querySelector('img'), () => {
       obsidian.querySelector('output').value = '95%';
       status.textContent = 'Лечение: Обсидиан восстановил 60% максимального здоровья.';
