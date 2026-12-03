@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=28">
-  <script type="module" src="game.js?v=33"></script>
+  <link rel="stylesheet" href="style.css?v=29">
+  <script type="module" src="game.js?v=34"></script>
 </head>
 <body>
   <div class="game">
@@ -246,6 +246,9 @@
           <button type="button" aria-label="Руны" title="Руны" aria-controls="rune-stock" aria-pressed="false">
             <i class="icon rune-icon" aria-hidden="true"></i>
           </button>
+          <button type="button" aria-label="Ресурсы" title="Ресурсы" aria-controls="resource-stock" aria-pressed="false">
+            <i class="icon resource-icon" aria-hidden="true"></i>
+          </button>
         </div>
         <section class="gear-stock" id="gear-stock" aria-labelledby="gear-stock-title">
           <h2 id="gear-stock-title">Снаряжение</h2>
@@ -258,6 +261,11 @@
           <p id="rune-help" hidden>Можно вставить по одной руне каждого типа. Нажмите на занятую ячейку, чтобы снять руну.</p>
           <p id="rune-empty">Рун пока нет</p>
           <ul class="item-stock" id="rune-items" aria-label="Руны"></ul>
+        </section>
+        <section class="gear-stock" id="resource-stock" aria-labelledby="resource-stock-title" hidden>
+          <h2 id="resource-stock-title">Ресурсы</h2>
+          <p id="resource-empty" hidden>Ресурсов пока нет</p>
+          <ul class="item-stock" id="resource-items" aria-label="Ресурсы"></ul>
         </section>
       </section>
       <section class="gear-screen" id="forge" aria-labelledby="forge-title" hidden>
@@ -309,7 +317,16 @@
       </section>
       <section class="gear-screen campaign-screen" id="campaign" aria-labelledby="campaign-title" hidden>
         <h1 id="campaign-title" tabindex="-1" aria-live="polite">Туманные болота</h1>
-        <p class="campaign-level">Уровень <strong>1</strong></p>
+        <label class="campaign-level battle-deck-choice" for="campaign-level">
+          Уровень кампании
+          <select id="campaign-level">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
         <div class="campaign-enemies" id="campaign-enemies" aria-label="Противники">
           <figure class="campaign-enemy">
             <span class="enemy-role">Охрана</span>

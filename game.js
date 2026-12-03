@@ -38,16 +38,26 @@ const battleSetupNote = document.querySelector('#battle-setup-note');
 const battleRetry = document.querySelector('#battle-retry');
 let battleController;
 const campaignMonsterSkill = { chance: 70, attackPercent: 110, type: 'physical', targets: Infinity, ignoresTaunt: true };
-const campaignEncounter = {
-  monster: {
-    name: 'Топевик',
-    portrait: 'assets/topevik.webp',
-    stats: { health: 3500, physicalAttack: 250, magicAttack: 250, physicalDefense: 150, magicDefense: 150 },
-    skill: { ...campaignMonsterSkill, name: 'Болотный удар' },
-  },
-  guardFactor: 0.75,
-  guardSkill: { ...campaignMonsterSkill, name: 'Удар охраны', chance: 55 },
-};
+const campaignLevel = document.querySelector('#campaign-level');
+const campaignLevels = [
+  { title: 'Туманные болота', name: 'Топевик', portrait: 'assets/topevik.webp', skill: 'Болотный удар' },
+  { title: 'Каменный разлом', name: 'Скалоед', portrait: 'assets/campaign/crag-eater.webp', skill: 'Каменный обвал' },
+  { title: 'Затонувшие руины', name: 'Сумрачный Дозорный', portrait: 'assets/campaign/dusk-warden.webp', skill: 'Крик из руин' },
+  { title: 'Пепельные врата', name: 'Углеклык', portrait: 'assets/campaign/emberfang.webp', skill: 'Пепельный рёв' },
+  { title: 'Логово белой паутины', name: 'Костяная Пряха', portrait: 'assets/campaign/bone-weaver.webp', skill: 'Размах хитина' },
+];
+const campaignBaseStats = { health: 3500, physicalAttack: 250, magicAttack: 250, physicalDefense: 150, magicDefense: 150 };
+const guardFactor = 0.75;
+const guardSkill = { ...campaignMonsterSkill, name: 'Удар охраны', chance: 55 };
+
+function currentCampaignEncounter() {
+  const index = Number(campaignLevel.value) - 1;
+  const { title, name, portrait, skill } = campaignLevels[index];
+  const stats = Object.fromEntries(Object.entries(campaignBaseStats).map(([stat, value]) =>
+    [stat, value * 11 ** index / 10 ** index]));
+  return { title, name, portrait, stats, skill: { ...campaignMonsterSkill, name: skill } };
+}
+
 const deckEditor = document.querySelector('#deck-editor');
 const deckTitle = document.querySelector('#deck-title');
 const deckBack = document.querySelector('#deck-back');
@@ -91,6 +101,19 @@ const runesPortrait = document.querySelector('#runes-portrait');
 const runesHeroName = document.querySelector('#runes-hero-name');
 const runeInventory = document.querySelector('#hero-rune-inventory');
 const runeStock = document.querySelector('#rune-stock');
+const resourceItems = document.querySelector('#resource-items');
+const resourceEmpty = document.querySelector('#resource-empty');
+const resourceCatalog = [
+  ['monster-blood', 'Кровь монстра'],
+  ['animal-hide', 'Шкура животных'],
+  ['cursed-orb', 'Проклятый орб'],
+  ['animal-bones', 'Кости животных'],
+  ['coal', 'Уголь'],
+  ['iron-ingot', 'Железный слиток'],
+  ['cursed-scroll', 'Свиток проклятых'],
+  ['monster-eye', 'Глаз монстра'],
+  ['sand', 'Песок'],
+].map(([id, name]) => ({ id, name, quantity: 10, image: 'assets/resources/' + id + '.webp' }));
 const inventoryFilters = document.querySelector('#inventory-filters');
 let inventoryCategory = 'gear-stock';
 let activeCard;
@@ -293,7 +316,7 @@ function renderStock(list, empty, catalog, heroId) {
       const row = document.createElement('li');
       const card = document.createElement(heroId || selecting ? 'button' : 'div');
       card.className = 'stock-item';
-      card.dataset.rank = item.rank;
+      if (Number.isInteger(item.rank)) card.dataset.rank = item.rank;
       if (heroId || selecting) {
         card.type = 'button';
         card.dataset.item = item.id;
@@ -331,7 +354,7 @@ function renderStock(list, empty, catalog, heroId) {
         bonus.textContent = '+' + numberFormat.format(value * strength / 10) + ' ' + shortStatNames[stat];
         card.append(bonus);
       }
-      card.title = ranks[item.rank];
+      if (Number.isInteger(item.rank)) card.title = ranks[item.rank];
       row.append(card);
       entries.push(row);
     }
@@ -523,6 +546,7 @@ function showScreen(screen) {
     runeLoadout.help.hidden = true;
     renderStock(gearItems, gearEmpty, equipmentCatalog);
     renderStock(runeItems, runeEmpty, runeCatalog);
+    renderStock(resourceItems, resourceEmpty, resourceCatalog);
     showInventoryCategory(inventoryCategory);
   }
   if (screen === campaign) updateBattleDeckChoices();
@@ -540,7 +564,8 @@ inventoryButton.addEventListener('click', () => {
 });
 
 function renderCampaignEncounter() {
-  const { monster, guardFactor, guardSkill } = campaignEncounter;
+  const monster = currentCampaignEncounter();
+  campaignTitle.textContent = monster.title;
   const portraits = campaign.querySelectorAll('.campaign-enemy');
   for (const card of portraits) {
     card.querySelector('img').src = monster.portrait;
@@ -559,6 +584,8 @@ function renderCampaignEncounter() {
   campaign.querySelector('#campaign-guard-skill').textContent = guardSkill.name;
   campaign.querySelector('#campaign-guard-skill-chance').textContent = guardSkill.chance + '%';
 }
+
+campaignLevel.addEventListener('change', renderCampaignEncounter);
 
 campaignButton.addEventListener('click', () => {
   const open = campaign.hidden;
@@ -617,7 +644,7 @@ function startBattle() {
       rank: card.dataset.rank,
     };
   });
-  const { monster, guardFactor, guardSkill } = campaignEncounter;
+  const monster = currentCampaignEncounter();
   const enemies = [guardFactor, 1, guardFactor].map(factor => {
     const stats = Object.fromEntries(Object.entries(monster.stats).map(([key, value]) => [key, value * factor]));
     return {
@@ -629,7 +656,7 @@ function startBattle() {
       activeSkill: factor === 1 ? monster.skill : guardSkill,
     };
   });
-  battleTitle.textContent = campaignTitle.textContent;
+  battleTitle.textContent = monster.title;
   showScreen(battleScreen);
   battleTitle.focus({ preventScroll: true });
   void playCampaignBattle(battleScreen, allies, enemies, battleController.signal);

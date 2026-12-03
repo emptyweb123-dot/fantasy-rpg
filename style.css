@@ -1017,3 +1017,15 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .battle-skill-hit img { animation: none; }
 }
+
+.stock-item:not([data-rank]) { border-color: #665363; }
+.resource-icon::before {
+  inset: 3px 1px 1px;
+  border: 1px solid #f0cf9a;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #b88b5e 0 2px, #815c49 2px 5px);
+}
+.resource-icon::after {
+  inset: 5px 2px 3px;
+  border-block: 1px solid #ffe0a0;
+}
