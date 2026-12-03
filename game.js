@@ -257,7 +257,7 @@ function renderResourceInventory() {
 
 chestList.addEventListener('click', event => {
   const button = event.target.closest('[data-chest]');
-  if (!button || inventory.hidden || inventoryCategory !== 'resource-stock') return;
+  if (!button || inventory.hidden || inventoryCategory !== 'chest-stock') return;
   const chest = chestCatalog.find(entry => entry.id === button.dataset.chest);
   if (!chest) return;
   const current = readPlayerProgress();

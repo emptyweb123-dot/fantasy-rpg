@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
   <link rel="stylesheet" href="style.css?v=32">
-  <script type="module" src="game.js?v=39"></script>
+  <script type="module" src="game.js?v=40"></script>
 </head>
 <body>
   <div class="game">
@@ -250,6 +250,9 @@
           <button type="button" aria-label="Ресурсы" title="Ресурсы" aria-controls="resource-stock" aria-pressed="false">
             <i class="icon resource-icon" aria-hidden="true"></i>
           </button>
+          <button type="button" aria-label="Сундуки" title="Сундуки" aria-controls="chest-stock" aria-pressed="false">
+            <i class="icon chest" aria-hidden="true"></i>
+          </button>
         </div>
         <section class="gear-stock" id="gear-stock" aria-labelledby="gear-stock-title">
           <h2 id="gear-stock-title">Снаряжение</h2>
@@ -265,14 +268,17 @@
         </section>
         <section class="gear-stock" id="resource-stock" aria-labelledby="resource-stock-title" hidden>
           <h2 id="resource-stock-title">Ресурсы</h2>
+          <p id="resource-empty" hidden>Ресурсов пока нет</p>
+          <ul class="item-stock" id="resource-items" aria-label="Ресурсы"></ul>
+        </section>
+        <section class="gear-stock" id="chest-stock" aria-labelledby="chest-stock-title" hidden>
+          <h2 id="chest-stock-title">Сундуки</h2>
           <div class="resource-chests" id="resource-chests" role="group" aria-label="Сундуки">
             <button type="button" class="profile-action" data-chest="materials"><i class="icon chest" aria-hidden="true"></i><span>Сундук ресурсов</span><span></span></button>
             <button type="button" class="profile-action" data-chest="cursed"><i class="icon chest" aria-hidden="true"></i><span>Сундук проклятых</span><span></span></button>
             <button type="button" class="profile-action" data-chest="oblivion"><i class="icon chest" aria-hidden="true"></i><span>Сундук забвения</span><span></span></button>
           </div>
           <p id="chest-result" class="battle-setup-note" role="status"></p>
-          <p id="resource-empty" hidden>Ресурсов пока нет</p>
-          <ul class="item-stock" id="resource-items" aria-label="Ресурсы"></ul>
         </section>
       </section>
       <section class="gear-screen" id="forge" aria-labelledby="forge-title" hidden>
