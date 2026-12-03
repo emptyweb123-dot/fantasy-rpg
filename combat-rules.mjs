@@ -139,7 +139,8 @@ export function receiveBattleDamage(target, amount, defenders, attacker, attacke
   const before = target.health;
   target.health = Math.max(reflect ? 1 : 0, before - amount);
   const damage = before - target.health;
-  if (target.heroId === 'grum' && triggers(heroSkills.grum.passive, random)) {
+  const guardBuff = target.heroId === 'grum' && triggers(heroSkills.grum.passive, random);
+  if (guardBuff) {
     buffAllies(defenders, ['physicalDefense', 'magicDefense'], heroSkills.grum.passive.amount);
   }
 
@@ -149,7 +150,7 @@ export function receiveBattleDamage(target, amount, defenders, attacker, attacke
     applyEntrySkill(target, defenders);
   }
   if (reflect) receiveBattleDamage(attacker, amount, attackers, null, [], random);
-  return { damage, reflected: reflect ? amount : 0, revived };
+  return { damage, reflected: reflect ? amount : 0, revived, guardBuff };
 }
 
 export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
@@ -183,6 +184,7 @@ export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
     return turn;
   }
   const attackType = active?.type ?? 'physical';
+  turn.attackType = attackType;
   const attackPercent = turn.skillTriggered ? active.attackPercent : 100;
   const victims = turn.skillTriggered && active.targets && !taunt ? targets.slice(0, active.targets) : [target];
   const stats = effectiveStats(unit);

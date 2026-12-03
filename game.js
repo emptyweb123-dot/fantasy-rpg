@@ -1,4 +1,5 @@
-import { heroSkills } from './combat-rules.mjs?v=3';
+import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=4';
+import { playCampaignBattle } from './campaign-battle.mjs';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
@@ -29,6 +30,13 @@ const equipmentInventory = document.querySelector('#equipment-inventory');
 const campaign = document.querySelector('#campaign');
 const campaignButton = document.querySelector('#campaign-button');
 const campaignTitle = document.querySelector('#campaign-title');
+const battleScreen = document.querySelector('#campaign-battle');
+const battleTitle = document.querySelector('#battle-title');
+const battleDeck = document.querySelector('#battle-deck');
+const battleStart = document.querySelector('#campaign-start');
+const battleSetupNote = document.querySelector('#battle-setup-note');
+const battleRetry = document.querySelector('#battle-retry');
+let battleController;
 const campaignEncounter = {
   monster: {
     name: 'Топевик',
@@ -489,12 +497,13 @@ inventoryFilters.addEventListener('click', event => {
 });
 
 function showScreen(screen) {
-  for (const view of [heroes, profile, equipment, runes, skills, inventory, forge, forgeUpgrade, campaign, deckEditor]) {
+  if (screen !== battleScreen) battleController?.abort();
+  for (const view of [heroes, profile, equipment, runes, skills, inventory, forge, forgeUpgrade, campaign, deckEditor, battleScreen]) {
     view.hidden = view !== screen;
   }
   heroesButton.setAttribute('aria-expanded', String([heroes, profile, equipment, runes, skills].includes(screen)));
   inventoryButton.setAttribute('aria-expanded', String(screen === inventory));
-  campaignButton.setAttribute('aria-expanded', String(screen === campaign || screen === deckEditor));
+  campaignButton.setAttribute('aria-expanded', String([campaign, deckEditor, battleScreen].includes(screen)));
   forgeButton.setAttribute('aria-expanded', String(screen === forge || screen === forgeUpgrade));
   if (screen === equipment) {
     equipmentInventory.append(gearStock);
@@ -514,6 +523,7 @@ function showScreen(screen) {
     renderStock(runeItems, runeEmpty, runeCatalog);
     showInventoryCategory(inventoryCategory);
   }
+  if (screen === campaign) updateBattleDeckChoices();
   screenArea.scrollTop = 0;
 }
 
@@ -570,6 +580,60 @@ function readDeck(number) {
     return id;
   });
 }
+
+function updateBattleDeckChoices() {
+  for (const option of battleDeck.options) {
+    const count = readDeck(option.value).filter(Boolean).length;
+    option.disabled = count === 0;
+    option.textContent = 'Колода ' + option.value + ' · ' + count + ' / ' + deckSize;
+  }
+  if (battleDeck.selectedIndex < 0 || battleDeck.selectedOptions[0].disabled) {
+    const available = Array.from(battleDeck.options).find(option => !option.disabled);
+    if (available) battleDeck.value = available.value;
+  }
+  battleStart.disabled = !readDeck(battleDeck.value).some(Boolean);
+  battleSetupNote.hidden = !battleStart.disabled;
+}
+
+function startBattle() {
+  const deckIds = readDeck(battleDeck.value).filter(Boolean);
+  if (!deckIds.length) return;
+  battleController?.abort();
+  battleController = new AbortController();
+  const allies = deckIds.map(id => {
+    const card = heroCards.get(id);
+    const computed = heroStats(id, readProgress(id));
+    const stats = Object.fromEntries(Array.from(totals, (entry, i) => [entry.dataset.stat, computed[i].total]));
+    return {
+      ...createBattleUnit(id, stats, computed[0].base),
+      name: card.querySelector('.hero-name').textContent,
+      portrait: card.querySelector('img').src,
+      rank: card.dataset.rank,
+    };
+  });
+  const { monster, guardFactor } = campaignEncounter;
+  const enemies = [guardFactor, 1, guardFactor].map(factor => {
+    const stats = Object.fromEntries(Object.entries(monster.stats).map(([key, value]) => [key, value * factor]));
+    return {
+      ...createBattleUnit('campaign-monster', stats),
+      name: factor === 1 ? monster.name : 'Охрана',
+      portrait: monster.portrait,
+      attackName: factor === 1 ? monster.skill.name : undefined,
+    };
+  });
+  battleTitle.textContent = campaignTitle.textContent;
+  showScreen(battleScreen);
+  battleTitle.focus({ preventScroll: true });
+  void playCampaignBattle(battleScreen, allies, enemies, battleController.signal);
+}
+
+battleDeck.addEventListener('change', updateBattleDeckChoices);
+battleStart.addEventListener('click', startBattle);
+battleRetry.addEventListener('click', startBattle);
+document.querySelector('#battle-back').addEventListener('click', () => {
+  showScreen(campaign);
+  battleStart.focus();
+});
 
 function saveDeck() {
   try {
