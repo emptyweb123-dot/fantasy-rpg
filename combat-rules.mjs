@@ -56,7 +56,7 @@ export const heroSkills = {
   obsidian: {
     active: { name: 'Проклятие окаменения', chance: 40, icon: '◆',
       description: 'Цель не атакует и не применяет навыки один ход.' },
-    passive: { name: 'Каменное восстановление', chance: 40, amount: 60, icon: '✚',
+    passive: { name: 'Лечение', chance: 40, amount: 60, icon: '✚',
       description: 'В свой ход восстанавливает 60% максимального здоровья.' },
   },
   morrak: {

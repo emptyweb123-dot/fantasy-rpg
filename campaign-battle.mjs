@@ -1,6 +1,6 @@
-import { animateUntilAbort, cardCenter, heroSkillMotion } from './hero-skill-motion.mjs?v=1';
+import { animateUntilAbort, cardCenter, heroSkillMotion } from './hero-skill-motion.mjs?v=2';
 import { playAshFlame3D } from './ash-flame-3d.mjs?v=1';
-import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=7';
+import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=8';
 
 const statNames = {
   physicalAttack: 'физ. атака',
@@ -106,7 +106,7 @@ function triggeredSkills(actor, turn) {
   if (turn.skillName) skills.add(turn.skillName);
   if (turn.revived.length) skills.add('Зов из бездны');
   if (turn.revived.some(unit => unit.heroId === 'elara')) skills.add('Чары Мистика');
-  if (turn.healed > 0 && actor.heroId === 'obsidian') skills.add('Каменное восстановление');
+  if (turn.healed > 0 && actor.heroId === 'obsidian') skills.add(heroSkills.obsidian.passive.name);
   if (turn.guarded && (turn.hits.length || turn.petrified)) skills.add('Прикрытие');
   for (const hit of turn.hits) {
     if (turn.taunted) skills.add(heroSkills[hit.target.heroId].passive.name);
@@ -247,28 +247,30 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
     };
   }
 
-  function updateCards(actor, turn) {
+  function updateCards(actor, turn, pendingHealing = false) {
     for (const [unit, view] of views) {
       if (!turn) view.effects.hidden = true;
       const hit = turn?.hits.find(entry => entry.target === unit);
       const impact = hit?.damage || (unit === actor ? turn?.hits.reduce((sum, entry) => sum + entry.reflected, 0) : 0);
       const revived = hit?.revived || turn?.revived.includes(unit);
-      const healing = unit === actor ? turn?.healed : 0;
+      const healing = unit === actor ? turn?.healed ?? 0 : 0;
       view.card.classList.toggle('battle-dead', !alive(unit));
+      if (!alive(unit)) skillMotion.clearStone(view.card);
       view.card.classList.toggle('battle-acting', unit === actor && !turn?.skipped);
       view.card.classList.toggle('battle-hit', Boolean(hit?.damage || impact));
       view.card.classList.toggle('battle-skill-hit', Boolean(hit && turn.skillTriggered));
       view.card.classList.toggle('battle-petrified', unit.petrifiedTurns > 0);
-      const healthRatio = unit.health / unit.maxHealth;
+      const shownHealth = unit.health - (pendingHealing ? healing : 0);
+      const healthRatio = shownHealth / unit.maxHealth;
       const percent = Math.round(healthRatio * 100);
       view.health.textContent = healthRatio > 0 && percent === 0 ? '<1%' :
         healthRatio < 1 && percent === 100 ? '>99%' : percent + '%';
-      view.meter.value = unit.health;
+      view.meter.value = shownHealth;
       view.buffs.textContent = Object.entries(unit.buffs)
         .map(([stat, amount]) => '+' + number.format(amount) + '% ' + statNames[stat]).join(' · ');
-      view.effect.textContent = revived ? 'Воскрешён' : healing ? '+' + number.format(healing) :
+      view.effect.textContent = revived ? 'Воскрешён' : healing && !pendingHealing ? '+' + number.format(healing) :
         impact ? '−' + number.format(impact) : unit.petrifiedTurns > 0 ? 'Камень' : '';
-      view.effect.classList.toggle('battle-heal', Boolean(revived || healing));
+      view.effect.classList.toggle('battle-heal', Boolean(revived || (healing && !pendingHealing)));
     }
   }
 
@@ -311,6 +313,9 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
         const source = views.get(actor).card;
         const firstHit = turn.hits[0];
         const firstTarget = firstHit && views.get(firstHit.target).card;
+        if (motion && turn.skipped) await skillMotion.shatter(source);
+        if (motion && turn.petrified) await skillMotion.petrify(source, views.get(turn.petrified).card);
+        if (signal.aborted) return;
         if (motion && firstHit) {
           if (turn.taunted && firstHit.target.heroId === 'darian') {
             await skillMotion.guard(source, firstTarget);
@@ -324,7 +329,8 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
           if (signal.aborted) return;
         }
         for (const message of describeTurn(actor, turn)) record(message);
-        updateCards(actor, turn);
+        const pendingHealing = motion && turn.healed > 0;
+        updateCards(actor, turn, pendingHealing);
         const turnEffects = collectEffects();
         if (attack) turnEffects.add(actor, attack);
         if (turn.healed) turnEffects.add(actor, battleEffects.heal);
@@ -357,9 +363,17 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
           if (firstHit && actor.heroId === 'darian' && turn.skillTriggered) {
             await skillMotion.slash(firstTarget);
           }
+          if (firstHit && actor.heroId === 'grum' && turn.skillTriggered) {
+            await skillMotion.heavy(firstTarget);
+          }
           if (firstHit && actor.heroId === 'silvan') {
             const impact = skillMotion.silvanImpact(firstTarget, turn.skillTriggered);
             await Promise.all([impact, turn.healed > 0 ? skillMotion.drain(source, firstTarget) : null]);
+          }
+          if (pendingHealing) await skillMotion.heal(source, () => updateCards(actor, turn));
+          const guard = turn.hits.find(hit => hit.guardBuff);
+          if (guard) {
+            await skillMotion.fortify(views.get(guard.target).card, targets.filter(alive).map(unit => views.get(unit).card));
           }
           for (const hit of turn.hits) {
             if (!hit.revived || hit.target.heroId !== 'elara') continue;
