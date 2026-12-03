@@ -1188,3 +1188,59 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
   height: 100%;
   pointer-events: none;
 }
+
+.battle-field { perspective: 650px; }
+.hero-skill-motion {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.hero-skill-slash {
+  width: clamp(72px, 26vw, 118px);
+  height: 72px;
+  border-bottom: 8px solid #fff7c8;
+  border-right: 3px solid #ffad52;
+  filter: drop-shadow(0 0 8px #ff922d);
+}
+.hero-skill-shield, .hero-skill-rune, .hero-skill-rebirth, .hero-skill-drain-ring {
+  display: grid;
+  place-items: center;
+  width: clamp(45px, 19vw, 86px);
+  aspect-ratio: 1;
+  border: 2px solid var(--skill-light);
+  color: var(--skill-light);
+  background: radial-gradient(circle, var(--skill-glow), transparent 68%);
+  box-shadow: 0 0 15px var(--skill-glow), inset 0 0 11px var(--skill-glow);
+  font-size: 1.65rem;
+}
+.hero-skill-shield {
+  --skill-light: #cbf5ff;
+  --skill-glow: #60d5ffbb;
+  border-radius: 18px 18px 45% 45%;
+  aspect-ratio: 4 / 5;
+}
+.hero-skill-rune { --skill-light: #e9d9ff; --skill-glow: #b779ffab; }
+.hero-skill-rebirth { --skill-light: #fff0af; --skill-glow: #ffcb71c2; }
+.hero-skill-drain-ring { --skill-light: #bcff9e; --skill-glow: #4ee98b96; }
+.hero-skill-spark, .hero-skill-frost, .hero-skill-mote, .hero-skill-bolt {
+  width: 8px;
+  height: 8px;
+  background: var(--spark-core);
+  box-shadow: 0 0 9px 2px var(--spark-glow);
+}
+.hero-skill-spark { --spark-core: #fff3a2; --spark-glow: #ff8c31; }
+.hero-skill-frost { --spark-core: #c9f8ff; --spark-glow: #57ceff; }
+.hero-skill-mote { --spark-core: #f0d9ff; --spark-glow: #a36dff; }
+.hero-skill-bolt { --spark-core: #ffd8ad; --spark-glow: #e85b3c; width: 14px; height: 14px; }
+.hero-skill-orb, .hero-skill-drain, .hero-skill-arcane {
+  width: 19px;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #faffdb 10%, #acff60 28%, #3ade80 48%, transparent 73%);
+  filter: drop-shadow(0 0 7px #43e966);
+}
+.hero-skill-orb { width: 43px; }
+.hero-skill-arcane {
+  background: radial-gradient(circle, #fff 10%, #b1e9ff 32%, #619cff 48%, transparent 73%);
+  filter: drop-shadow(0 0 7px #609cff);
+}

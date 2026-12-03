@@ -1,3 +1,4 @@
+import { animateUntilAbort, cardCenter, heroSkillMotion } from './hero-skill-motion.mjs?v=1';
 import { playAshFlame3D } from './ash-flame-3d.mjs?v=1';
 import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=7';
 
@@ -118,25 +119,9 @@ function triggeredSkills(actor, turn) {
   return [...skills];
 }
 
-function cardCenter(card) {
-  const rect = card.querySelector('img').getBoundingClientRect();
-  return [rect.left + rect.width / 2, rect.top + rect.height / 2];
-}
-
 async function playAttackMotion(field, source, targets, type, empowered, signal, theme) {
   const ashFlame = theme === 'fire';
-  async function animate(element, frames, options) {
-    const animation = element.animate(frames, options);
-    const cancel = () => animation.cancel();
-    signal.addEventListener('abort', cancel, { once: true });
-    try {
-      await animation.finished;
-    } catch (error) {
-      if (!signal.aborted) throw error;
-    } finally {
-      signal.removeEventListener('abort', cancel);
-    }
-  }
+  const animate = (element, frames, options) => animateUntilAbort(element, frames, options, signal);
 
   if (!targets.length) return;
   const [x, y] = cardCenter(source);
@@ -212,6 +197,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
   const field = screen.querySelector('.battle-field');
   const skillEffect = screen.querySelector('#battle-skill-effect');
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const skillMotion = heroSkillMotion(field, signal);
   const views = new Map([...allies, ...enemies].map(unit => [unit, makeCard(unit)]));
   const impactDelay = motion ? 390 : 180;
   allyRow.replaceChildren(...allies.map(unit => views.get(unit).card));
@@ -312,7 +298,12 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
   updateCards();
   showSkillEffect(entryNames);
   showCardEffects(entry.effects);
-  await wait(entryNames.length ? 820 : impactDelay);
+  const elara = allies.find(unit => unit.heroId === 'elara' && alive(unit));
+  if (motion && elara) {
+    await skillMotion.enchant(views.get(elara).card, allies.filter(alive).map(unit => views.get(unit).card));
+  } else {
+    await wait(entryNames.length ? 820 : impactDelay);
+  }
 
   for (let round = 1; round <= 100 && !signal.aborted; round++) {
     for (let i = 0; i < Math.max(allies.length, enemies.length) && !signal.aborted; i++) {
@@ -325,10 +316,19 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
         showSkillEffect(names);
         const attack = turn.skillTriggered && attackEffects[actor.heroId];
         if (attack) showCardEffects(new Map([[actor, new Set([attack])]]));
-        if (motion && turn.hits.length) {
-          const targets = turn.hits.map(hit => views.get(hit.target).card);
-          const theme = attack ? attack[0] : undefined;
-          await playAttackMotion(field, views.get(actor).card, targets, turn.attackType, turn.skillTriggered, signal, theme);
+        const source = views.get(actor).card;
+        const firstHit = turn.hits[0];
+        const firstTarget = firstHit && views.get(firstHit.target).card;
+        if (motion && firstHit) {
+          if (turn.taunted && firstHit.target.heroId === 'darian') {
+            await skillMotion.guard(source, firstTarget);
+          } else if (actor.heroId === 'silvan') {
+            await skillMotion.silvanShot(source, firstTarget, turn.skillTriggered);
+          } else {
+            const cards = turn.hits.map(hit => views.get(hit.target).card);
+            const theme = attack ? attack[0] : undefined;
+            await playAttackMotion(field, source, cards, turn.attackType, turn.skillTriggered, signal, theme);
+          }
           if (signal.aborted) return;
         }
         for (const message of describeTurn(actor, turn)) record(message);
@@ -361,6 +361,27 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
           for (const unit of targets.filter(alive)) turnEffects.add(unit, battleEffects.magic);
         }
         showCardEffects(turnEffects.effects);
+        if (motion) {
+          if (firstHit && actor.heroId === 'darian' && turn.skillTriggered) {
+            await skillMotion.slash(firstTarget);
+          }
+          if (firstHit && actor.heroId === 'silvan') {
+            const impact = skillMotion.silvanImpact(firstTarget, turn.skillTriggered);
+            await Promise.all([impact, turn.healed > 0 ? skillMotion.drain(source, firstTarget) : null]);
+          }
+          for (const hit of turn.hits) {
+            if (!hit.revived || hit.target.heroId !== 'elara') continue;
+            const revivedCard = views.get(hit.target).card;
+            await skillMotion.revive(revivedCard);
+            await skillMotion.enchant(revivedCard, targets.filter(alive).map(unit => views.get(unit).card));
+          }
+          for (const unit of turn.revived) {
+            if (unit.heroId === 'elara') {
+              await skillMotion.enchant(views.get(unit).card, team.filter(alive).map(ally => views.get(ally).card));
+            }
+          }
+        }
+        if (signal.aborted) return;
         await wait(names.length ? 660 : impactDelay);
         if (!signal.aborted) updateCards();
       }
