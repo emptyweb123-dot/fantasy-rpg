@@ -721,3 +721,29 @@ button.stock-item:focus-visible,
 .deck-roster .hero-card { scroll-margin-top: 106px; }
 .deck-roster button:disabled { cursor: default; }
 .deck-roster button[aria-pressed="true"] { border-color: #bc9568; background: #403342; }
+
+.campaign-enemy:not(.campaign-enemy-main) img { width: min(100%, 66px); }
+.campaign-monster-details {
+  padding: 8px 9px;
+  border: 1px solid #514456;
+  border-radius: 7px;
+  background: #262432;
+  color: #e6d3b5;
+  font-size: .875rem;
+}
+.campaign-monster-details summary { cursor: pointer; }
+.campaign-monster-details table {
+  width: 100%;
+  margin-top: 7px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.campaign-monster-details th,
+.campaign-monster-details td {
+  padding: 4px 3px;
+  border-bottom: 1px solid #4d4254;
+  text-align: right;
+}
+.campaign-monster-details th:first-child { text-align: left; }
+.campaign-monster-details th[scope="row"] { font-weight: 400; }
+.campaign-monster-details p { margin: 8px 0 0; }

@@ -23,6 +23,15 @@ const equipmentInventory = document.querySelector('#equipment-inventory');
 const campaign = document.querySelector('#campaign');
 const campaignButton = document.querySelector('#campaign-button');
 const campaignTitle = document.querySelector('#campaign-title');
+const campaignEncounter = {
+  monster: {
+    name: 'Топевик',
+    portrait: 'assets/topevik.webp',
+    stats: { health: 2000, physicalAttack: 100, magicAttack: 100, physicalDefense: 150, magicDefense: 150 },
+    skill: { name: 'Болотный удар', description: 'Тяжёлый удар, наносящий физический урон.' },
+  },
+  guardFactor: 0.75,
+};
 const deckEditor = document.querySelector('#deck-editor');
 const deckTitle = document.querySelector('#deck-title');
 const deckBack = document.querySelector('#deck-back');
@@ -512,8 +521,26 @@ inventoryButton.addEventListener('click', () => {
   if (open) inventoryTitle.focus({ preventScroll: true });
 });
 
+function renderCampaignEncounter() {
+  const { monster, guardFactor } = campaignEncounter;
+  const portraits = campaign.querySelectorAll('.campaign-enemy');
+  for (const card of portraits) {
+    card.querySelector('img').src = monster.portrait;
+    card.querySelector('figcaption').textContent = monster.name;
+  }
+  campaign.querySelector('#campaign-monster-name').textContent = monster.name;
+  for (const row of campaign.querySelectorAll('[data-monster-stat]')) {
+    const value = monster.stats[row.dataset.monsterStat];
+    row.cells[1].textContent = numberFormat.format(value);
+    row.cells[2].textContent = numberFormat.format(value * guardFactor);
+  }
+  campaign.querySelector('#campaign-skill').textContent = monster.skill.name;
+  campaign.querySelector('#campaign-skill-description').textContent = monster.skill.description;
+}
+
 campaignButton.addEventListener('click', () => {
   const open = campaign.hidden;
+  if (open) renderCampaignEncounter();
   showScreen(open ? campaign : null);
   if (open) campaignTitle.focus({ preventScroll: true });
 });
