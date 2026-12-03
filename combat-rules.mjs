@@ -1,10 +1,10 @@
 export const darianSkills = {
-  passive: { name: 'Вызов стража', chance: 100 },
+  passive: { name: 'Вызов стража', chance: 100, taunt: true },
   active: { name: 'Мощный удар', chance: 70, attackPercent: 110, type: 'physical' },
 };
 
 export function redirectEnemyAttack(target, defenders) {
-  return defenders.find(unit => unit.heroId === 'darian' && unit.onBoard && unit.health > 0) ?? target;
+  return defenders.find(unit => heroSkills[unit.heroId]?.passive?.taunt && isOnBoard(unit)) ?? target;
 }
 
 export function attackDamage(attackerStats, defenderStats, type, attackPercent = 100) {
@@ -174,13 +174,17 @@ export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
   }
   const targets = enemies.filter(isOnBoard);
   if (!targets.length) return turn;
-  const taunt = redirectEnemyAttack(null, targets);
+  const active = unit.activeSkill ?? heroSkills[unit.heroId]?.active;
+  turn.skillTriggered = Boolean(active && unit.heroId !== 'elara' && triggers(active, random));
+  turn.skillName = turn.skillTriggered ? active.name : null;
+  const bypassTaunt = turn.skillTriggered && active.ignoresTaunt;
+  const taunt = bypassTaunt ? null : redirectEnemyAttack(null, targets);
   const guards = targets.filter(unit => unit.guard);
   const available = guards.length ? guards : targets;
-  const target = taunt ?? available[0];
+  const randomTarget = unit.heroId === 'campaign-monster' && !turn.skillTriggered && available.length > 1;
+  const target = taunt ?? available[randomTarget ? Math.floor(random() * available.length) : 0];
+  turn.taunted = Boolean(taunt);
   turn.guarded = !taunt && guards.length > 0;
-  const active = heroSkills[unit.heroId]?.active;
-  turn.skillTriggered = Boolean(active && unit.heroId !== 'elara' && triggers(active, random));
   if (unit.heroId === 'obsidian' && turn.skillTriggered) {
     target.petrifiedTurns = 1;
     turn.petrified = target;

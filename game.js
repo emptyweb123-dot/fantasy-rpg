@@ -1,5 +1,5 @@
-import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=5';
-import { playCampaignBattle } from './campaign-battle.mjs?v=3';
+import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=6';
+import { playCampaignBattle } from './campaign-battle.mjs?v=4';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
@@ -37,14 +37,16 @@ const battleStart = document.querySelector('#campaign-start');
 const battleSetupNote = document.querySelector('#battle-setup-note');
 const battleRetry = document.querySelector('#battle-retry');
 let battleController;
+const campaignMonsterSkill = { chance: 70, attackPercent: 110, type: 'physical', targets: Infinity, ignoresTaunt: true };
 const campaignEncounter = {
   monster: {
     name: 'Топевик',
     portrait: 'assets/topevik.webp',
     stats: { health: 3500, physicalAttack: 250, magicAttack: 250, physicalDefense: 150, magicDefense: 150 },
-    skill: { name: 'Болотный удар', description: 'Тяжёлый удар, наносящий физический урон.' },
+    skill: { ...campaignMonsterSkill, name: 'Болотный удар' },
   },
   guardFactor: 0.75,
+  guardSkill: { ...campaignMonsterSkill, name: 'Удар охраны' },
 };
 const deckEditor = document.querySelector('#deck-editor');
 const deckTitle = document.querySelector('#deck-title');
@@ -551,7 +553,9 @@ function renderCampaignEncounter() {
     row.cells[2].textContent = numberFormat.format(value * guardFactor);
   }
   campaign.querySelector('#campaign-skill').textContent = monster.skill.name;
-  campaign.querySelector('#campaign-skill-description').textContent = monster.skill.description;
+  const { attackPercent, chance } = monster.skill;
+  campaign.querySelector('#campaign-skill-description').textContent =
+    'Наносит всем героям физический урон силой ' + attackPercent + '%. Шанс ' + chance + '%.';
 }
 
 campaignButton.addEventListener('click', () => {
@@ -620,7 +624,7 @@ function startBattle() {
       guard: factor !== 1,
       name: factor === 1 ? monster.name : 'Охрана',
       portrait: monster.portrait,
-      attackName: factor === 1 ? monster.skill.name : undefined,
+      activeSkill: factor === 1 ? monster.skill : campaignEncounter.guardSkill,
     };
   });
   battleTitle.textContent = campaignTitle.textContent;

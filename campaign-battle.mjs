@@ -1,4 +1,4 @@
-import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=5';
+import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=6';
 
 const statNames = {
   physicalAttack: 'физ. атака',
@@ -49,7 +49,7 @@ function describeTurn(actor, turn) {
     const skill = heroSkills[actor.heroId][actor.heroId === 'silvan' ? 'active' : 'passive'];
     messages.push(actor.name + ' — «' + skill.name + '»: +' + number.format(turn.healed) + ' здоровья.');
   }
-  const action = turn.skillTriggered ? heroSkills[actor.heroId].active.name : actor.attackName ?? 'Обычный удар';
+  const action = turn.skillName ?? 'Обычный удар';
   if (turn.hits.length) {
     const kind = turn.attackType === 'magic' ? 'маг.' : 'физ.';
     const damage = turn.hits.map(hit => hit.target.name + ' −' + number.format(hit.damage)).join(', ');
@@ -59,7 +59,10 @@ function describeTurn(actor, turn) {
     messages.push('Охрана — «Прикрытие»: защищает главного монстра.');
   }
   for (const hit of turn.hits) {
-    if (hit.target.heroId === 'darian') messages.push('Дариан — «Вызов стража»: принимает удар на себя.');
+    if (turn.taunted) {
+      const taunt = heroSkills[hit.target.heroId].passive.name;
+      messages.push(hit.target.name + ' — «' + taunt + '»: принимает удар на себя.');
+    }
     if (hit.guardBuff) messages.push('Грум — «Стойкость отряда»: союзникам +5% к обеим защитам.');
     if (hit.reflected) messages.push('Карга — «Ответный удар»: отражает ' + number.format(hit.reflected) + ' урона.');
     if (hit.revived) {
@@ -72,13 +75,13 @@ function describeTurn(actor, turn) {
 
 function triggeredSkills(actor, turn) {
   const skills = new Set();
-  if (turn.skillTriggered) skills.add(heroSkills[actor.heroId].active.name);
+  if (turn.skillName) skills.add(turn.skillName);
   if (turn.revived.length) skills.add('Зов из бездны');
   if (turn.revived.some(unit => unit.heroId === 'elara')) skills.add('Чары Мистика');
   if (turn.healed > 0 && actor.heroId === 'obsidian') skills.add('Каменное восстановление');
   if (turn.guarded && (turn.hits.length || turn.petrified)) skills.add('Прикрытие');
   for (const hit of turn.hits) {
-    if (hit.target.heroId === 'darian') skills.add('Вызов стража');
+    if (turn.taunted) skills.add(heroSkills[hit.target.heroId].passive.name);
     if (hit.guardBuff) skills.add('Стойкость отряда');
     if (hit.reflected) skills.add('Ответный удар');
     if (hit.revived) {
