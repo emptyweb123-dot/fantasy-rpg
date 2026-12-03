@@ -783,3 +783,6 @@ button.stock-item:focus-visible,
   transform: translate(-2px, 2px) rotate(42deg);
 }
 .skill-card .skill-type { color: #f6d28d; font-weight: 650; }
+
+#skills-list { display: grid; gap: 9px; }
+.skill-icon { color: #f6d28d; font-size: 1.2rem; font-weight: 700; }

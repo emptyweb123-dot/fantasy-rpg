@@ -1,4 +1,4 @@
-import { darianSkills } from './combat-rules.mjs';
+import { heroSkills } from './combat-rules.mjs?v=2';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
@@ -737,7 +737,7 @@ heroes.addEventListener('click', event => {
   const card = event.target.closest('.hero-card');
   if (!card) return;
   activeCard = card;
-  skillsButton.disabled = card.dataset.hero !== 'darian';
+  skillsButton.disabled = !heroSkills[card.dataset.hero];
   rosterScroll = screenArea.scrollTop;
   portrait.src = card.querySelector('img').src;
   title.textContent = card.querySelector('.hero-name').textContent;
@@ -779,16 +779,39 @@ runesBack.addEventListener('click', () => {
   runesButton.focus();
 });
 
-const { passive, active } = darianSkills;
-document.querySelector('#darian-passive-name').textContent = passive.name;
-document.querySelector('#darian-passive-chance').textContent = 'Пассивный · Шанс ' + passive.chance + '%';
-document.querySelector('#darian-active-name').textContent = active.name;
-document.querySelector('#darian-active-chance').textContent = 'Активный · Шанс ' + active.chance + '%';
-document.querySelector('#darian-active-description').textContent =
-  'Наносит физический урон силой ' + active.attackPercent + '%.';
+const skillsList = document.querySelector('#skills-list');
 
 skillsButton.addEventListener('click', () => {
-  if (activeCard?.dataset.hero !== 'darian' || profile.hidden) return;
+  const data = heroSkills[activeCard?.dataset.hero];
+  if (!data || profile.hidden) return;
+  skillsTitle.textContent = 'Скиллы · ' + title.textContent;
+  const cards = [];
+  for (const [type, skill] of Object.entries(data)) {
+    const article = document.createElement('article');
+    article.className = 'gear-stock skill-card';
+    const icon = document.createElement('span');
+    icon.className = 'skill-icon ' + (type === 'active' ? 'skill-icon-strike' : 'skill-icon-guard');
+    icon.setAttribute('aria-hidden', 'true');
+    if (skill.icon === 'shield' || skill.icon === 'sword') {
+      const shape = document.createElement('i');
+      shape.className = 'icon ' + skill.icon;
+      icon.append(shape);
+    } else {
+      icon.textContent = skill.icon;
+    }
+    const content = document.createElement('div');
+    const name = document.createElement('h2');
+    name.textContent = skill.name;
+    const chance = document.createElement('p');
+    chance.className = 'skill-type';
+    chance.textContent = (type === 'active' ? 'Активный' : 'Пассивный') + ' · Шанс ' + skill.chance + '%';
+    const description = document.createElement('p');
+    description.textContent = skill.description;
+    content.append(name, chance, description);
+    article.append(icon, content);
+    cards.push(article);
+  }
+  skillsList.replaceChildren(...cards);
   showScreen(skills);
   skillsTitle.focus({ preventScroll: true });
 });

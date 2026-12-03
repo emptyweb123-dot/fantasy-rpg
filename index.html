@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
-  <link rel="stylesheet" href="style.css?v=24">
-  <script type="module" src="game.js?v=24"></script>
+  <link rel="stylesheet" href="style.css?v=25">
+  <script type="module" src="game.js?v=25"></script>
 </head>
 <body>
   <div class="game">
@@ -233,24 +233,9 @@
       <section class="gear-screen" id="hero-skills" aria-labelledby="skills-title" hidden>
         <div class="gear-heading">
           <button type="button" class="profile-back" id="skills-back">К герою</button>
-          <h1 id="skills-title" tabindex="-1">Скиллы Дариана</h1>
+          <h1 id="skills-title" tabindex="-1">Скиллы</h1>
         </div>
-        <article class="gear-stock skill-card">
-          <span class="skill-icon skill-icon-guard" aria-hidden="true"><i class="icon shield"></i></span>
-          <div>
-            <h2 id="darian-passive-name"></h2>
-            <p class="skill-type" id="darian-passive-chance"></p>
-            <p>Пытается получить удар первым.</p>
-          </div>
-        </article>
-        <article class="gear-stock skill-card">
-          <span class="skill-icon skill-icon-strike" aria-hidden="true"><i class="icon sword"></i></span>
-          <div>
-            <h2 id="darian-active-name"></h2>
-            <p class="skill-type" id="darian-active-chance"></p>
-            <p id="darian-active-description"></p>
-          </div>
-        </article>
+        <div id="skills-list"></div>
       </section>
       <section class="gear-screen" id="inventory" aria-labelledby="inventory-title" hidden>
         <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
