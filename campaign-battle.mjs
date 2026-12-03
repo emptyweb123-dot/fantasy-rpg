@@ -10,6 +10,28 @@ const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0, useGro
 const alive = unit => unit.onBoard && unit.health > 0;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+const attackEffects = {
+  darian: ['steel', '✦', 'Мощный удар'],
+  silvan: ['life', '◈', 'Пожирание плоти'],
+  grum: ['earth', '✹', 'Тяжёлый удар'],
+  brokk: ['gold', '✷', 'Размашистый удар'],
+  karga: ['rage', '✧', 'Яростный удар'],
+  chitin: ['spark', 'ϟ', 'Хитиновый разряд'],
+  thornfang: ['thorn', '✣', 'Хватка шипов'],
+  abyssal: ['tide', '≈', 'Удар глубин'],
+  cindermaw: ['fire', '✷', 'Пепельное пламя'],
+};
+const battleEffects = {
+  magic: ['arcane', '✦', 'Магическая атака усилена'],
+  ward: ['shield', '⬟', 'Защита усилена'],
+  taunt: ['shield', '⬟', 'Принимает удар'],
+  heal: ['life', '✚', 'Лечение'],
+  revive: ['revive', '✚', 'Воскрешение'],
+  reflect: ['rage', '↶', 'Отражение'],
+  stone: ['stone', '◆', 'Окаменение'],
+  health: ['gold', '♥', 'Запас здоровья увеличен'],
+};
+
 function makeCard(unit) {
   const card = document.createElement('article');
   card.className = unit.boss ? 'battle-card battle-boss' : 'battle-card';
@@ -31,8 +53,11 @@ function makeCard(unit) {
   const effect = document.createElement('span');
   effect.className = 'battle-effect';
   effect.setAttribute('aria-hidden', 'true');
-  card.append(portrait, name, meter, health, buffs, effect);
-  return { card, health, meter, buffs, effect };
+  const effects = document.createElement('div');
+  effects.className = 'battle-card-effects';
+  effects.setAttribute('aria-hidden', 'true');
+  card.append(portrait, name, meter, health, buffs, effect, effects);
+  return { card, health, meter, buffs, effect, effects };
 }
 
 function describeTurn(actor, turn) {
@@ -97,7 +122,8 @@ function cardCenter(card) {
   return [rect.left + rect.width / 2, rect.top + rect.height / 2];
 }
 
-async function playAttackMotion(field, source, targets, type, empowered, signal, ashFlame = false) {
+async function playAttackMotion(field, source, targets, type, empowered, signal, theme) {
+  const ashFlame = theme === 'fire';
   async function animate(element, frames, options) {
     const animation = element.animate(frames, options);
     const cancel = () => animation.cancel();
@@ -152,6 +178,7 @@ async function playAttackMotion(field, source, targets, type, empowered, signal,
     const [tx, ty] = cardCenter(target);
     const projectile = document.createElement('span');
     projectile.className = empowered ? 'battle-projectile battle-projectile-skill' : 'battle-projectile';
+    if (theme) projectile.dataset.theme = theme;
     if (ashFlame) projectile.classList.add('battle-firebolt');
     projectile.setAttribute('aria-hidden', 'true');
     projectile.style.left = x - bounds.left + 'px';
@@ -203,23 +230,45 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
 
   function showSkillEffect(names) {
     skillEffect.hidden = !names.length;
-    skillEffect.textContent = names.join(' · ');
+    skillEffect.replaceChildren(...names.map(name => {
+      const label = document.createElement('span');
+      label.textContent = name;
+      return label;
+    }));
     if (motion && names.length) {
       skillEffect.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 180 });
     }
   }
 
-  function pulse(unit) {
-    if (!motion) return;
-    views.get(unit).card.querySelector('img').animate([
-      { filter: 'brightness(1)' },
-      { filter: 'brightness(1.7) drop-shadow(0 0 8px #8fe5e1)', offset: .4 },
-      { filter: 'brightness(1)' },
-    ], { duration: 390, easing: 'ease-out' });
+  function showCardEffects(effectsByUnit) {
+    for (const [unit, effects] of effectsByUnit) {
+      const holder = views.get(unit).effects;
+      const marks = [...effects].map(([theme, symbol, label]) => {
+        const mark = document.createElement('span');
+        mark.dataset.theme = theme;
+        mark.textContent = symbol;
+        mark.title = label;
+        return mark;
+      });
+      holder.dataset.theme = effects.values().next().value[0];
+      holder.replaceChildren(...marks);
+    }
+  }
+
+  function collectEffects() {
+    const effects = new Map();
+    return {
+      effects,
+      add(unit, effect) {
+        if (!effects.has(unit)) effects.set(unit, new Set());
+        effects.get(unit).add(effect);
+      },
+    };
   }
 
   function updateCards(actor, turn) {
     for (const [unit, view] of views) {
+      if (!turn) view.effects.replaceChildren();
       const hit = turn?.hits.find(entry => entry.target === unit);
       const impact = hit?.damage || (unit === actor ? turn?.hits.reduce((sum, entry) => sum + entry.reflected, 0) : 0);
       const revived = hit?.revived || turn?.revived.includes(unit);
@@ -242,16 +291,26 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
     }
   }
 
+  const entry = collectEffects();
+  const entryNames = [];
   for (const ally of allies) {
     applyEntrySkill(ally, allies);
+    const { active, passive } = heroSkills[ally.heroId] ?? {};
     if (ally.heroId === 'elara') {
       record('Элара — «Чары Мистика»: союзникам +50% магической атаки.');
-      showSkillEffect(['Чары Мистика']);
-      for (const unit of allies) pulse(unit);
+      entryNames.push(active.name);
+      for (const unit of allies) entry.add(unit, battleEffects.magic);
+    }
+    if (ally.heroId === 'brokk' || passive?.stat) {
+      entryNames.push(passive.name);
+      const [theme] = attackEffects[ally.heroId];
+      entry.add(ally, ally.heroId === 'brokk' ? battleEffects.health : [theme, '↑', passive.name]);
     }
   }
   updateCards();
-  await wait(impactDelay);
+  showSkillEffect(entryNames);
+  showCardEffects(entry.effects);
+  await wait(entryNames.length ? 820 : impactDelay);
 
   for (let round = 1; round <= 100 && !signal.aborted; round++) {
     for (let i = 0; i < Math.max(allies.length, enemies.length) && !signal.aborted; i++) {
@@ -262,21 +321,45 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
         status.textContent = 'Раунд ' + round + ' · ' + actor.name;
         const names = triggeredSkills(actor, turn);
         showSkillEffect(names);
+        const attack = turn.skillTriggered && attackEffects[actor.heroId];
+        if (attack) showCardEffects(new Map([[actor, new Set([attack])]]));
         if (motion && turn.hits.length) {
           const targets = turn.hits.map(hit => views.get(hit.target).card);
-          const ashFlame = actor.heroId === 'cindermaw' && turn.skillTriggered;
-          await playAttackMotion(field, views.get(actor).card, targets, turn.attackType, turn.skillTriggered, signal, ashFlame);
+          const theme = attack ? attack[0] : undefined;
+          await playAttackMotion(field, views.get(actor).card, targets, turn.attackType, turn.skillTriggered, signal, theme);
           if (signal.aborted) return;
         }
         for (const message of describeTurn(actor, turn)) record(message);
         updateCards(actor, turn);
-        for (const unit of turn.revived) pulse(unit);
-        if (turn.petrified) pulse(turn.petrified);
-        if (turn.healed || turn.revived.length) pulse(actor);
-        for (const hit of turn.hits) {
-          if (hit.revived || hit.guardBuff || hit.reflected) pulse(hit.target);
+        const turnEffects = collectEffects();
+        if (attack) turnEffects.add(actor, attack);
+        if (turn.healed) turnEffects.add(actor, battleEffects.heal);
+        if (turn.petrified) {
+          turnEffects.add(actor, battleEffects.stone);
+          turnEffects.add(turn.petrified, battleEffects.stone);
         }
-        await wait(impactDelay);
+        if (turn.revived.length) turnEffects.add(actor, battleEffects.revive);
+        for (const unit of turn.revived) turnEffects.add(unit, battleEffects.revive);
+        for (const hit of turn.hits) {
+          if (attack) turnEffects.add(hit.target, attack);
+          if (turn.taunted) turnEffects.add(hit.target, battleEffects.taunt);
+          if (hit.revived) turnEffects.add(hit.target, battleEffects.revive);
+          if (hit.reflected) {
+            turnEffects.add(hit.target, battleEffects.reflect);
+            turnEffects.add(actor, battleEffects.reflect);
+          }
+        }
+        if (turn.hits.some(hit => hit.guardBuff)) {
+          for (const unit of targets.filter(alive)) turnEffects.add(unit, battleEffects.ward);
+        }
+        if (turn.revived.some(unit => unit.heroId === 'elara')) {
+          for (const unit of team.filter(alive)) turnEffects.add(unit, battleEffects.magic);
+        }
+        if (turn.hits.some(hit => hit.revived)) {
+          for (const unit of targets.filter(alive)) turnEffects.add(unit, battleEffects.magic);
+        }
+        showCardEffects(turnEffects.effects);
+        await wait(names.length ? 660 : impactDelay);
         if (!signal.aborted) updateCards();
       }
       if (!allies.some(alive) || !enemies.some(alive)) break;

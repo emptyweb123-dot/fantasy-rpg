@@ -1091,3 +1091,91 @@ body:has(#campaign-battle:not([hidden])) { overflow: hidden; }
 .resource-chests [data-chest="cursed"] .chest { color: #c98ce9; }
 .resource-chests [data-chest="oblivion"] .chest { color: #87cde4; }
 #chest-result:empty { display: none; }
+
+.battle-skill-effect:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.battle-skill-effect span {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #503458;
+}
+.battle-card-effects {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 3 / 4;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+}
+.battle-card-effects:empty { display: none; }
+.battle-card-effects::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border: 2px solid var(--effect-color);
+  border-radius: 9px;
+  box-shadow: 0 0 10px var(--effect-color), inset 0 0 14px var(--effect-color);
+  animation: skill-halo .62s ease-out both;
+}
+.battle-card-effects span {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--effect-color);
+  background: #161322f2;
+  box-shadow: 0 0 7px currentColor;
+  font: 700 .8rem/1 system-ui;
+  animation: skill-symbol .62s ease-out both;
+}
+.battle-field [data-theme] { --effect-color: #d3b4ff; }
+.battle-field [data-theme="steel"] { --effect-color: #fff0d0; }
+.battle-field [data-theme="shield"] { --effect-color: #76d2ff; }
+.battle-field [data-theme="life"] { --effect-color: #82ffab; }
+.battle-field [data-theme="earth"] { --effect-color: #ff9f63; }
+.battle-field [data-theme="gold"] { --effect-color: #ffe171; }
+.battle-field [data-theme="rage"] { --effect-color: #ff769f; }
+.battle-field [data-theme="spark"] { --effect-color: #79eeff; }
+.battle-field [data-theme="thorn"] { --effect-color: #b7f36f; }
+.battle-field [data-theme="tide"] { --effect-color: #62efdf; }
+.battle-field [data-theme="fire"] { --effect-color: #ff9b54; }
+.battle-field [data-theme="revive"] { --effect-color: #fff7b2; }
+.battle-field [data-theme="stone"] { --effect-color: #d3d8e0; }
+.battle-projectile-skill[data-theme]:not(.battle-firebolt) {
+  background: linear-gradient(90deg, transparent, var(--effect-color), #fff 90%);
+  box-shadow: 0 0 10px var(--effect-color);
+}
+@keyframes skill-halo {
+  0% { opacity: .15; transform: scale(.88); }
+  35% { opacity: .95; transform: scale(1.02); }
+  100% { opacity: .22; transform: scale(1.08); }
+}
+@keyframes skill-symbol {
+  0% { opacity: .25; transform: translateY(6px) scale(.75); }
+  35% { opacity: 1; transform: translateY(-5px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-card-effects::before,
+  .battle-card-effects span { animation: none; }
+}
+
+.battle-card-effects:is([data-theme="arcane"], [data-theme="revive"])::before { border-radius: 50%; }
+.battle-card-effects[data-theme="stone"]::before { border-style: dashed; }
+.battle-card-effects[data-theme="rage"]::before { border-width: 3px 1px; }
+.battle-card-effects:is([data-theme="tide"], [data-theme="earth"])::before {
+  inset: auto 0 6%;
+  height: 36%;
+  border-radius: 50%;
+}

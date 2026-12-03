@@ -1,5 +1,5 @@
 import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=7';
-import { playCampaignBattle } from './campaign-battle.mjs?v=9';
+import { playCampaignBattle } from './campaign-battle.mjs?v=10';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
