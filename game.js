@@ -46,6 +46,7 @@ const campaignEncounter = {
     skill: { ...campaignMonsterSkill, name: 'Болотный удар' },
   },
   guardFactor: 0.75,
+  guardSkill: { ...campaignMonsterSkill, name: 'Удар охраны', chance: 55 },
 };
 const deckEditor = document.querySelector('#deck-editor');
 const deckTitle = document.querySelector('#deck-title');
@@ -539,7 +540,7 @@ inventoryButton.addEventListener('click', () => {
 });
 
 function renderCampaignEncounter() {
-  const { monster, guardFactor } = campaignEncounter;
+  const { monster, guardFactor, guardSkill } = campaignEncounter;
   const portraits = campaign.querySelectorAll('.campaign-enemy');
   for (const card of portraits) {
     card.querySelector('img').src = monster.portrait;
@@ -555,6 +556,8 @@ function renderCampaignEncounter() {
   const { attackPercent, chance } = monster.skill;
   campaign.querySelector('#campaign-skill-description').textContent =
     'Наносит всем героям физический урон силой ' + attackPercent + '%. Шанс ' + chance + '%.';
+  campaign.querySelector('#campaign-guard-skill').textContent = guardSkill.name;
+  campaign.querySelector('#campaign-guard-skill-chance').textContent = guardSkill.chance + '%';
 }
 
 campaignButton.addEventListener('click', () => {
@@ -614,7 +617,7 @@ function startBattle() {
       rank: card.dataset.rank,
     };
   });
-  const { monster, guardFactor } = campaignEncounter;
+  const { monster, guardFactor, guardSkill } = campaignEncounter;
   const enemies = [guardFactor, 1, guardFactor].map(factor => {
     const stats = Object.fromEntries(Object.entries(monster.stats).map(([key, value]) => [key, value * factor]));
     return {
@@ -623,7 +626,7 @@ function startBattle() {
       guard: factor !== 1,
       name: factor === 1 ? monster.name : 'Охрана',
       portrait: monster.portrait,
-      activeSkill: factor === 1 ? monster.skill : undefined,
+      activeSkill: factor === 1 ? monster.skill : guardSkill,
     };
   });
   battleTitle.textContent = campaignTitle.textContent;
