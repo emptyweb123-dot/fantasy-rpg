@@ -97,7 +97,7 @@ function cardCenter(card) {
   return [rect.left + rect.width / 2, rect.top + rect.height / 2];
 }
 
-async function playAttackMotion(field, source, targets, type, empowered, signal) {
+async function playAttackMotion(field, source, targets, type, empowered, signal, ashFlame = false) {
   async function animate(element, frames, options) {
     const animation = element.animate(frames, options);
     const cancel = () => animation.cancel();
@@ -125,10 +125,34 @@ async function playAttackMotion(field, source, targets, type, empowered, signal)
     return;
   }
   const bounds = field.getBoundingClientRect();
+  async function fireBurst(px, py, phase) {
+    const burst = document.createElement('span');
+    burst.className = 'battle-fire-burst battle-fire-' + phase;
+    burst.setAttribute('aria-hidden', 'true');
+    burst.style.left = px - bounds.left + 'px';
+    burst.style.top = py - bounds.top + 'px';
+    field.append(burst);
+    const charge = phase === 'charge';
+    try {
+      await animate(burst, [
+        { transform: 'translate(-50%, -50%) scale(.35)', opacity: 0 },
+        { transform: 'translate(-50%, -50%) scale(.9)', opacity: 1, offset: .45 },
+        { transform: 'translate(-50%, -50%) scale(' + (charge ? '1.1' : '1.55') + ')', opacity: .05 },
+      ], { duration: charge ? 170 : 250, easing: 'ease-out' });
+    } finally {
+      burst.remove();
+    }
+  }
+
+  if (ashFlame) {
+    await fireBurst(x, y, 'charge');
+    if (signal.aborted) return;
+  }
   await Promise.all(targets.map(async target => {
     const [tx, ty] = cardCenter(target);
     const projectile = document.createElement('span');
     projectile.className = empowered ? 'battle-projectile battle-projectile-skill' : 'battle-projectile';
+    if (ashFlame) projectile.classList.add('battle-firebolt');
     projectile.setAttribute('aria-hidden', 'true');
     projectile.style.left = x - bounds.left + 'px';
     projectile.style.top = y - bounds.top + 'px';
@@ -140,12 +164,13 @@ async function playAttackMotion(field, source, targets, type, empowered, signal)
     try {
       await animate(projectile, [
         { transform: translate(0, 0) + ' scale(.65)', opacity: .45 },
-        { transform: translate(dx * .48, dy * .48) + ' scale(1.1)', opacity: 1, offset: .48 },
+        { transform: translate(dx * .48 + (ashFlame ? dx * .16 : 0), dy * .48) + ' scale(1.1)', opacity: 1, offset: .48 },
         { transform: translate(dx, dy) + ' scale(.8)', opacity: 1 },
-      ], { duration: 360, easing: 'ease-in' });
+      ], { duration: ashFlame ? 290 : 360, easing: 'ease-in' });
     } finally {
       projectile.remove();
     }
+    if (ashFlame && !signal.aborted) await fireBurst(tx, ty, 'impact');
   }));
 }
 
@@ -239,7 +264,8 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
         showSkillEffect(names);
         if (motion && turn.hits.length) {
           const targets = turn.hits.map(hit => views.get(hit.target).card);
-          await playAttackMotion(field, views.get(actor).card, targets, turn.attackType, turn.skillTriggered, signal);
+          const ashFlame = actor.heroId === 'cindermaw' && turn.skillTriggered;
+          await playAttackMotion(field, views.get(actor).card, targets, turn.attackType, turn.skillTriggered, signal, ashFlame);
           if (signal.aborted) return;
         }
         for (const message of describeTurn(actor, turn)) record(message);
