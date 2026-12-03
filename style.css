@@ -750,5 +750,36 @@ button.stock-item:focus-visible,
 
 #skills-button:enabled { cursor: pointer; border-color: #bc9568; }
 #skills-button:focus-visible { outline: 2px solid #f6d28d; outline-offset: 2px; }
-.skill-card { padding: 10px; }
+.skill-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  padding: 8px;
+}
+.skill-icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid #83717f;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #3d374b, #242434);
+}
+.skill-icon-strike {
+  border-color: #9b705f;
+  background: linear-gradient(145deg, #503436, #2a212e);
+}
+.skill-icon .shield { transform: scale(1.25); }
+.sword::before {
+  inset: 0 6px 1px;
+  clip-path: polygon(50% 0, 100% 27%, 100% 78%, 50% 100%, 0 78%, 0 27%);
+  background: linear-gradient(90deg, #ffd9a1, #be866e);
+  transform: translateY(-3px) rotate(42deg);
+}
+.sword::after {
+  inset: 8px 3px 0;
+  clip-path: polygon(0 0, 100% 0, 100% 24%, 61% 24%, 61% 100%, 39% 100%, 39% 24%, 0 24%);
+  background: #efbd88;
+  transform: translate(-2px, 2px) rotate(42deg);
+}
 .skill-card .skill-type { color: #f6d28d; font-weight: 650; }

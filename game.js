@@ -785,8 +785,7 @@ document.querySelector('#darian-passive-chance').textContent = 'Пассивны
 document.querySelector('#darian-active-name').textContent = active.name;
 document.querySelector('#darian-active-chance').textContent = 'Активный · Шанс ' + active.chance + '%';
 document.querySelector('#darian-active-description').textContent =
-  'Физический удар на ' + active.attackPercent + '% от итоговой атаки из красных скобок. ' +
-  'Если навык не сработал, удар наносится со 100% атаки. Из силы удара вычитается физическая защита цели.';
+  'Наносит физический урон силой ' + active.attackPercent + '%.';
 
 skillsButton.addEventListener('click', () => {
   if (activeCard?.dataset.hero !== 'darian' || profile.hidden) return;
