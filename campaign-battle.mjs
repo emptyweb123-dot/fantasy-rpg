@@ -1,4 +1,4 @@
-import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=4';
+import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=5';
 
 const statNames = {
   physicalAttack: 'физ. атака',
@@ -55,6 +55,9 @@ function describeTurn(actor, turn) {
     const damage = turn.hits.map(hit => hit.target.name + ' −' + number.format(hit.damage)).join(', ');
     messages.push(actor.name + ' — «' + action + '»: ' + damage + ' (' + kind + ' урон).');
   }
+  if (turn.guarded && (turn.hits.length || turn.petrified)) {
+    messages.push('Охрана — «Прикрытие»: защищает главного монстра.');
+  }
   for (const hit of turn.hits) {
     if (hit.target.heroId === 'darian') messages.push('Дариан — «Вызов стража»: принимает удар на себя.');
     if (hit.guardBuff) messages.push('Грум — «Стойкость отряда»: союзникам +5% к обеим защитам.');
@@ -67,26 +70,123 @@ function describeTurn(actor, turn) {
   return messages;
 }
 
+function triggeredSkills(actor, turn) {
+  const skills = new Set();
+  if (turn.skillTriggered) skills.add(heroSkills[actor.heroId].active.name);
+  if (turn.revived.length) skills.add('Зов из бездны');
+  if (turn.revived.some(unit => unit.heroId === 'elara')) skills.add('Чары Мистика');
+  if (turn.healed > 0 && actor.heroId === 'obsidian') skills.add('Каменное восстановление');
+  if (turn.guarded && (turn.hits.length || turn.petrified)) skills.add('Прикрытие');
+  for (const hit of turn.hits) {
+    if (hit.target.heroId === 'darian') skills.add('Вызов стража');
+    if (hit.guardBuff) skills.add('Стойкость отряда');
+    if (hit.reflected) skills.add('Ответный удар');
+    if (hit.revived) {
+      skills.add('Второе дыхание');
+      skills.add('Чары Мистика');
+    }
+  }
+  return [...skills];
+}
+
+function cardCenter(card) {
+  const rect = card.querySelector('img').getBoundingClientRect();
+  return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+}
+
+async function playAttackMotion(field, source, targets, type, empowered, signal) {
+  async function animate(element, frames, options) {
+    const animation = element.animate(frames, options);
+    const cancel = () => animation.cancel();
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+      await animation.finished;
+    } catch (error) {
+      if (!signal.aborted) throw error;
+    } finally {
+      signal.removeEventListener('abort', cancel);
+    }
+  }
+
+  if (!targets.length) return;
+  const [x, y] = cardCenter(source);
+  if (type === 'physical') {
+    const [tx, ty] = cardCenter(targets[0]);
+    const distance = Math.hypot(tx - x, ty - y);
+    const factor = Math.min(.24, 60 / Math.max(1, distance));
+    await animate(source, [
+      { transform: 'translate(0, 0)' },
+      { transform: 'translate(' + (tx - x) * factor + 'px,' + (ty - y) * factor + 'px)', offset: .55 },
+      { transform: 'translate(0, 0)' },
+    ], { duration: 320, easing: 'ease-out' });
+    return;
+  }
+  const bounds = field.getBoundingClientRect();
+  await Promise.all(targets.map(async target => {
+    const [tx, ty] = cardCenter(target);
+    const projectile = document.createElement('span');
+    projectile.className = empowered ? 'battle-projectile battle-projectile-skill' : 'battle-projectile';
+    projectile.setAttribute('aria-hidden', 'true');
+    projectile.style.left = x - bounds.left + 'px';
+    projectile.style.top = y - bounds.top + 'px';
+    field.append(projectile);
+    const dx = tx - x;
+    const dy = ty - y;
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    const translate = (a, b) => 'translate(' + a + 'px,' + b + 'px) translate(-50%,-50%) rotate(' + angle + 'deg)';
+    try {
+      await animate(projectile, [
+        { transform: translate(0, 0) + ' scale(.65)', opacity: .45 },
+        { transform: translate(dx * .48, dy * .48) + ' scale(1.1)', opacity: 1, offset: .48 },
+        { transform: translate(dx, dy) + ' scale(.8)', opacity: 1 },
+      ], { duration: 360, easing: 'ease-in' });
+    } finally {
+      projectile.remove();
+    }
+  }));
+}
+
 export async function playCampaignBattle(screen, allies, enemies, signal) {
   const allyRow = screen.querySelector('#battle-allies');
   const enemyRow = screen.querySelector('#battle-enemies');
   const status = screen.querySelector('#battle-turn');
   const retry = screen.querySelector('#battle-retry');
   const log = screen.querySelector('#battle-log');
+  const field = screen.querySelector('.battle-field');
+  const skillEffect = screen.querySelector('#battle-skill-effect');
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const views = new Map([...allies, ...enemies].map(unit => [unit, makeCard(unit)]));
-  const turnDelay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 220 : 610;
+  const impactDelay = motion ? 390 : 180;
   allyRow.replaceChildren(...allies.map(unit => views.get(unit).card));
   enemyRow.replaceChildren(...enemies.map(unit => views.get(unit).card));
   log.closest('details').open = false;
   log.replaceChildren();
   retry.hidden = true;
   status.textContent = 'Бой начинается';
+  skillEffect.hidden = true;
 
   function record(message) {
     const line = document.createElement('li');
     line.textContent = message;
     log.prepend(line);
     if (log.children.length > 120) log.lastElementChild.remove();
+  }
+
+  function showSkillEffect(names) {
+    skillEffect.hidden = !names.length;
+    skillEffect.textContent = names.join(' · ');
+    if (motion && names.length) {
+      skillEffect.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 180 });
+    }
+  }
+
+  function pulse(unit) {
+    if (!motion) return;
+    views.get(unit).card.querySelector('img').animate([
+      { filter: 'brightness(1)' },
+      { filter: 'brightness(1.7) drop-shadow(0 0 8px #8fe5e1)', offset: .4 },
+      { filter: 'brightness(1)' },
+    ], { duration: 390, easing: 'ease-out' });
   }
 
   function updateCards(actor, turn) {
@@ -98,6 +198,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal) {
       view.card.classList.toggle('battle-dead', !alive(unit));
       view.card.classList.toggle('battle-acting', unit === actor && !turn?.skipped);
       view.card.classList.toggle('battle-hit', Boolean(hit?.damage || impact));
+      view.card.classList.toggle('battle-skill-hit', Boolean(hit && turn.skillTriggered));
       view.card.classList.toggle('battle-petrified', unit.petrifiedTurns > 0);
       view.health.textContent = number.format(unit.health) + '/' + number.format(unit.maxHealth);
       view.meter.value = unit.health;
@@ -111,10 +212,14 @@ export async function playCampaignBattle(screen, allies, enemies, signal) {
 
   for (const ally of allies) {
     applyEntrySkill(ally, allies);
-    if (ally.heroId === 'elara') record('Элара — «Чары Мистика»: союзникам +50% магической атаки.');
+    if (ally.heroId === 'elara') {
+      record('Элара — «Чары Мистика»: союзникам +50% магической атаки.');
+      showSkillEffect(['Чары Мистика']);
+      for (const unit of allies) pulse(unit);
+    }
   }
   updateCards();
-  await wait(turnDelay);
+  await wait(impactDelay);
 
   for (let round = 1; round <= 100 && !signal.aborted; round++) {
     for (let i = 0; i < Math.max(allies.length, enemies.length) && !signal.aborted; i++) {
@@ -123,9 +228,22 @@ export async function playCampaignBattle(screen, allies, enemies, signal) {
         if (!actor || !alive(actor)) continue;
         const turn = resolveHeroTurn(actor, team, targets);
         status.textContent = 'Раунд ' + round + ' · ' + actor.name;
+        const names = triggeredSkills(actor, turn);
+        showSkillEffect(names);
+        if (motion && turn.hits.length) {
+          const targets = turn.hits.map(hit => views.get(hit.target).card);
+          await playAttackMotion(field, views.get(actor).card, targets, turn.attackType, turn.skillTriggered, signal);
+          if (signal.aborted) return;
+        }
         for (const message of describeTurn(actor, turn)) record(message);
         updateCards(actor, turn);
-        await wait(turnDelay);
+        for (const unit of turn.revived) pulse(unit);
+        if (turn.petrified) pulse(turn.petrified);
+        if (turn.healed || turn.revived.length) pulse(actor);
+        for (const hit of turn.hits) {
+          if (hit.revived || hit.guardBuff || hit.reflected) pulse(hit.target);
+        }
+        await wait(impactDelay);
         if (!signal.aborted) updateCards();
       }
       if (!allies.some(alive) || !enemies.some(alive)) break;
@@ -135,6 +253,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal) {
   if (signal.aborted) return;
   const result = !allies.some(alive) ? 'Поражение' : !enemies.some(alive) ? 'Победа' : 'Ничья';
   status.textContent = result;
+  showSkillEffect([]);
   record(result + '.');
   retry.hidden = false;
 }

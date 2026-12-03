@@ -1,5 +1,5 @@
-import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=4';
-import { playCampaignBattle } from './campaign-battle.mjs?v=2';
+import { heroSkills, createBattleUnit } from './combat-rules.mjs?v=5';
+import { playCampaignBattle } from './campaign-battle.mjs?v=3';
 
 const heroesButton = document.querySelector('#heroes-button');
 const heroes = document.querySelector('#heroes');
@@ -41,7 +41,7 @@ const campaignEncounter = {
   monster: {
     name: 'Топевик',
     portrait: 'assets/topevik.webp',
-    stats: { health: 2000, physicalAttack: 100, magicAttack: 100, physicalDefense: 150, magicDefense: 150 },
+    stats: { health: 3500, physicalAttack: 250, magicAttack: 250, physicalDefense: 150, magicDefense: 150 },
     skill: { name: 'Болотный удар', description: 'Тяжёлый удар, наносящий физический урон.' },
   },
   guardFactor: 0.75,
@@ -617,6 +617,7 @@ function startBattle() {
     return {
       ...createBattleUnit('campaign-monster', stats),
       boss: factor === 1,
+      guard: factor !== 1,
       name: factor === 1 ? monster.name : 'Охрана',
       portrait: monster.portrait,
       attackName: factor === 1 ? monster.skill.name : undefined,

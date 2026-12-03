@@ -26,7 +26,7 @@ export const heroSkills = {
     active: { ...darianSkills.active, icon: 'sword', description: 'Наносит физический урон силой 110%.' },
   },
   elara: {
-    active: { name: 'Чары Мистика', chance: 100, amount: 50, icon: '✦',
+    active: { name: 'Чары Мистика', chance: 100, amount: 50, type: 'magic', icon: '✦',
       description: 'При выходе на поле даёт союзникам +50% магической атаки. Бафы суммируются.' },
     passive: { name: 'Второе дыхание', chance: 10, icon: '✚',
       description: 'При гибели воскресает с полным здоровьем.' },
@@ -175,7 +175,10 @@ export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
   const targets = enemies.filter(isOnBoard);
   if (!targets.length) return turn;
   const taunt = redirectEnemyAttack(null, targets);
-  const target = taunt ?? targets[0];
+  const guards = targets.filter(unit => unit.guard);
+  const available = guards.length ? guards : targets;
+  const target = taunt ?? available[0];
+  turn.guarded = !taunt && guards.length > 0;
   const active = heroSkills[unit.heroId]?.active;
   turn.skillTriggered = Boolean(active && unit.heroId !== 'elara' && triggers(active, random));
   if (unit.heroId === 'obsidian' && turn.skillTriggered) {
@@ -186,7 +189,7 @@ export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
   const attackType = active?.type ?? 'physical';
   turn.attackType = attackType;
   const attackPercent = turn.skillTriggered ? active.attackPercent : 100;
-  const victims = turn.skillTriggered && active.targets && !taunt ? targets.slice(0, active.targets) : [target];
+  const victims = turn.skillTriggered && active.targets && !taunt ? available.slice(0, active.targets) : [target];
   const stats = effectiveStats(unit);
   for (const victim of victims) {
     if (!isOnBoard(unit)) break;
