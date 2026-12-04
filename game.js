@@ -133,6 +133,16 @@ const campaignLevels = [
   { title: 'Рубиновое святилище', name: 'Паучья Жрица', portrait: 'assets/campaign/spider-priestess.webp', skill: 'Рубиновые нити' },
   { title: 'Нефритовое подземелье', name: 'Нефритовый Страж', portrait: 'assets/campaign/jade-guardian.webp', skill: 'Водоворот' },
   { title: 'Гробница чёрного солнца', name: 'Драколич Чёрного Солнца', portrait: 'assets/campaign/eclipse-dracolich.webp', skill: 'Дыхание мёртвого солнца', guardCount: 4 },
+  { title: 'Хребет гремящих скал', name: 'Грозобаран', portrait: 'assets/campaign/thunder-ram.webp', skill: 'Грозовой таран' },
+  { title: 'Багровые утёсы', name: 'Бронекрылый Гриф', portrait: 'assets/campaign/crimson-vulture.webp', skill: 'Удар багровых крыльев' },
+  { title: 'Пещеры спор', name: 'Король Грибницы', portrait: 'assets/campaign/fungus-king.webp', skill: 'Облако спор' },
+  { title: 'Алый риф', name: 'Коралловый Ужас', portrait: 'assets/campaign/coral-horror.webp', skill: 'Коралловый шквал' },
+  { title: 'Чёрные барханы', name: 'Обсидиановый Шакал', portrait: 'assets/campaign/obsidian-jackal.webp', skill: 'Рывок по песку' },
+  { title: 'Подземные ходы', name: 'Пещерная Сколопендра', portrait: 'assets/campaign/cave-centipede.webp', skill: 'Зубчатая волна' },
+  { title: 'Долина синих теней', name: 'Призрачная Химера', portrait: 'assets/campaign/spectral-chimera.webp', skill: 'Рёв трёх голов' },
+  { title: 'Ледяная пристань', name: 'Морозный Клыкач', portrait: 'assets/campaign/frost-walrus.webp', skill: 'Ледяной пролом' },
+  { title: 'Латунная обсерватория', name: 'Латунный Филин', portrait: 'assets/campaign/brass-owl.webp', skill: 'Латунные перья' },
+  { title: 'Трон расколотой короны', name: 'Аметистовый Владыка', portrait: 'assets/campaign/amethyst-monarch.webp', skill: 'Гнев расколотой короны', guardCount: 4 },
 ];
 for (const index of campaignLevels.keys()) {
   campaignLevel.add(new Option(String(index + 1), String(index + 1)));
