@@ -145,7 +145,7 @@ function currentCampaignEncounter() {
   const index = Number(campaignLevel.value) - 1;
   const { title, name, portrait, skill, guardCount = 2 } = campaignLevels[index];
   const stats = Object.fromEntries(Object.entries(campaignBaseStats).map(([stat, value]) =>
-    [stat, value * 11 ** index / 10 ** index]));
+    [stat, value * 103 ** index / 100 ** index]));
   const goldReward = Math.round(5000 * 1.35 ** index);
   return { title, name, portrait, stats, goldReward, guardCount, skill: { ...campaignMonsterSkill, name: skill } };
 }
