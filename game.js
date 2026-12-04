@@ -123,6 +123,16 @@ const campaignLevels = [
   { title: 'Пески безмолвия', name: 'Алебастровая Сфинкс', portrait: 'assets/campaign/alabaster-sphinx.webp', skill: 'Рёв пустыни' },
   { title: 'Лунный ледник', name: 'Ледяная Гидра', portrait: 'assets/campaign/ice-hydra.webp', skill: 'Морозное дыхание' },
   { title: 'Врата затмения', name: 'Титан Пустоты', portrait: 'assets/campaign/void-titan.webp', skill: 'Удар затмения', guardCount: 4 },
+  { title: 'Мшистая чаща', name: 'Рогатый Медведь', portrait: 'assets/campaign/moss-bear.webp', skill: 'Ярость чащи' },
+  { title: 'Базальтовые башни', name: 'Базальтовая Горгулья', portrait: 'assets/campaign/basalt-gargoyle.webp', skill: 'Камнепад' },
+  { title: 'Склеп инея', name: 'Рыцарь Инея', portrait: 'assets/campaign/frost-knight.webp', skill: 'Клинок инея' },
+  { title: 'Тростниковый омут', name: 'Королева Богомолов', portrait: 'assets/campaign/mantis-queen.webp', skill: 'Взмах жвал' },
+  { title: 'Лавовые тоннели', name: 'Огненная Саламандра', portrait: 'assets/campaign/fire-salamander.webp', skill: 'Лавовый выброс' },
+  { title: 'Звёздная расщелина', name: 'Астральный Ворон', portrait: 'assets/campaign/astral-raven.webp', skill: 'Звёздный шквал' },
+  { title: 'Громовые сугробы', name: 'Северный Мамонт', portrait: 'assets/campaign/northern-mammoth.webp', skill: 'Снежный таран' },
+  { title: 'Рубиновое святилище', name: 'Паучья Жрица', portrait: 'assets/campaign/spider-priestess.webp', skill: 'Рубиновые нити' },
+  { title: 'Нефритовое подземелье', name: 'Нефритовый Страж', portrait: 'assets/campaign/jade-guardian.webp', skill: 'Водоворот' },
+  { title: 'Гробница чёрного солнца', name: 'Драколич Чёрного Солнца', portrait: 'assets/campaign/eclipse-dracolich.webp', skill: 'Дыхание мёртвого солнца', guardCount: 4 },
 ];
 for (const index of campaignLevels.keys()) {
   campaignLevel.add(new Option(String(index + 1), String(index + 1)));
