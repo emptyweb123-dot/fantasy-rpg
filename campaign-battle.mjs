@@ -1,8 +1,9 @@
 import { animateUntilAbort, cardCenter, heroSkillMotion } from './hero-skill-motion.mjs?v=2';
 import { playAshFlame3D } from './ash-flame-3d.mjs?v=1';
-import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=8';
+import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=9';
 
 const statNames = {
+  health: 'здоровье',
   physicalAttack: 'физ. атака',
   magicAttack: 'маг. атака',
   physicalDefense: 'физ. защита',
@@ -63,12 +64,23 @@ function makeCard(unit) {
   return { card, health, meter, buffs, effect, effects };
 }
 
+function entrySkill(unit) {
+  const active = heroSkills[unit.heroId]?.active;
+  return active?.entryStats ? active : undefined;
+}
+
+function entryMessage(unit, skill) {
+  const stats = skill.entryStats.includes('health') ? 'ко всем характеристикам' : 'магической атаки';
+  return unit.name + ' — «' + skill.name + '»: союзникам +' + skill.amount + '% ' + stats + '.';
+}
+
 function describeTurn(actor, turn) {
   const messages = [];
   if (turn.skipped) return [actor.name + ' пропускает ход из-за окаменения.'];
   for (const unit of turn.revived) {
     messages.push(actor.name + ' — «Зов из бездны»: воскрешён ' + unit.name + '.');
-    if (unit.heroId === 'elara') messages.push('Элара — «Чары Мистика»: союзникам +50% магической атаки.');
+    const skill = entrySkill(unit);
+    if (skill) messages.push(entryMessage(unit, skill));
   }
   if (turn.petrified) {
     messages.push(actor.name + ' — «Проклятие окаменения»: ' + turn.petrified.name + ' пропустит ход.');
@@ -105,7 +117,10 @@ function triggeredSkills(actor, turn) {
   const skills = new Set();
   if (turn.skillName) skills.add(turn.skillName);
   if (turn.revived.length) skills.add('Зов из бездны');
-  if (turn.revived.some(unit => unit.heroId === 'elara')) skills.add('Чары Мистика');
+  for (const unit of turn.revived) {
+    const skill = entrySkill(unit);
+    if (skill) skills.add(skill.name);
+  }
   if (turn.healed > 0 && actor.heroId === 'obsidian') skills.add(heroSkills.obsidian.passive.name);
   if (turn.guarded && (turn.hits.length || turn.petrified)) skills.add('Прикрытие');
   for (const hit of turn.hits) {
@@ -265,9 +280,15 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
       const percent = Math.round(healthRatio * 100);
       view.health.textContent = healthRatio > 0 && percent === 0 ? '<1%' :
         healthRatio < 1 && percent === 100 ? '>99%' : percent + '%';
+      view.meter.max = unit.maxHealth;
       view.meter.value = shownHealth;
-      view.buffs.textContent = Object.entries(unit.buffs)
-        .map(([stat, amount]) => '+' + number.format(amount) + '% ' + statNames[stat]).join(' · ');
+      const allBonus = unit.buffs.health ?? 0;
+      const bonuses = allBonus ? ['+' + number.format(allBonus) + '% ко всем'] : [];
+      for (const [stat, amount] of Object.entries(unit.buffs)) {
+        const extra = amount - allBonus;
+        if (extra > 0) bonuses.push('+' + number.format(extra) + '% ' + statNames[stat]);
+      }
+      view.buffs.textContent = bonuses.join(' · ');
       view.effect.textContent = revived ? 'Воскрешён' : healing && !pendingHealing ? '+' + number.format(healing) :
         impact ? '−' + number.format(impact) : unit.petrifiedTurns > 0 ? 'Камень' : '';
       view.effect.classList.toggle('battle-heal', Boolean(revived || (healing && !pendingHealing)));
@@ -277,10 +298,10 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
   const entry = collectEffects();
   const entryNames = [];
   for (const ally of allies) {
-    applyEntrySkill(ally, allies);
-    const { active, passive } = heroSkills[ally.heroId] ?? {};
-    if (ally.heroId === 'elara') {
-      record('Элара — «Чары Мистика»: союзникам +50% магической атаки.');
+    const active = applyEntrySkill(ally, allies);
+    const passive = heroSkills[ally.heroId]?.passive;
+    if (active) {
+      record(entryMessage(ally, active));
       entryNames.push(active.name);
       for (const unit of allies) entry.add(unit, battleEffects.magic);
     }
@@ -292,9 +313,13 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
   updateCards();
   showSkillEffect(entryNames);
   showCardEffects(entry.effects);
-  const elara = allies.find(unit => unit.heroId === 'elara' && alive(unit));
-  if (motion && elara) {
-    await skillMotion.enchant(views.get(elara).card, allies.filter(alive).map(unit => views.get(unit).card));
+  const entrySources = allies.filter(unit => alive(unit) && entrySkill(unit));
+  if (motion && entrySources.length) {
+    const cards = allies.filter(alive).map(unit => views.get(unit).card);
+    for (const unit of entrySources) {
+      await skillMotion.enchant(views.get(unit).card, cards);
+      if (signal.aborted) return;
+    }
   } else {
     await wait(entryNames.length ? 820 : impactDelay);
   }
@@ -352,7 +377,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
         if (turn.hits.some(hit => hit.guardBuff)) {
           for (const unit of targets.filter(alive)) turnEffects.add(unit, battleEffects.ward);
         }
-        if (turn.revived.some(unit => unit.heroId === 'elara')) {
+        if (turn.revived.some(entrySkill)) {
           for (const unit of team.filter(alive)) turnEffects.add(unit, battleEffects.magic);
         }
         if (turn.hits.some(hit => hit.revived)) {
@@ -382,7 +407,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
             await skillMotion.enchant(revivedCard, targets.filter(alive).map(unit => views.get(unit).card));
           }
           for (const unit of turn.revived) {
-            if (unit.heroId === 'elara') {
+            if (entrySkill(unit)) {
               await skillMotion.enchant(views.get(unit).card, team.filter(alive).map(ally => views.get(ally).card));
             }
           }

@@ -20,13 +20,23 @@ export function resolveDarianAttack(attackerStats, defenderStats, random = Math.
   return { skillTriggered, damage };
 }
 
+const allStats = ['health', 'physicalAttack', 'magicAttack', 'physicalDefense', 'magicDefense'];
+
 export const heroSkills = {
+  aerina: {
+    active: { name: 'Благословение рассвета', chance: 100, amount: 10, entryStats: allStats, icon: '✦',
+      description: 'При выходе на поле даёт всем союзникам +10% ко всем итоговым характеристикам. Усиления складываются.' },
+  },
+  veyron: {
+    active: { name: 'Завет созвездий', chance: 100, amount: 25, entryStats: allStats, icon: '✧',
+      description: 'При выходе на поле даёт всем союзникам +25% ко всем итоговым характеристикам. Усиления складываются.' },
+  },
   darian: {
     passive: { ...darianSkills.passive, icon: 'shield', description: 'Пытается получить удар первым.' },
     active: { ...darianSkills.active, icon: 'sword', description: 'Наносит физический урон силой 110%.' },
   },
   elara: {
-    active: { name: 'Чары Мистика', chance: 100, amount: 50, type: 'magic', icon: '✦',
+    active: { name: 'Чары Мистика', chance: 100, amount: 50, type: 'magic', entryStats: ['magicAttack'], icon: '✦',
       description: 'При выходе на поле даёт союзникам +50% магической атаки. Бафы суммируются.' },
     passive: { name: 'Второе дыхание', chance: 10, icon: '✚',
       description: 'При гибели воскресает с полным здоровьем.' },
@@ -97,25 +107,31 @@ export function createBattleUnit(heroId, stats, baseHealth = stats.health) {
   const maxHealth = stats.health + bonusHealth;
   const passive = heroSkills[heroId]?.passive;
   const buffs = passive?.stat ? { [passive.stat]: passive.amount } : {};
-  return { heroId, stats: { ...stats }, maxHealth, health: maxHealth, onBoard: true, buffs, petrifiedTurns: 0 };
+  return { heroId, stats: { ...stats }, baseMaxHealth: maxHealth, maxHealth, health: maxHealth, onBoard: true, buffs, petrifiedTurns: 0 };
 }
 
 function buffAllies(allies, stats, amount) {
   for (const ally of allies.filter(isOnBoard)) {
     for (const stat of stats) ally.buffs[stat] = (ally.buffs[stat] ?? 0) + amount;
+    if (stats.includes('health')) {
+      const maxHealth = ally.baseMaxHealth * (100 + ally.buffs.health) / 100;
+      ally.health += maxHealth - ally.maxHealth;
+      ally.maxHealth = maxHealth;
+    }
   }
 }
 
 export function applyEntrySkill(unit, allies) {
-  if (unit.heroId === 'elara' && isOnBoard(unit)) {
-    buffAllies(allies, ['magicAttack'], heroSkills.elara.active.amount);
-  }
+  const skill = heroSkills[unit.heroId]?.active;
+  if (!skill?.entryStats || !isOnBoard(unit)) return;
+  buffAllies(allies, skill.entryStats, skill.amount);
+  return skill;
 }
 
 export function effectiveStats(unit) {
   const stats = { ...unit.stats, health: unit.maxHealth };
   for (const [stat, percentage] of Object.entries(unit.buffs)) {
-    stats[stat] = stats[stat] * (100 + percentage) / 100;
+    if (stat !== 'health') stats[stat] = stats[stat] * (100 + percentage) / 100;
   }
   return stats;
 }
@@ -175,7 +191,7 @@ export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
   const targets = enemies.filter(isOnBoard);
   if (!targets.length) return turn;
   const active = unit.activeSkill ?? heroSkills[unit.heroId]?.active;
-  turn.skillTriggered = Boolean(active && unit.heroId !== 'elara' && triggers(active, random));
+  turn.skillTriggered = Boolean(active && !active.entryStats && triggers(active, random));
   turn.skillName = turn.skillTriggered ? active.name : null;
   const bypassTaunt = turn.skillTriggered && active.ignoresTaunt;
   const taunt = bypassTaunt ? null : redirectEnemyAttack(null, targets);
