@@ -254,7 +254,7 @@ const chestCatalog = [
 ];
 
 function chestCount(state, chest) {
-  return state.chests?.[chest.id] ?? 1;
+  return state.chests?.[chest.id] ?? chest.startingCount ?? 1;
 }
 
 function bonusResourceCount(state, id) {
@@ -290,7 +290,7 @@ chestList.addEventListener('click', event => {
   for (let i = 0; i < amount; i++) {
     const [id] = pool.splice(Math.floor(Math.random() * pool.length), 1);
     chestResources[id] = bonusResourceCount(current, id) + 1;
-    loot.push(resourcesById.get(id).name);
+    loot.push((resourcesById.get(id) ?? itemsById.get(id)).name);
   }
   savePlayerProgress({
     ...current,
@@ -298,6 +298,7 @@ chestList.addEventListener('click', event => {
     chestResources,
   });
   renderResourceInventory();
+  if (chest.id === 'equipment') renderStock(gearItems, gearEmpty, equipmentCatalog);
   chestResult.textContent = 'Получено: ' + loot.join(', ') + '.';
 });
 
@@ -375,6 +376,15 @@ const runeCatalog = itemSets.flatMap(set => runeTypes.map(type => {
     image: 'assets/runes/' + id + '.webp',
   };
 }));
+chestCatalog.push({
+  id: 'equipment', name: 'Сундук снаряжения', chance: .7, maxItems: 1, startingCount: 0,
+  loot: equipmentCatalog.filter(item => item.rank === 0).map(item => item.id),
+});
+
+function itemQuantity(item) {
+  return item.quantity + bonusResourceCount(playerProgress, item.id);
+}
+
 const itemsById = new Map([...equipmentCatalog, ...runeCatalog].map(item => [item.id, item]));
 const equipmentKey = 'hero-equipment-v1';
 const gearItems = document.querySelector('#gear-items');
@@ -404,7 +414,7 @@ function readEquipment() {
     for (const item of equipmentCatalog) {
       const stored = saved?.enhancements?.[item.id];
       if (Array.isArray(stored)) {
-        levels[item.id] = Array.from({ length: item.quantity }, (_, copy) => {
+        levels[item.id] = Array.from({ length: itemQuantity(item) }, (_, copy) => {
           const level = stored[copy];
           return Number.isInteger(level) && level > 0 && level <= maxEnhancement ? level : 0;
         });
@@ -418,9 +428,9 @@ function readEquipment() {
         if (valid.some(other => other.hero === entry.hero && other.slot === entry.slot)) continue;
         const occupied = valid.filter(other => other.item === item.id).map(other => other.copy);
         const copy = Array.isArray(saved)
-          ? Array.from({ length: item.quantity }, (_, i) => i).find(i => !occupied.includes(i))
+          ? Array.from({ length: itemQuantity(item) }, (_, i) => i).find(i => !occupied.includes(i))
           : entry.copy;
-        if (!Number.isInteger(copy) || copy < 0 || copy >= item.quantity || occupied.includes(copy)) continue;
+        if (!Number.isInteger(copy) || copy < 0 || copy >= itemQuantity(item) || occupied.includes(copy)) continue;
         valid.push({ hero: entry.hero, slot: entry.slot, item: item.id, copy });
       }
     }
@@ -462,12 +472,12 @@ function inventoryStacks(item) {
   if (resourcesById.has(item.id)) {
     const count = item === demonSoul ? playerProgress.souls : item === enchantmentScroll
       ? availableScrolls()
-      : item.quantity + bonusResourceCount(playerProgress, item.id);
+      : itemQuantity(item);
     return count > 0 ? [{ copy: 0, level: 0, count }] : [];
   }
   const occupied = new Set(equipped.filter(entry => entry.item === item.id).map(entry => entry.copy));
   const levels = new Map();
-  for (let copy = 0; copy < item.quantity; copy++) {
+  for (let copy = 0; copy < itemQuantity(item); copy++) {
     if (occupied.has(copy)) continue;
     const level = enhancementLevel(item, copy);
     const stack = levels.get(level);

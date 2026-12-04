@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#181a26">
   <title>Главный экран игры</title>
   <link rel="stylesheet" href="style.css?v=38">
-  <script type="module" src="game.js?v=50"></script>
+  <script type="module" src="game.js?v=51"></script>
 </head>
 <body>
   <div class="game">
@@ -277,6 +277,7 @@
             <button type="button" class="profile-action" data-chest="materials"><i class="icon chest" aria-hidden="true"></i><span>Сундук ресурсов</span><span></span></button>
             <button type="button" class="profile-action" data-chest="cursed"><i class="icon chest" aria-hidden="true"></i><span>Сундук проклятых</span><span></span></button>
             <button type="button" class="profile-action" data-chest="oblivion"><i class="icon chest" aria-hidden="true"></i><span>Сундук забвения</span><span></span></button>
+            <button type="button" class="profile-action" data-chest="equipment"><i class="icon chest" aria-hidden="true"></i><span>Сундук снаряжения</span><span></span></button>
           </div>
           <p id="chest-result" class="battle-setup-note" role="status"></p>
         </section>
@@ -392,7 +393,7 @@
           </select>
         </label>
         <p class="battle-setup-note">За победу: <strong id="campaign-gold-reward"></strong> золота</p>
-        <p class="battle-setup-note">Сундук ресурсов 70% · Сундук проклятых 10%</p>
+        <p class="battle-setup-note">Сундук ресурсов 70% · Сундук проклятых 10% · Сундук снаряжения 70%</p>
         <button type="button" class="profile-action campaign-start" id="campaign-start" disabled>Начать уровень</button>
         <p class="battle-setup-note" id="battle-setup-note" hidden>Добавьте хотя бы одного героя в колоду.</p>
       </section>
