@@ -31,6 +31,23 @@ export const heroSkills = {
     active: { name: 'Завет созвездий', chance: 100, amount: 25, entryStats: allStats, icon: '✧',
       description: 'При выходе на поле даёт всем союзникам +25% ко всем итоговым характеристикам. Усиления складываются.' },
   },
+  kharven: {
+    active: { name: 'Пламя пролома', chance: 75, attackPercent: 135, type: 'magic', targets: Infinity,
+      ignoresTaunt: true, ignoresGuards: true, icon: '✷',
+      description: 'Наносит всем противникам 135% магического урона, обходя прикрытие охраны.' },
+    passive: { name: 'Закалка пламенем', chance: 35, amount: 5, icon: '◆',
+      description: 'Получив урон, повышает все свои итоговые характеристики на 5%. Усиления складываются.' },
+  },
+  neris: {
+    active: { name: 'Источник жизни', chance: 75, healTeam: 25, icon: '✚',
+      description: 'Восстанавливает всем живым союзникам 25% их максимального здоровья.' },
+    passive: { name: 'Последнее проклятие', chance: 100, amount: 10, icon: '◆',
+      description: 'При каждой гибели снижает все характеристики живых противников на 10%. Ослабления складываются.' },
+  },
+  astrel: {
+    active: { name: 'Звёздное предзнаменование', chance: 100, amount: 20, entryStats: ['skillChance'], icon: '✧',
+      description: 'При выходе на поле повышает шанс срабатывания навыков союзников на 20 п. п., максимум до 100%. Усиления складываются.' },
+  },
   darian: {
     passive: { ...darianSkills.passive, icon: 'shield', description: 'Пытается получить удар первым.' },
     active: { ...darianSkills.active, icon: 'sword', description: 'Наносит физический урон силой 110%.' },
@@ -100,7 +117,7 @@ export const heroSkills = {
 };
 
 const isOnBoard = unit => unit.onBoard && unit.health > 0;
-const triggers = (skill, random) => random() * 100 < skill.chance;
+const triggers = (skill, unit, random) => random() * 100 < Math.min(100, skill.chance + (unit.buffs.skillChance ?? 0));
 
 export function createBattleUnit(heroId, stats, baseHealth = stats.health) {
   const bonusHealth = heroId === 'brokk' ? baseHealth * heroSkills.brokk.passive.amount / 100 : 0;
@@ -114,8 +131,9 @@ function buffAllies(allies, stats, amount) {
   for (const ally of allies.filter(isOnBoard)) {
     for (const stat of stats) ally.buffs[stat] = (ally.buffs[stat] ?? 0) + amount;
     if (stats.includes('health')) {
-      const maxHealth = ally.baseMaxHealth * (100 + ally.buffs.health) / 100;
-      ally.health += maxHealth - ally.maxHealth;
+      const maxHealth = Math.max(1, ally.baseMaxHealth * (100 + ally.buffs.health) / 100);
+      if (maxHealth < ally.maxHealth) ally.health *= maxHealth / ally.maxHealth;
+      else ally.health += maxHealth - ally.maxHealth;
       ally.maxHealth = maxHealth;
     }
   }
@@ -131,7 +149,7 @@ export function applyEntrySkill(unit, allies) {
 export function effectiveStats(unit) {
   const stats = { ...unit.stats, health: unit.maxHealth };
   for (const [stat, percentage] of Object.entries(unit.buffs)) {
-    if (stat !== 'health') stats[stat] = stats[stat] * (100 + percentage) / 100;
+    if (stat !== 'health' && stat !== 'skillChance') stats[stat] = stats[stat] * Math.max(0, 100 + percentage) / 100;
   }
   return stats;
 }
@@ -151,22 +169,28 @@ function heal(unit, amount) {
 export function receiveBattleDamage(target, amount, defenders, attacker, attackers, random = Math.random) {
   if (!isOnBoard(target) || amount <= 0) return { damage: 0, reflected: 0, revived: false };
   const reflect = target.heroId === 'karga' && attacker && isOnBoard(attacker) &&
-    triggers(heroSkills.karga.passive, random);
+    triggers(heroSkills.karga.passive, target, random);
   const before = target.health;
   target.health = Math.max(reflect ? 1 : 0, before - amount);
   const damage = before - target.health;
-  const guardBuff = target.heroId === 'grum' && triggers(heroSkills.grum.passive, random);
+  const guardBuff = target.heroId === 'grum' && triggers(heroSkills.grum.passive, target, random);
   if (guardBuff) {
     buffAllies(defenders, ['physicalDefense', 'magicDefense'], heroSkills.grum.passive.amount);
   }
 
-  const revived = target.heroId === 'elara' && target.health === 0 && triggers(heroSkills.elara.passive, random);
+  const revived = target.heroId === 'elara' && target.health === 0 && triggers(heroSkills.elara.passive, target, random);
   if (revived) {
     revive(target);
     applyEntrySkill(target, defenders);
   }
-  if (reflect) receiveBattleDamage(attacker, amount, attackers, null, [], random);
-  return { damage, reflected: reflect ? amount : 0, revived, guardBuff };
+  const selfBuff = target.heroId === 'kharven' && damage > 0 && isOnBoard(target) &&
+    triggers(heroSkills.kharven.passive, target, random);
+  if (selfBuff) buffAllies([target], allStats, heroSkills.kharven.passive.amount);
+  const deathCurse = target.heroId === 'neris' && target.health === 0;
+  if (deathCurse) buffAllies(attackers, allStats, -heroSkills.neris.passive.amount);
+
+  const reflection = reflect ? { target: attacker, ...receiveBattleDamage(attacker, amount, attackers, null, defenders, random) } : null;
+  return { damage, reflected: reflect ? amount : 0, revived, guardBuff, selfBuff, deathCurse, reflection };
 }
 
 export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
@@ -179,23 +203,31 @@ export function resolveHeroTurn(unit, allies, enemies, random = Math.random) {
   }
   if (unit.heroId === 'morrak') {
     const fallen = allies.filter(ally => ally.onBoard && ally.health <= 0);
-    if (fallen.length && triggers(heroSkills.morrak.passive, random)) {
+    if (fallen.length && triggers(heroSkills.morrak.passive, unit, random)) {
       for (const ally of fallen) revive(ally);
       for (const ally of fallen) applyEntrySkill(ally, allies);
       turn.revived = fallen;
     }
   }
-  if (unit.heroId === 'obsidian' && unit.health < unit.maxHealth && triggers(heroSkills.obsidian.passive, random)) {
+  if (unit.heroId === 'obsidian' && unit.health < unit.maxHealth && triggers(heroSkills.obsidian.passive, unit, random)) {
     turn.healed = heal(unit, unit.maxHealth * heroSkills.obsidian.passive.amount / 100);
   }
   const targets = enemies.filter(isOnBoard);
   if (!targets.length) return turn;
   const active = unit.activeSkill ?? heroSkills[unit.heroId]?.active;
-  turn.skillTriggered = Boolean(active && !active.entryStats && triggers(active, random));
+  turn.skillTriggered = Boolean(active && !active.entryStats && triggers(active, unit, random));
   turn.skillName = turn.skillTriggered ? active.name : null;
+  if (turn.skillTriggered && active.healTeam) {
+    turn.teamHealing = new Map();
+    for (const ally of allies) {
+      const amount = heal(ally, ally.maxHealth * active.healTeam / 100);
+      if (amount > 0) turn.teamHealing.set(ally, amount);
+    }
+    return turn;
+  }
   const bypassTaunt = turn.skillTriggered && active.ignoresTaunt;
   const taunt = bypassTaunt ? null : redirectEnemyAttack(null, targets);
-  const guards = targets.filter(unit => unit.guard);
+  const guards = turn.skillTriggered && active.ignoresGuards ? [] : targets.filter(unit => unit.guard);
   const available = guards.length ? guards : targets;
   const randomTarget = unit.heroId === 'campaign-monster' && !turn.skillTriggered && available.length > 1;
   const target = taunt ?? available[randomTarget ? Math.floor(random() * available.length) : 0];

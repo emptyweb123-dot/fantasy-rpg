@@ -1,6 +1,6 @@
 import { animateUntilAbort, cardCenter, heroSkillMotion } from './hero-skill-motion.mjs?v=2';
 import { playAshFlame3D } from './ash-flame-3d.mjs?v=1';
-import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=9';
+import { applyEntrySkill, heroSkills, resolveHeroTurn } from './combat-rules.mjs?v=10';
 
 const statNames = {
   health: 'здоровье',
@@ -23,6 +23,7 @@ const attackEffects = {
   thornfang: 'thorn',
   abyssal: 'tide',
   cindermaw: 'fire',
+  kharven: 'fire',
 };
 const battleEffects = {
   magic: 'arcane',
@@ -70,8 +71,15 @@ function entrySkill(unit) {
 }
 
 function entryMessage(unit, skill) {
+  if (skill.entryStats.includes('skillChance')) {
+    return unit.name + ' — «' + skill.name + '»: союзникам +' + skill.amount + ' п. п. к шансу навыка.';
+  }
   const stats = skill.entryStats.includes('health') ? 'ко всем характеристикам' : 'магической атаки';
   return unit.name + ' — «' + skill.name + '»: союзникам +' + skill.amount + '% ' + stats + '.';
+}
+
+function reactionHits(turn) {
+  return turn.hits.flatMap(hit => hit.reflection ? [hit, hit.reflection] : [hit]);
 }
 
 function describeTurn(actor, turn) {
@@ -88,6 +96,15 @@ function describeTurn(actor, turn) {
   if (turn.healed > 0) {
     const skill = heroSkills[actor.heroId][actor.heroId === 'silvan' ? 'active' : 'passive'];
     messages.push(actor.name + ' — «' + skill.name + '»: +' + number.format(turn.healed) + ' здоровья.');
+  }
+  if (turn.teamHealing) {
+    const restored = [...turn.teamHealing].map(([unit, amount]) => unit.name + ' +' + number.format(amount));
+    messages.push(actor.name + ' — «' + turn.skillName + '»: ' +
+      (restored.length ? restored.join(', ') + ' здоровья.' : 'у союзников полное здоровье.'));
+  }
+  for (const hit of reactionHits(turn)) {
+    if (hit.selfBuff) messages.push(hit.target.name + ' — «' + heroSkills.kharven.passive.name + '»: +5% ко всем характеристикам.');
+    if (hit.deathCurse) messages.push(hit.target.name + ' — «' + heroSkills.neris.passive.name + '»: врагам −10% ко всем характеристикам.');
   }
   const action = turn.skillName ?? 'Обычный удар';
   if (turn.hits.length) {
@@ -131,6 +148,10 @@ function triggeredSkills(actor, turn) {
       skills.add('Второе дыхание');
       skills.add('Чары Мистика');
     }
+  }
+  for (const hit of reactionHits(turn)) {
+    if (hit.selfBuff) skills.add(heroSkills.kharven.passive.name);
+    if (hit.deathCurse) skills.add(heroSkills.neris.passive.name);
   }
   return [...skills];
 }
@@ -268,7 +289,7 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
       const hit = turn?.hits.find(entry => entry.target === unit);
       const impact = hit?.damage || (unit === actor ? turn?.hits.reduce((sum, entry) => sum + entry.reflected, 0) : 0);
       const revived = hit?.revived || turn?.revived.includes(unit);
-      const healing = unit === actor ? turn?.healed ?? 0 : 0;
+      const healing = turn?.teamHealing?.get(unit) ?? (unit === actor ? turn?.healed ?? 0 : 0);
       view.card.classList.toggle('battle-dead', !alive(unit));
       if (!alive(unit)) skillMotion.clearStone(view.card);
       view.card.classList.toggle('battle-acting', unit === actor && !turn?.skipped);
@@ -283,10 +304,15 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
       view.meter.max = unit.maxHealth;
       view.meter.value = shownHealth;
       const allBonus = unit.buffs.health ?? 0;
-      const bonuses = allBonus ? ['+' + number.format(allBonus) + '% ко всем'] : [];
+      const signed = amount => (amount > 0 ? '+' : '−') + number.format(Math.abs(amount));
+      const bonuses = allBonus ? [signed(allBonus) + '% ко всем'] : [];
       for (const [stat, amount] of Object.entries(unit.buffs)) {
-        const extra = amount - allBonus;
-        if (extra > 0) bonuses.push('+' + number.format(extra) + '% ' + statNames[stat]);
+        if (stat === 'skillChance') {
+          bonuses.push(signed(amount) + ' п. п. к шансу');
+        } else {
+          const extra = amount - allBonus;
+          if (extra) bonuses.push(signed(extra) + '% ' + statNames[stat]);
+        }
       }
       view.buffs.textContent = bonuses.join(' · ');
       view.effect.textContent = revived ? 'Воскрешён' : healing && !pendingHealing ? '+' + number.format(healing) :
@@ -354,11 +380,19 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
           if (signal.aborted) return;
         }
         for (const message of describeTurn(actor, turn)) record(message);
-        const pendingHealing = motion && turn.healed > 0;
+        const pendingHealing = motion && (turn.healed > 0 || turn.teamHealing?.size > 0);
         updateCards(actor, turn, pendingHealing);
         const turnEffects = collectEffects();
         if (attack) turnEffects.add(actor, attack);
         if (turn.healed) turnEffects.add(actor, battleEffects.heal);
+        for (const unit of turn.teamHealing?.keys() ?? []) turnEffects.add(unit, battleEffects.heal);
+        for (const hit of reactionHits(turn)) {
+          if (hit.selfBuff) turnEffects.add(hit.target, 'fire');
+          if (hit.deathCurse) {
+            const cursed = team.includes(hit.target) ? targets : team;
+            for (const unit of cursed.filter(alive)) turnEffects.add(unit, 'rage');
+          }
+        }
         if (turn.petrified) {
           turnEffects.add(actor, battleEffects.stone);
           turnEffects.add(turn.petrified, battleEffects.stone);
@@ -395,7 +429,12 @@ export async function playCampaignBattle(screen, allies, enemies, signal, awardV
             const impact = skillMotion.silvanImpact(firstTarget, turn.skillTriggered);
             await Promise.all([impact, turn.healed > 0 ? skillMotion.drain(source, firstTarget) : null]);
           }
-          if (pendingHealing) await skillMotion.heal(source, () => updateCards(actor, turn));
+          if (pendingHealing) {
+            const recipients = turn.teamHealing ? [...turn.teamHealing.keys()] : [actor];
+            await Promise.all(recipients.map((unit, i) => skillMotion.heal(views.get(unit).card, () => {
+              if (i === 0) updateCards(actor, turn);
+            })));
+          }
           const guard = turn.hits.find(hit => hit.guardBuff);
           if (guard) {
             await skillMotion.fortify(views.get(guard.target).card, targets.filter(alive).map(unit => views.get(unit).card));
