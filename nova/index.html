@@ -144,7 +144,6 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
         </pattern>
       </defs>
       <circle cx="110" cy="110" r="78" fill="url(#pGlow)"/>
-      <g id="orbits"></g>
       <g id="satB"></g>
       <g id="pg">
       <!-- задняя половина кольца -->
@@ -159,6 +158,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
       <g transform="rotate(-18 110 110)"><path d="M28 110A82 22 0 0 0 192 110" fill="none" stroke="#3fe0ff" stroke-width="2.4" opacity=".85"/><path d="M38 110A72 17 0 0 0 182 110" fill="none" stroke="#3fe0ff" stroke-width="1" opacity=".55"/></g>
       </g>
       <g id="fx"></g>
+      <g id="orbits"></g>
       <g id="satF"></g>
     </div>
     <section class="sheet" id="sheet">
@@ -207,43 +207,42 @@ function hud(){$m.textContent=fmt(G.money);$c.textContent=fmt(G.crystals)}
 // ---------- спутники ----------
 // orbit: rx, ry, наклон, скорость (рад/с)
 const SATS=[
- {n:'Зонд',k:'ZX-1',c:'#9fb4c8',p:1,rx:68,ry:20,t:-14,v:.9},
- {n:'Ретранслятор',k:'RL-2',c:'#3fe0ff',p:15,rx:74,ry:26,t:12,v:.75},
- {n:'Сканер',k:'SC-3',c:'#7dffb0',p:100,rx:80,ry:30,t:-30,v:.62},
- {n:'Метеоспутник',k:'MT-4',c:'#ffd76a',p:500,rx:86,ry:22,t:6,v:.54},
- {n:'Навигатор',k:'NV-5',c:'#ff8f6b',p:2500,rx:92,ry:34,t:24,v:.46},
- {n:'Телескоп',k:'TL-6',c:'#b18cff',p:12000,rx:98,ry:27,t:-22,v:.4},
- {n:'Энергосфера',k:'EN-7',c:'#ff6fb5',p:60000,rx:104,ry:38,t:-4,v:.34},
- {n:'Страж',k:'GD-8',c:'#ffffff',p:300000,rx:110,ry:30,t:34,v:.28},
+ {n:'Пепел',p:1,k:'Серая луна',c1:'#e3ebf3',c2:'#7d8a99',r:5,R:68,v:.55},
+ {n:'Иней',p:15,k:'Ледяная луна',c1:'#e8fbff',c2:'#5fb6d6',r:5.5,R:76,v:-.46},
+ {n:'Изумруд',p:100,k:'Лесная луна',c1:'#b9ffd2',c2:'#2f9e64',r:6,R:84,v:.4},
+ {n:'Янтарь',p:500,k:'Песчаная луна',c1:'#ffe7a8',c2:'#c98a2a',r:6.5,R:92,v:-.34},
+ {n:'Рубин',p:2500,k:'Ржавая луна',c1:'#ffc2a8',c2:'#b5442c',r:6,R:100,v:.3},
+ {n:'Аметист',p:12000,k:'Кристальная луна',c1:'#e6d4ff',c2:'#7a52d1',r:7,R:108,v:-.26},
+ {n:'Лава',p:60000,k:'Огненная луна',c1:'#fff0a0',c2:'#e2501f',r:7.5,R:116,v:.22},
+ {n:'Неон',p:300000,k:'Энергетическая луна',c1:'#ffffff',c2:'#ff4fb0',r:8,R:124,v:-.19},
 ];
-function satShape(i,sc){const s=SATS[i],c=s.c;return `<g transform="scale(${sc})">
-  <rect x="-11" y="-2.6" width="7" height="5.2" fill="#1d4f8a" stroke="${c}" stroke-width=".6"/><path d="M-9.2 -2.6v5.2M-7.5 -2.6v5.2M-5.8 -2.6v5.2" stroke="${c}" stroke-width=".35" opacity=".7"/>
-  <rect x="4" y="-2.6" width="7" height="5.2" fill="#1d4f8a" stroke="${c}" stroke-width=".6"/><path d="M5.8 -2.6v5.2M7.5 -2.6v5.2M9.2 -2.6v5.2" stroke="${c}" stroke-width=".35" opacity=".7"/>
-  <path d="M-4 0H4" stroke="${c}" stroke-width=".8"/>
-  <rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" fill="#d7e6f5" stroke="${c}" stroke-width=".8"/>
-  <circle r="1.5" fill="${c}"/><path d="M0 -3.2V-6" stroke="${c}" stroke-width=".7"/><circle cy="-6.4" r=".9" fill="${c}"/></g>`}
+const MOON_CR=[[-.35,-.2,.28],[.3,.25,.2],[-.05,.45,.14],[.4,-.35,.12]];
+function satShape(i,sc,id){const m=SATS[i],r=m.r*sc,g=id||('mg'+i);return `
+  <defs><radialGradient id="${g}" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="${m.c1}"/><stop offset=".55" stop-color="${m.c2}"/><stop offset="1" stop-color="#060c18"/></radialGradient></defs>
+  <circle r="${r*1.6}" fill="${m.c2}" opacity=".18"/>
+  <circle r="${r}" fill="url(#${g})"/>
+  ${MOON_CR.map(([x,y,k])=>`<circle cx="${(x*r).toFixed(2)}" cy="${(y*r).toFixed(2)}" r="${(k*r).toFixed(2)}" fill="#0008" opacity=".35"/>`).join('')}
+  <circle r="${r}" fill="none" stroke="${m.c1}" stroke-width=".4" opacity=".6"/>`}
 const satB=document.getElementById('satB'),satF=document.getElementById('satF'),orbG=document.getElementById('orbits'),NS0='http://www.w3.org/2000/svg';
 const live=[];
 function launch(i){
-  const s=SATS[i],o=document.createElementNS(NS0,'ellipse');
-  o.setAttribute('cx',110);o.setAttribute('cy',110);o.setAttribute('rx',s.rx);o.setAttribute('ry',s.ry);o.setAttribute('transform',`rotate(${s.t} 110 110)`);
-  o.setAttribute('fill','none');o.setAttribute('stroke',s.c);o.setAttribute('stroke-width','.6');o.setAttribute('stroke-dasharray','1 4');o.setAttribute('opacity','.35');orbG.appendChild(o);
-  const g=document.createElementNS(NS0,'g');g.innerHTML=satShape(i,.95);satB.appendChild(g);
+  const m=SATS[i],o=document.createElementNS(NS0,'circle');
+  o.setAttribute('cx',110);o.setAttribute('cy',110);o.setAttribute('r',m.R);o.setAttribute('fill','none');o.setAttribute('stroke','#3fe0ff');
+  o.setAttribute('stroke-width','.7');o.setAttribute('stroke-dasharray','1 5');o.setAttribute('opacity','.45');orbG.appendChild(o);
+  const g=document.createElementNS(NS0,'g');g.innerHTML=satShape(i,1);satF.appendChild(g);
   live.push({i,g,a:Math.random()*6.28})}
 G.sats.forEach((own,i)=>own&&launch(i));
 let last=performance.now();
 (function orbit(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  for(const L of live){const s=SATS[L.i];L.a+=s.v*dt;const ex=Math.cos(L.a)*s.rx,ey=Math.sin(L.a)*s.ry,r=s.t*Math.PI/180;
-    const x=110+ex*Math.cos(r)-ey*Math.sin(r),y=110+ex*Math.sin(r)+ey*Math.cos(r),front=Math.sin(L.a)>0,k=front?1:.8;
-    L.g.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k})`);L.g.style.opacity=front?1:.6;
-    const want=front?satF:satB;if(L.g.parentNode!==want)want.appendChild(L.g)}
+  for(const L of live){const m=SATS[L.i];L.a+=m.v*dt;
+    L.g.setAttribute('transform',`translate(${(110+Math.cos(L.a)*m.R).toFixed(2)} ${(110+Math.sin(L.a)*m.R).toFixed(2)})`)}
   requestAnimationFrame(orbit)})(last);
 
 const satsEl=document.getElementById('sats');let sig='';
 function renderSats(){
   const nsig=G.sats.join()+'|'+SATS.map(s=>G.money>=s.p).join();if(nsig===sig)return;sig=nsig;
   satsEl.innerHTML=SATS.map((s,i)=>{const own=G.sats[i];return `<div class="sat${own?' own':''}">
-    <div class="ico"><svg viewBox="-13 -13 26 26" width="30" height="30">${satShape(i,1)}</svg></div>
+    <div class="ico"><svg viewBox="-13 -13 26 26" width="30" height="30">${satShape(i,1.25,"ic"+i)}</svg></div>
     <div class="inf"><div class="nm">${s.n}<small>${s.k}</small></div></div>
     ${own?'<span class="st">НА ОРБИТЕ</span>':`<button class="buy" data-i="${i}" ${G.money<s.p?'disabled':''}>${fmt(s.p)}<svg viewBox="0 0 28 28" width="11" height="11"><polygon points="14,2 24.4,8 24.4,20 14,26 3.6,20 3.6,8" fill="currentColor"/></svg></button>`}
   </div>`}).join('');
