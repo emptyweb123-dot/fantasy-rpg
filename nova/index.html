@@ -46,13 +46,11 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 
 /* центр */
 .main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-.title{text-align:center}
-.title h1{font-family:Orbitron,sans-serif;font-weight:800;font-size:22px;letter-spacing:.32em;color:var(--cyan);
-  text-shadow:0 0 14px #3fe0ff88;padding-left:.32em}
-.title p{margin-top:6px;font-size:11px;letter-spacing:.3em;color:var(--dim)}
-.ring{width:150px;height:150px;margin:0 auto 16px;position:relative}
-.ring svg{width:100%;height:100%}
-.spin{transform-origin:50% 50%;animation:sp 18s linear infinite}
+.planet{width:min(74vw,300px);aspect-ratio:1;filter:drop-shadow(0 0 18px #3fe0ff33)}
+.planet svg{width:100%;height:100%;overflow:visible}
+.bands{animation:rot 14s linear infinite}
+@keyframes rot{to{transform:translateX(208px)}}
+.spin{transform-box:view-box;transform-origin:50% 50%;animation:sp 18s linear infinite}
 .spin.r{animation-direction:reverse;animation-duration:26s}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -88,17 +86,37 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
   </header>
 
   <main class="main">
-    <div class="title">
-      <div class="ring"><svg viewBox="0 0 150 150">
-        <circle cx="75" cy="75" r="70" fill="none" stroke="#1d3350"/>
-        <g class="spin"><circle cx="75" cy="75" r="62" fill="none" stroke="#3fe0ff" stroke-width="1.5" stroke-dasharray="40 18 6 18" opacity=".7"/></g>
-        <g class="spin r"><circle cx="75" cy="75" r="50" fill="none" stroke="#1aa6d6" stroke-width="1" stroke-dasharray="2 6"/></g>
-        <circle cx="75" cy="75" r="30" fill="#3fe0ff10" stroke="#3fe0ff66"/>
-        <circle cx="75" cy="75" r="9" fill="#3fe0ff" opacity=".9"><animate attributeName="r" values="8;11;8" dur="3s" repeatCount="indefinite"/></circle>
-        <path d="M75 5v10M75 135v10M5 75h10M135 75h10" stroke="#3fe0ff" stroke-width="1.5"/>
-      </svg></div>
-      <h1>NOVA</h1>
-      <p id="secname">СТАНЦИЯ</p>
+    <div class="planet"><svg viewBox="0 0 220 220">
+      <defs>
+        <radialGradient id="pBody" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#6ff0ff"/><stop offset=".45" stop-color="#1a7fb8"/><stop offset=".8" stop-color="#0b2f5a"/><stop offset="1" stop-color="#061a36"/></radialGradient>
+        <radialGradient id="pShade" cx="72%" cy="74%" r="62%"><stop offset=".35" stop-color="#030812" stop-opacity="0"/><stop offset="1" stop-color="#030812" stop-opacity=".85"/></radialGradient>
+        <radialGradient id="pGlow" r=".5"><stop offset=".62" stop-color="#3fe0ff" stop-opacity=".35"/><stop offset="1" stop-color="#3fe0ff" stop-opacity="0"/></radialGradient>
+        <clipPath id="pClip"><circle cx="110" cy="110" r="52"/></clipPath>
+        <pattern id="pBands" width="208" height="104" patternUnits="userSpaceOnUse">
+          <path d="M0 20Q26 14 52 20T104 20T156 20T208 20" stroke="#9ff4ff" stroke-width="3" fill="none" opacity=".35"/>
+          <path d="M0 42Q26 50 52 42T104 42T156 42T208 42" stroke="#0a3d6b" stroke-width="7" fill="none" opacity=".7"/>
+          <path d="M0 60Q26 54 52 60T104 60T156 60T208 60" stroke="#7fe8ff" stroke-width="2" fill="none" opacity=".4"/>
+          <path d="M0 80Q26 88 52 80T104 80T156 80T208 80" stroke="#0a3d6b" stroke-width="5" fill="none" opacity=".6"/>
+          <ellipse cx="40" cy="70" rx="12" ry="4" fill="#0a3d6b" opacity=".7"/><ellipse cx="144" cy="70" rx="12" ry="4" fill="#0a3d6b" opacity=".7"/>
+          <path d="M0 94H208" stroke="#9ff4ff" stroke-width="1.5" opacity=".25"/>
+        </pattern>
+      </defs>
+      <circle cx="110" cy="110" r="78" fill="url(#pGlow)"/>
+      <circle cx="110" cy="110" r="100" fill="none" stroke="#1d3350"/>
+      <path d="M110 4v12M110 204v12M4 110h12M204 110h12" stroke="#3fe0ff" stroke-width="1.5"/>
+      <g class="spin r"><circle cx="110" cy="110" r="90" fill="none" stroke="#1aa6d6" stroke-width="1" stroke-dasharray="2 7"/></g>
+      <!-- задняя половина кольца -->
+      <g transform="rotate(-18 110 110)"><path d="M28 110A82 22 0 0 1 192 110" fill="none" stroke="#3fe0ff" stroke-width="2.4" opacity=".35"/><path d="M38 110A72 17 0 0 1 182 110" fill="none" stroke="#3fe0ff" stroke-width="1" opacity=".25"/></g>
+      <!-- планета -->
+      <circle cx="110" cy="110" r="52" fill="url(#pBody)"/>
+      <g clip-path="url(#pClip)"><g transform="translate(58 58)"><rect class="bands" x="-208" y="0" width="416" height="104" fill="url(#pBands)"/></g></g>
+      <circle cx="110" cy="110" r="52" fill="url(#pShade)"/>
+      <circle cx="110" cy="110" r="52" fill="none" stroke="#7fe8ff" stroke-width="1.2" opacity=".6"/>
+      <path d="M78 84A40 40 0 0 1 104 66" stroke="#e6fdff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".55"/>
+      <!-- передняя половина кольца -->
+      <g transform="rotate(-18 110 110)"><path d="M28 110A82 22 0 0 0 192 110" fill="none" stroke="#3fe0ff" stroke-width="2.4" opacity=".85"/><path d="M38 110A72 17 0 0 0 182 110" fill="none" stroke="#3fe0ff" stroke-width="1" opacity=".55"/></g>
+      <!-- спутник -->
+      <g class="spin"><circle cx="110" cy="110" r="70" fill="none" stroke="#3fe0ff" stroke-width=".8" stroke-dasharray="1 5" opacity=".5"/><circle cx="180" cy="110" r="5" fill="#b9c9da"/><circle cx="182" cy="112" r="5" fill="#030812" opacity=".45"/></g>
     </div>
   </main>
 
@@ -123,8 +141,7 @@ addEventListener('resize',rs);rs();
   requestAnimationFrame(fr)})();
 // меню
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.getElementById('secname').textContent=b.dataset.n});
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));});
 </script>
 </body>
 </html>
