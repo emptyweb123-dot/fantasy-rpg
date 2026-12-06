@@ -349,8 +349,8 @@ function tapVal(){return 1+.01*U('ta')}                 // +1% к количес
 function tapCd(){return 4000/(1+.01*U('ts'))}           // +1% к скорости за уровень
 function critCh(){return .001*U('cr')}                  // крит ×6, +0.1% за уровень
 function satK(){return 1+.01*U('si')}                   // доход спутников +1%
-function coreTapCh(){return .002*U('dt')}               // шанс ядра за тап +0.2%
-function coreOrbCh(){return .002*U('do')}               // шанс ядра за оборот +0.2%
+function coreTapCh(){return .001*U('dt')}               // шанс ядра за тап +0.1%
+function coreOrbCh(){return .0005*U('do')}              // шанс ядра за оборот +0.05%
 function satSpdK(){return 1+.01*U('sv')}                // скорость оборота лун +1%
 function coreAmt(){return 1+.01*U('da')}                // количество ядер за дроп +1%
 function rollCores(){const a=coreAmt(),n=Math.floor(a)+(Math.random()<a%1?1:0);G.cores=(G.cores||0)+n;renderCore();return n}
@@ -361,7 +361,7 @@ const PUP=[
  {k:'si',n:'Доход спутников',d:()=>'+'+U('si')+'% к доходу лун',b:100,g:1.15},
  {k:'sv',n:'Скорость спутников',d:()=>'+'+U('sv')+'% к скорости оборота',b:150,g:1.15},
  {k:'dt',n:'Ядро за тап',d:()=>'шанс '+(coreTapCh()*100).toFixed(1)+'%',b:200,g:1.17,core:1},
- {k:'do',n:'Ядро за оборот',d:()=>'шанс '+(coreOrbCh()*100).toFixed(1)+'% за круг луны',b:500,g:1.17,core:1},
+ {k:'do',n:'Ядро за оборот',d:()=>'шанс '+(coreOrbCh()*100).toFixed(2)+'% за круг луны',b:500,g:1.17,core:1},
  {k:'da',n:'Ядер за дроп',d:()=>fd(coreAmt())+' ядра',b:1000,g:1.2,core:1},
 ];
 function pCost(u){return Math.ceil(u.b*Math.pow(u.g,U(u.k)))}
