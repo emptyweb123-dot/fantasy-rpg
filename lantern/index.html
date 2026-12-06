@@ -44,7 +44,7 @@ body{
 .res .value{font:700 17px/1.15 Georgia,serif;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- центр: пока пусто, только атмосфера ---------- */
-.stage{flex:1;position:relative;display:grid;place-items:center;min-height:0}
+.stage{flex:1;position:relative;display:grid;place-items:center;min-height:0;overflow:hidden;padding-bottom:150px}
 .glow{
   width:min(55vw,220px);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,#ffd77a66 0%,#ffd77a1e 45%,transparent 70%);
@@ -58,6 +58,27 @@ body{
 .dust i:nth-child(4){left:80%;top:64%;animation-delay:5s}
 .dust i:nth-child(5){left:12%;top:55%;animation-delay:2.6s}
 @keyframes float{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-190px);opacity:0}}
+
+/* ---------- улица внизу: вход в магазин, тротуар, дорога ---------- */
+.street{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center}
+.shop{width:min(210px,56vw);display:block;filter:drop-shadow(0 4px 6px #7a6a4a26)}
+.sidewalk{position:relative;width:100%;height:20px;background:#efe9db;border-top:1px solid var(--line);border-bottom:1px solid #d9d1bd;overflow:hidden}
+.sidewalk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 38px,#d9d1bd66 38px 39px)}
+.walker{position:absolute;top:5px;width:9px;height:9px;border-radius:50%;background:#52b36a;box-shadow:0 0 0 2px #52b36a33;opacity:0;animation:walkR 9s linear infinite}
+.walker.l{left:-3%;animation-name:walkR}
+.walker.r{right:-3%;animation-name:walkL}
+.walker:nth-child(1){animation-delay:0s}
+.walker:nth-child(2){animation-delay:3s}
+.walker:nth-child(3){animation-delay:6s}
+.walker:nth-child(4){animation-delay:1.5s}
+.walker:nth-child(5){animation-delay:7.5s}
+@keyframes walkR{0%{left:-3%;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:49%;opacity:0}}
+@keyframes walkL{0%{left:103%;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:49%;opacity:0}}
+.road{position:relative;width:100%;height:40px;background:#cfd6e0;border-bottom:1px solid #b9c2cf}
+.road::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);
+  background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 44px)}
+.crosswalk{position:absolute;left:50%;top:0;bottom:0;width:34px;transform:translateX(-50%);
+  background:repeating-linear-gradient(180deg,#fff 0 4px,transparent 4px 8px)}
 
 /* ---------- низ: меню из 5 кнопок ---------- */
 .menu{
@@ -111,6 +132,27 @@ body{
   <main class="stage" aria-label="Игровое поле">
     <div class="glow"></div>
     <div class="dust"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="street" aria-hidden="true">
+      <svg class="shop" viewBox="0 0 210 92">
+        <rect x="14" y="18" width="182" height="74" rx="4" fill="#fffdf8" stroke="#cfc6b2" stroke-width="1.5"/>
+        <rect x="8" y="6" width="194" height="14" rx="3" fill="#f3e3b8" stroke="#cfc6b2" stroke-width="1.5"/>
+        <text x="105" y="16.500" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="9.500" letter-spacing="3" fill="#a56a0d">МАГАЗИН</text>
+        <path d="M18 26h174l-8 16H26z" fill="#fff6e8"/>
+        <path d="M18 26h29l-3 16H26zM76 26h29l-1 16H73zM134 26h29l2 16h-31zM192 26l-8 16h-12l-4-16z" fill="#e8735f"/>
+        <path d="M26 42a9.500 7 0 0 0 19 0a9.500 7 0 0 0 19 0a9.500 7 0 0 0 19 0a9.500 7 0 0 0 19 0a9.500 7 0 0 0 19 0a9.500 7 0 0 0 19 0a9.500 7 0 0 0 19 0z" fill="#e8735f" opacity=".0"/>
+        <rect x="26" y="52" width="46" height="26" rx="3" fill="#cfe6f6" stroke="#a9c7dd" stroke-width="1.2"/>
+        <rect x="138" y="52" width="46" height="26" rx="3" fill="#cfe6f6" stroke="#a9c7dd" stroke-width="1.2"/>
+        <path d="M30 74l16-18M44 74l16-18" stroke="#ffffffaa" stroke-width="3" stroke-linecap="round"/>
+        <path d="M142 74l16-18M156 74l16-18" stroke="#ffffffaa" stroke-width="3" stroke-linecap="round"/>
+        <rect x="88" y="48" width="34" height="44" rx="3" fill="#9fc7e8" stroke="#7aa6c8" stroke-width="1.5"/>
+        <path d="M105 48v44" stroke="#7aa6c8" stroke-width="1.5"/>
+        <circle cx="101" cy="72" r="1.700" fill="#e0a526"/><circle cx="109" cy="72" r="1.700" fill="#e0a526"/>
+      </svg>
+      <div class="sidewalk">
+        <i class="walker l"></i><i class="walker r"></i><i class="walker l"></i><i class="walker r"></i><i class="walker l"></i>
+      </div>
+      <div class="road"><div class="crosswalk"></div></div>
+    </div>
   </main>
 
   <nav class="menu" aria-label="Главное меню">
