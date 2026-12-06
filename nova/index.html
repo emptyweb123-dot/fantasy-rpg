@@ -45,7 +45,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 @keyframes zap{0%,86%,100%{opacity:1}90%{opacity:.4}94%{opacity:1}}
 
 /* тестовые кнопки */
-.tst{position:absolute;left:0;top:8px;display:flex;gap:4px;z-index:2}
+.tst{position:absolute;left:0;top:18px;display:flex;gap:4px;z-index:2}
 .tst button{all:unset;cursor:pointer;font-size:10px;font-weight:700;line-height:1;padding:4px 7px;text-align:center;color:#ffc94a;border:1px dashed #ffc94a66;background:#ffc94a12}
 .tst button:active{transform:scale(.9)}
 /* центр */
@@ -99,9 +99,9 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .sheet{will-change:transform;position:absolute;left:0;right:0;bottom:6px;max-height:calc(100% - 12px);display:flex;flex-direction:column;background:#0a1222;border:1px solid var(--line2);
   clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);transform:translateY(115%);transition:transform .32s cubic-bezier(.3,1.1,.5,1);z-index:3}
 #upSheet,#coreSheet{height:calc(100% - 12px)}
-.corebox{display:flex;align-items:center;gap:10px;margin:8px;padding:10px 12px;border:1px solid #ff9a3d55;background:linear-gradient(90deg,#ff9a3d18,#0e1a2e);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-.corebox .lb{font-size:10px;letter-spacing:.2em;color:var(--dim)}
-.corebox .cv{font-family:Orbitron,sans-serif;font-weight:800;font-size:24px;color:#ff9a3d;text-shadow:0 0 12px #ff9a3d88}
+.corebox{display:inline-flex;align-self:flex-start;align-items:center;gap:7px;margin:7px 8px 0;padding:4px 12px 4px 6px;border:1px solid #ff9a3d55;background:linear-gradient(90deg,#ff9a3d18,#0e1a2e);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.corebox .lb{font-size:9px;letter-spacing:.18em;color:var(--dim);line-height:1}
+.corebox .cv{font-family:Orbitron,sans-serif;font-weight:800;font-size:16px;line-height:1.2;color:#ff9a3d;text-shadow:0 0 12px #ff9a3d88}
 .main[data-open="core"] #coreSheet,
 .main[data-open="sat"] #sheet,.main[data-open="up"] #upSheet{transform:none}
 .utabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px 6px 0}
@@ -210,7 +210,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
     </section>
     <section class="sheet" id="coreSheet">
       <div class="sh-head"><b>Ядро</b><small></small><button class="x" data-close aria-label="Закрыть">✕</button></div>
-      <div class="corebox"><svg viewBox="-13 -13 26 26" width="46" height="46"><circle r="11" fill="#ff8a3d22"/><path d="M0-9 7.8-4.5v9L0 9-7.8 4.5v-9Z" fill="#2a1408" stroke="#ff9a3d" stroke-width="1.2"/><circle r="4" fill="#ffb347"/><circle r="2" fill="#fff3c4"/></svg>
+      <div class="corebox"><svg viewBox="-13 -13 26 26" width="28" height="28"><circle r="11" fill="#ff8a3d22"/><path d="M0-9 7.8-4.5v9L0 9-7.8 4.5v-9Z" fill="#2a1408" stroke="#ff9a3d" stroke-width="1.2"/><circle r="4" fill="#ffb347"/><circle r="2" fill="#fff3c4"/></svg>
         <div><div class="lb">ЯДРА ПЛАНЕТЫ</div><div class="cv" id="coreVal">0</div></div></div>
       <div class="ubody">Ядра выпадают за тап и за оборот луны — шанс открывается в «Апгрейд → Планета»</div>
     </section>
@@ -316,7 +316,7 @@ satsEl.addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.di
 const SPD_MAX=10;
 function lvI(i){return G.li[i]||1}function lvS(i){return G.ls[i]||1}
 function income(i){return SATS[i].inc*(1+.6*(lvI(i)-1))*satK()}
-function spdK(i){return 1+.15*(lvS(i)-1)}
+function spdK(i){return (1+.15*(lvS(i)-1))*satSpdK()}
 function perSec(i){return income(i)*Math.abs(SATS[i].v)*spdK(i)/(2*Math.PI)}
 function costI(i){return Math.ceil(Math.max(2,SATS[i].p*2)*Math.pow(1.6,lvI(i)-1))}
 function costS(i){return Math.ceil(Math.max(5,SATS[i].p*4)*Math.pow(2,lvS(i)-1))}
@@ -349,8 +349,9 @@ function tapVal(){return 1+.01*U('ta')}                 // +1% к количес
 function tapCd(){return 4000/(1+.01*U('ts'))}           // +1% к скорости за уровень
 function critCh(){return .001*U('cr')}                  // крит ×6, +0.1% за уровень
 function satK(){return 1+.01*U('si')}                   // доход спутников +1%
-function coreTapCh(){return .01*U('dt')}                // шанс ядра за тап +1%
-function coreOrbCh(){return .01*U('do')}                // шанс ядра за оборот +1%
+function coreTapCh(){return .002*U('dt')}               // шанс ядра за тап +0.2%
+function coreOrbCh(){return .002*U('do')}               // шанс ядра за оборот +0.2%
+function satSpdK(){return 1+.01*U('sv')}                // скорость оборота лун +1%
 function coreAmt(){return 1+.01*U('da')}                // количество ядер за дроп +1%
 function rollCores(){const a=coreAmt(),n=Math.floor(a)+(Math.random()<a%1?1:0);G.cores=(G.cores||0)+n;renderCore();return n}
 const PUP=[
@@ -358,8 +359,9 @@ const PUP=[
  {k:'ts',n:'Скорость тапа',d:()=>'перезарядка '+(tapCd()/1000).toFixed(2)+' с',b:25,g:1.15},
  {k:'cr',n:'Крит ×6',d:()=>'шанс '+(critCh()*100).toFixed(1)+'%',b:50,g:1.15},
  {k:'si',n:'Доход спутников',d:()=>'+'+U('si')+'% к доходу лун',b:100,g:1.15},
- {k:'dt',n:'Ядро за тап',d:()=>'шанс '+U('dt')+'%',b:200,g:1.17,core:1},
- {k:'do',n:'Ядро за оборот',d:()=>'шанс '+U('do')+'% за круг луны',b:500,g:1.17,core:1},
+ {k:'sv',n:'Скорость спутников',d:()=>'+'+U('sv')+'% к скорости оборота',b:150,g:1.15},
+ {k:'dt',n:'Ядро за тап',d:()=>'шанс '+(coreTapCh()*100).toFixed(1)+'%',b:200,g:1.17,core:1},
+ {k:'do',n:'Ядро за оборот',d:()=>'шанс '+(coreOrbCh()*100).toFixed(1)+'% за круг луны',b:500,g:1.17,core:1},
  {k:'da',n:'Ядер за дроп',d:()=>fd(coreAmt())+' ядра',b:1000,g:1.2,core:1},
 ];
 function pCost(u){return Math.ceil(u.b*Math.pow(u.g,U(u.k)))}
