@@ -76,6 +76,24 @@ def train(cls, y0, roof):
 a(train('train ta', 8, '#e8735f'))
 a(train('train tb', 54, '#5a8fd6'))
 
+# надземный пешеходный переход между перронами (над путём 2, поезда проходят под ним)
+def footbridge(bx):
+    bw = 20
+    s = rect(bx + 2, 47, bw, 34, '#00000014', rx=2)                       # тень на путях
+    s += rect(bx, 45, bw, 34, '#fff', '#9aa9bd', 1.2, 2)                   # настил
+    s += f'<line x1="{bx + 2.5}" y1="46" x2="{bx + 2.5}" y2="78" stroke="#b9c6d6" stroke-width="1"/>'
+    s += f'<line x1="{bx + bw - 2.5}" y1="46" x2="{bx + bw - 2.5}" y2="78" stroke="#b9c6d6" stroke-width="1"/>'
+    for y0, y1 in ((33, 45), (79, 91)):                                    # лестницы на перронах
+        s += rect(bx, y0, bw, y1 - y0, '#e9eef5', '#9aa9bd', 1, 1.5)
+        for k in range(1, 6):
+            yy = y0 + k * (y1 - y0) / 6
+            s += f'<line x1="{bx + 1.5}" y1="{yy:.1f}" x2="{bx + bw - 1.5}" y2="{yy:.1f}" stroke="#b9c6d6" stroke-width=".7"/>'
+    s += (f'<text x="{bx + bw / 2}" y="62" font-size="4.6" font-weight="700" fill="#4f6f95" text-anchor="middle" '
+          f'letter-spacing=".5" dominant-baseline="central" transform="rotate(-90 {bx + bw / 2} 62)">ПЕРЕХОД</text>')
+    return s
+a(footbridge(300))
+a(footbridge(122))
+
 # ---------------- здание вокзала ----------------
 BX0, BX1, BY0, BY1 = 12, 348, 100, 176
 a(rect(BX0, BY0, BX1 - BX0, BY1 - BY0, '#fff', '#b9ae98', 2, 7))
