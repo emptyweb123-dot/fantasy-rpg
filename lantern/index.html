@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0f14">
+<title>Хроники Фонаря</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 35%,#2c3b4a 0%,transparent 55%),#0c0f14;color:#e8eef2;font-family:Georgia,serif;text-align:center}
+.lamp{font-size:56px;filter:drop-shadow(0 0 22px #ffcf6a88)}
+h1{font-size:clamp(34px,9vw,64px);margin:12px 0;letter-spacing:.04em}
+p{color:#9fb0bd;font:14px/1.6 Arial,sans-serif;margin:0 0 28px}
+button{padding:14px 22px;min-width:240px;border:1px solid #6c8aa3;background:#1b2632;color:#e8eef2;font:bold 13px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+button:hover{background:#26384a}
+#msg{min-height:20px;margin-top:16px;color:#ffcf6a;font:13px Arial,sans-serif}
+</style>
+</head>
+<body>
+<main>
+  <div class="lamp">🏮</div>
+  <h1>Хроники Фонаря</h1>
+  <p>Новая игра. Отдельный проект, не связанный с «Королевствами Пепла».</p>
+  <button id="start" type="button">Начать</button>
+  <div id="msg" aria-live="polite"></div>
+</main>
+<script>
+document.getElementById('start').onclick=()=>{document.getElementById('msg').textContent='Игра в разработке.'};
+</script>
+</body>
+</html>
