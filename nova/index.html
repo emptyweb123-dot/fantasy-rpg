@@ -78,7 +78,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .nav button:active{transform:scale(.93)}
 
 /* спутники */
-.main{overflow:hidden}
+.main{overflow:hidden;overflow:clip}
 .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);animation:blink 2.4s infinite;transition:opacity .3s}
 .main[data-open="sat"] .hint,.main[data-open="up"] .hint,.hint.hide{opacity:0;pointer-events:none;animation:none}
 @keyframes blink{50%{opacity:.4}}
@@ -89,6 +89,22 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .utabs button{all:unset;cursor:pointer;text-align:center;padding:8px 0;font-family:Orbitron,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.12em;
   color:var(--dim);background:#0e1a2e;border:1px solid var(--line);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 .utabs button.on{color:var(--cyan);border-color:#3fe0ff66;background:linear-gradient(180deg,#3fe0ff26,#3fe0ff08);text-shadow:0 0 8px #3fe0ff88}
+.ulist{overflow:auto;min-height:0;padding:6px;display:grid;gap:4px}
+.urow{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid var(--line);background:#0e1a2e;min-width:0;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.urow .ico{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#060c18;border:1px solid var(--line)}
+.urow .inf{flex:1;min-width:0}
+.urow .nm{font-size:12.5px;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .nm small{display:block;font-size:10px;color:var(--gold);font-weight:700;letter-spacing:.02em;margin-top:2px}
+.ub{all:unset;cursor:pointer;flex:none;width:70px;padding:3px 0 4px;text-align:center;line-height:1.1;border:1px solid #3fe0ff55;
+  background:linear-gradient(180deg,#3fe0ff2a,#3fe0ff0a);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.ub i{display:block;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--cyan);text-transform:uppercase}
+.ub b{font-family:Orbitron,sans-serif;font-size:10.5px;color:var(--gold)}
+.ub.s{border-color:#b18cff66;background:linear-gradient(180deg,#b18cff2a,#b18cff0a)}.ub.s i{color:var(--violet)}
+.ub:active{transform:scale(.94)}
+.ub:disabled{cursor:default;border-color:var(--line);background:#121d31}.ub:disabled i,.ub:disabled b{color:#56708f}
+.mpop{font-family:Orbitron,sans-serif;font-weight:800;font-size:7px;fill:#ffc94a;paint-order:stroke;stroke:#060a14;stroke-width:1.5px;animation:mpop 1s ease-out forwards}
+@keyframes mpop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-10px)}}
 .ubody{padding:22px 12px 26px;text-align:center;font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
 .sh-head{display:flex;align-items:baseline;gap:8px;padding:9px 10px 7px 12px;border-bottom:1px solid var(--line)}
 .sh-head b{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
@@ -169,9 +185,9 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
       <div class="sats" id="sats"></div>
     </section>
     <section class="sheet" id="upSheet">
-      <div class="sh-head"><b>Апгрейд</b><small></small><button class="x" data-close aria-label="Закрыть">✕</button></div>
-      <div class="utabs" id="utabs"><button class="on" data-u="sat">Спутник</button><button data-u="planet">Планета</button><button data-u="core">Ядро</button></div>
-      <div class="ubody" id="ubody">Улучшения скоро появятся</div>
+      <div class="sh-head"><b>Апгрейд</b><small id="upInfo"></small><button class="x" data-close aria-label="Закрыть">✕</button></div>
+      <div class="utabs" id="utabs"><button class="on" data-u="sat">Спутник</button><button data-u="planet">Планета</button><button data-u="fleet">Флот</button></div>
+      <div class="ulist" id="ulist"></div>
     </section>
     <div class="hint" id="hint">Тапай по планете</div>
   </main>
@@ -202,11 +218,11 @@ function select(b){const on=b&&!b.classList.contains('on');navBtns.forEach(x=>x.
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b)});
 document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>select(null));
 document.getElementById('utabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  document.querySelectorAll('#utabs button').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('#utabs button').forEach(x=>x.classList.toggle('on',x===b));utab=b.dataset.u;renderUp()});
 
 // ---------- состояние ----------
 const SAVE='novaSave1';
-let G={money:0,crystals:0,sats:[]};
+let G={money:0,crystals:0,sats:[],li:[],ls:[]};
 try{const d=JSON.parse(localStorage.getItem(SAVE));if(d)G=Object.assign(G,d)}catch(e){}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
 addEventListener('pagehide',save);setInterval(save,5000);
@@ -217,14 +233,14 @@ function hud(){$m.textContent=fmt(G.money);$c.textContent=fmt(G.crystals)}
 // ---------- спутники ----------
 // orbit: rx, ry, наклон, скорость (рад/с)
 const SATS=[
- {n:'Пепел',p:1,k:'Серая луна',c1:'#e3ebf3',c2:'#7d8a99',r:5,R:68,v:.55},
- {n:'Иней',p:15,k:'Ледяная луна',c1:'#e8fbff',c2:'#5fb6d6',r:5.5,R:76,v:-.46},
- {n:'Изумруд',p:100,k:'Лесная луна',c1:'#b9ffd2',c2:'#2f9e64',r:6,R:84,v:.4},
- {n:'Янтарь',p:500,k:'Песчаная луна',c1:'#ffe7a8',c2:'#c98a2a',r:6.5,R:92,v:-.34},
- {n:'Рубин',p:2500,k:'Ржавая луна',c1:'#ffc2a8',c2:'#b5442c',r:6,R:100,v:.3},
- {n:'Аметист',p:12000,k:'Кристальная луна',c1:'#e6d4ff',c2:'#7a52d1',r:7,R:108,v:-.26},
- {n:'Лава',p:60000,k:'Огненная луна',c1:'#fff0a0',c2:'#e2501f',r:7.5,R:116,v:.22},
- {n:'Неон',p:300000,k:'Энергетическая луна',c1:'#ffffff',c2:'#ff4fb0',r:8,R:124,v:-.19},
+ {n:'Пепел',inc:2,p:1,k:'Серая луна',c1:'#e3ebf3',c2:'#7d8a99',r:5,R:68,v:.55},
+ {n:'Иней',inc:12,p:15,k:'Ледяная луна',c1:'#e8fbff',c2:'#5fb6d6',r:5.5,R:76,v:-.46},
+ {n:'Изумруд',inc:60,p:100,k:'Лесная луна',c1:'#b9ffd2',c2:'#2f9e64',r:6,R:84,v:.4},
+ {n:'Янтарь',inc:250,p:500,k:'Песчаная луна',c1:'#ffe7a8',c2:'#c98a2a',r:6.5,R:92,v:-.34},
+ {n:'Рубин',inc:1100,p:2500,k:'Ржавая луна',c1:'#ffc2a8',c2:'#b5442c',r:6,R:100,v:.3},
+ {n:'Аметист',inc:4800,p:12000,k:'Кристальная луна',c1:'#e6d4ff',c2:'#7a52d1',r:7,R:108,v:-.26},
+ {n:'Лава',inc:22000,p:60000,k:'Огненная луна',c1:'#fff0a0',c2:'#e2501f',r:7.5,R:116,v:.22},
+ {n:'Неон',inc:100000,p:300000,k:'Энергетическая луна',c1:'#ffffff',c2:'#ff4fb0',r:8,R:124,v:-.19},
 ];
 const MOON_CR=[[-.35,-.2,.28],[.3,.25,.2],[-.05,.45,.14],[.4,-.35,.12]];
 function satShape(i,sc,id){const m=SATS[i],r=m.r*sc,g=id||('mg'+i);return `
@@ -240,12 +256,16 @@ function launch(i){
   o.setAttribute('cx',110);o.setAttribute('cy',110);o.setAttribute('r',m.R);o.setAttribute('fill','none');o.setAttribute('stroke','#3fe0ff');
   o.setAttribute('stroke-width','.7');o.setAttribute('stroke-dasharray','1 5');o.setAttribute('opacity','.45');orbG.appendChild(o);
   const g=document.createElementNS(NS0,'g');g.innerHTML=satShape(i,1);satF.appendChild(g);
-  live.push({i,g,a:Math.random()*6.28})}
+  live.push({i,g,a:Math.random()*6.28,t:0})}
 G.sats.forEach((own,i)=>own&&launch(i));
 let last=performance.now();
 (function orbit(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  for(const L of live){const m=SATS[L.i];L.a+=m.v*dt;
-    L.g.setAttribute('transform',`translate(${(110+Math.cos(L.a)*m.R).toFixed(2)} ${(110+Math.sin(L.a)*m.R).toFixed(2)})`)}
+  for(const L of live){const m=SATS[L.i],k=spdK(L.i);L.a+=m.v*k*dt;L.t+=Math.abs(m.v)*k*dt;
+    const x=110+Math.cos(L.a)*m.R,y=110+Math.sin(L.a)*m.R;
+    L.g.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    if(L.t>=2*Math.PI){L.t-=2*Math.PI;const v=income(L.i);G.money+=v;hud();
+      const t=document.createElementNS(NS0,'text');t.setAttribute('x',x.toFixed(1));t.setAttribute('y',(y-m.r-3).toFixed(1));t.setAttribute('text-anchor','middle');
+      t.setAttribute('class','mpop');t.textContent='+'+fmt(v);satF.appendChild(t);setTimeout(()=>t.remove(),1000)}}
   requestAnimationFrame(orbit)})(last);
 
 const satsEl=document.getElementById('sats');let sig='';
@@ -259,6 +279,33 @@ function renderSats(){
   document.getElementById('satCount').textContent=G.sats.filter(Boolean).length+' / 8 на орбите'}
 satsEl.addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const i=+b.dataset.i,s=SATS[i];
   if(G.money<s.p||G.sats[i])return;G.money-=s.p;G.sats[i]=true;launch(i);hud();renderSats();save()});
+// ---------- улучшения спутников ----------
+const SPD_MAX=10;
+function lvI(i){return G.li[i]||1}function lvS(i){return G.ls[i]||1}
+function income(i){return SATS[i].inc*(1+.6*(lvI(i)-1))}
+function spdK(i){return 1+.15*(lvS(i)-1)}
+function perSec(i){return income(i)*Math.abs(SATS[i].v)*spdK(i)/(2*Math.PI)}
+function costI(i){return Math.ceil(Math.max(2,SATS[i].p*2)*Math.pow(1.6,lvI(i)-1))}
+function costS(i){return Math.ceil(Math.max(5,SATS[i].p*4)*Math.pow(2,lvS(i)-1))}
+const ulist=document.getElementById('ulist'),upInfo=document.getElementById('upInfo');let utab='sat',usig='';
+const coinI='<svg viewBox="0 0 28 28" width="9" height="9" style="vertical-align:-1px;margin-left:2px"><polygon points="14,2 24.4,8 24.4,20 14,26 3.6,20 3.6,8" fill="currentColor"/></svg>';
+function renderUp(){
+  let tot=0;SATS.forEach((s,i)=>{if(G.sats[i])tot+=perSec(i)});upInfo.textContent='доход ≈ '+(tot<10?tot.toFixed(1):fmt(tot))+' /с';
+  const owned=SATS.map((s,i)=>i).filter(i=>G.sats[i]);
+  const ns=utab+'|'+owned.map(i=>lvI(i)+','+lvS(i)+','+(G.money>=costI(i))+(G.money>=costS(i))).join(';');if(ns===usig)return;usig=ns;
+  if(utab!=='sat'){ulist.innerHTML='<div class="ubody">Улучшения скоро появятся</div>';return}
+  if(!owned.length){ulist.innerHTML='<div class="ubody">Купи первую луну во вкладке «Спутники»</div>';return}
+  ulist.innerHTML=owned.map(i=>{const s=SATS[i],mx=lvS(i)>=SPD_MAX;return `<div class="urow">
+    <div class="ico"><svg viewBox="-13 -13 26 26" width="30" height="30">${satShape(i,1.25,'uc'+i)}</svg></div>
+    <div class="inf"><div class="nm">${s.n}<small>+${fmt(income(i))} за оборот</small></div></div>
+    <button class="ub" data-a="i" data-i="${i}" ${G.money<costI(i)?'disabled':''}><i>Доход ${lvI(i)}</i><b>${fmt(costI(i))}${coinI}</b></button>
+    <button class="ub s" data-a="s" data-i="${i}" ${mx||G.money<costS(i)?'disabled':''}><i>Скорость ${lvS(i)}</i><b>${mx?'МАКС':fmt(costS(i))+coinI}</b></button>
+  </div>`}).join('')}
+ulist.addEventListener('click',e=>{const b=e.target.closest('.ub');if(!b||b.disabled)return;const i=+b.dataset.i;
+  if(b.dataset.a==='i'){const c=costI(i);if(G.money<c)return;G.money-=c;G.li[i]=lvI(i)+1}
+  else{const c=costS(i);if(G.money<c||lvS(i)>=SPD_MAX)return;G.money-=c;G.ls[i]=lvS(i)+1}
+  hud();renderUp();renderSats();save()});
+setInterval(renderUp,250);
 function bump(){$m.classList.remove('bump');void $m.offsetWidth;$m.classList.add('bump')}
 hud();renderSats();setInterval(renderSats,250);if(G.money>0||G.sats.some(Boolean))document.getElementById('hint').classList.add('hide');
 
