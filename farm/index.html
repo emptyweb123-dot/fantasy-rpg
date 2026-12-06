@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8ee">
+<title>Агрохолдинг</title>
+<style>
+:root{
+  --bg:#f5f7ec;--card:#fff;--line:#e2e6d2;--text:#2f3a24;--muted:#88917a;
+  --gold:#c98a10;--crystal:#2f8fd6;--green:#3fae6a;--red:#e2574c;--accent:#7cb342;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;overflow:hidden}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+
+/* ---------- верх ---------- */
+.top{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#fbfcf6;border-bottom:1px solid var(--line)}
+.res{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px 0 4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.res.money{--c:var(--gold)}.res.crystals{--c:var(--crystal)}
+.res .ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.res .ico svg{width:18px;height:18px}
+.res .txt{min-width:0;display:flex;flex-direction:column;line-height:1}
+.res .label{font:700 7.5px Arial;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.res .value{margin-top:2px;font:800 15px Arial;color:var(--c);white-space:nowrap}
+.res .rate{margin-left:auto;font:800 10px Arial;color:var(--green);white-space:nowrap}
+
+/* ---------- ферма ---------- */
+.farm{position:relative;flex:none;background:#9fd273;user-select:none;border-bottom:1px solid var(--line)}
+.farm svg{display:block;width:100%;height:auto;max-height:47vh}
+.bld,.src{cursor:pointer}
+.smoke{animation:smoke 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.smoke.b{animation-delay:1.3s}
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:.85}100%{transform:translate(6px,-16px) scale(1.5);opacity:0}}
+.sway{animation:sway 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes sway{50%{transform:skewX(-6deg)}}
+.wheel{animation:sp .8s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes sp{to{transform:rotate(360deg)}}
+.water{animation:water 3s ease-in-out infinite}
+@keyframes water{50%{opacity:.75}}
+.locked{opacity:.92}
+.sel-ring{opacity:0;transition:opacity .2s}
+.on .sel-ring{opacity:1}
+.pop{position:absolute;font:800 13px Arial;color:#fff;pointer-events:none;animation:pop .9s ease-out forwards;text-shadow:0 1px 3px #0009}
+@keyframes pop{to{transform:translateY(-30px);opacity:0}}
+
+/* ---------- склады-чипы ---------- */
+.stock{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 8px 0}
+.sc{display:flex;flex-direction:column;align-items:center;padding:4px 2px;border-radius:10px;background:var(--card);border:1px solid var(--line);font:800 10px Arial;line-height:1.15}
+.sc i{font-style:normal;font-size:15px}
+.sc small{font:700 8px Arial;color:var(--muted)}
+.sc.full{border-color:#f2b0aa;background:#fff6f5;color:var(--red)}
+.sc.off{opacity:.4}
+
+/* ---------- панель ---------- */
+.panel{flex:1;min-height:0;overflow:auto;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;background:#e9eddc;border-radius:12px;margin-bottom:8px}
+.tabs button{border:0;border-radius:9px;padding:8px 4px;background:transparent;font:800 10.5px Arial;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--text);box-shadow:0 1px 4px #5a6a3a22}
+.card{padding:8px;margin-bottom:6px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .3s,background .3s}
+.card.flash{border-color:var(--accent);background:#f6fbef}
+.card .hd{display:grid;grid-template-columns:38px 1fr;gap:9px;align-items:center}
+.card .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:#f1f4e6}
+.card .nm{font:800 12.5px Arial}
+.card .nm em{font-style:normal;font:700 10px Arial;color:var(--muted);margin-left:4px}
+.card .ef{margin-top:2px;font:700 10.5px Arial;color:var(--muted)}
+.card .st{margin-top:3px;font:800 10px Arial}
+.st.ok{color:var(--green)}.st.warn{color:#d9822b}.st.bad{color:var(--red)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.btns.one{grid-template-columns:1fr}
+.btn{padding:8px 8px;border:0;border-radius:11px;cursor:pointer;background:var(--green);color:#fff;font:800 11px Arial;box-shadow:0 3px 0 #2f8a52;display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.15}
+.btn small{font:700 9px Arial;opacity:.85}
+.btn.q{background:#f0a83a;box-shadow:0 3px 0 #c47f1e}
+.btn.open{background:#7cb342;box-shadow:0 3px 0 #5a8a2a}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{background:#d9dccf;color:#9aa08c;box-shadow:0 3px 0 #c4c8b6;cursor:default;transform:none}
+.coin{width:11px;height:11px;border-radius:50%;background:#ffd66b;border:1.5px solid #fff;flex:none}
+.head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 6px;font:800 13px Arial}
+.head small{font:700 10px Arial;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;transition:.3s;background:#2f3a24;color:#fff;font:700 12px Arial;padding:10px 14px;border-radius:12px;z-index:10;max-width:90vw;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.btn small i{font-style:normal;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="res money">
+      <div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e9a53a"/></linearGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#gC)" stroke="#b8761a" stroke-width="1.5"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#b8761a" stroke-width="1.4" opacity=".7"/></svg></div>
+      <div class="txt"><span class="label">Деньги</span><span class="value" id="money">0</span></div>
+      <span class="rate" id="rate"></span>
+    </div>
+    <div class="res crystals">
+      <div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9f3ff"/><stop offset="1" stop-color="#6a7cff"/></linearGradient></defs><path d="M16 3l9 9-9 17L7 12z" fill="url(#gK)" stroke="#3e4fd1" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+      <div class="txt"><span class="label">Кристаллы</span><span class="value" id="crystals">0</span></div>
+    </div>
+  </header>
+
+  <section class="farm" id="farm" aria-label="Ферма, вид сверху">
+    <svg id="scene" viewBox="0 0 400 262" preserveAspectRatio="xMidYMid meet" font-family="Arial,sans-serif">
+      <defs>
+        <pattern id="grass" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#a3d677"/><path d="M3 5l1-2 1 2M11 12l1-2 1 2" stroke="#8cc45f" stroke-width=".8" fill="none"/></pattern>
+        <pattern id="soil" width="176" height="9" patternUnits="userSpaceOnUse"><rect width="176" height="9" fill="#b98a5a"/><rect y="6" width="176" height="3" fill="#a77a4c"/></pattern>
+        <pattern id="roof-bakery" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#d9534f"/><path d="M0 4.5H8M4 0V2.5" stroke="#0000001f" stroke-width=".8"/></pattern><pattern id="roof-dairy" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#f3c43e"/><path d="M0 4.5H8M4 0V2.5" stroke="#0000001f" stroke-width=".8"/></pattern><pattern id="roof-cakes" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#ef6f9a"/><path d="M0 4.5H8M4 0V2.5" stroke="#0000001f" stroke-width=".8"/></pattern>
+      </defs>
+      <rect width="400" height="262" fill="url(#grass)"/>
+      <!-- верхняя полоса: амбар, вывеска, город -->
+      <g id="barn" class="bld" data-b="barn">
+        <rect x="8" y="6" width="58" height="32" rx="2" fill="#d9534f" stroke="#a83b37" stroke-width="1.5"/>
+        <path d="M8 6 L37 -4 L66 6z" fill="#8d3a36"/>
+        <rect x="27" y="18" width="20" height="20" fill="#fff" stroke="#a83b37"/><path d="M27 18l20 20M47 18l-20 20" stroke="#d9534f" stroke-width="2"/>
+        <rect x="10" y="9" width="14" height="7" rx="1" fill="#fff"/><text x="17" y="12.8" font-size="4" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#a83b37">АМБАР</text>
+      </g>
+      <g transform="translate(150 20)">
+        <rect x="-62" y="-11" width="124" height="20" rx="10" fill="#fff" stroke="#7cb342" stroke-width="2"/>
+        <text x="0" y="-.6" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#4a7a22" letter-spacing="1">🌾 АГРОХОЛДИНГ</text>
+      </g>
+      <g id="city">
+        <rect x="300" y="0" width="100" height="36" fill="#cfe6f6"/>
+        <g fill="#8fa8c4"><rect x="306" y="12" width="12" height="24"/><rect x="320" y="4" width="14" height="32"/><rect x="336" y="16" width="10" height="20"/><rect x="380" y="8" width="14" height="28"/></g>
+        <g fill="#fff9"><rect x="323" y="8" width="3" height="3"/><rect x="328" y="8" width="3" height="3"/><rect x="323" y="15" width="3" height="3"/><rect x="328" y="22" width="3" height="3"/><rect x="383" y="12" width="3" height="3"/><rect x="388" y="19" width="3" height="3"/></g>
+        <rect x="350" y="20" width="26" height="12" rx="2" fill="#fff" stroke="#e0912f"/><text x="363" y="26.3" font-size="5" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#c27417">РЫНОК</text>
+        <text x="350" y="42" font-size="5" font-weight="800" fill="#4f6f95">ГОРОД</text>
+      </g>
+      <!-- дороги и тропинки -->
+      <rect x="352" y="36" width="22" height="226" fill="#b9bfc6"/>
+      <line x1="363" y1="40" x2="363" y2="262" stroke="#fff" stroke-width="1.4" stroke-dasharray="7 6"/>
+      <g fill="#d8bf92"><rect x="186" y="73" width="66" height="8" rx="4"/><rect x="186" y="145" width="66" height="8" rx="4"/><rect x="186" y="217" width="66" height="8" rx="4"/><rect x="204" y="77" width="8" height="144" rx="4"/>
+        <rect x="336" y="73" width="18" height="8"/><rect x="336" y="145" width="18" height="8"/><rect x="336" y="217" width="18" height="8"/></g>
+      <g id="world"></g>
+      <g id="flow"></g>
+      <g id="truck"><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#f0a83a" stroke="#c47f1e"/><rect x="-6" y="-12" width="12" height="7" rx="2" fill="#cfeaff"/><g id="tcargo"></g></g>
+    </svg>
+  </section>
+
+  <div class="stock" id="stock"></div>
+
+  <div class="panel" id="panel">
+    <div class="tabs"><button type="button" data-t="fm" class="on">Ферма</button><button type="button" data-t="ct">Город и склад</button><button type="button" data-t="up">Технологии</button></div>
+    <div id="v-fm"></div><div id="v-ct" hidden></div><div id="v-up" hidden></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+  // ---------- ресурсы ----------
+  const RES={
+    wheat :{name:'Пшеница',icon:'🌾',value:1, raw:true},
+    milk  :{name:'Молоко', icon:'🥛',value:3, raw:true},
+    eggs  :{name:'Яйца',   icon:'🥚',value:2, raw:true},
+    bread :{name:'Хлеб',   icon:'🍞',value:7},
+    cheese:{name:'Сыр',    icon:'🧀',value:12},
+    cake  :{name:'Торт',   icon:'🍰',value:22},
+  };
+  const ORDER=['wheat','milk','eggs','bread','cheese','cake'];
+  // ---------- здания: источники и переработка ----------
+  const B=[
+    {id:'field', name:'Поле',          icon:'🌾',kind:'src', out:'wheat', r0:1.0, open:0,     c0:10,  row:0},
+    {id:'bakery',name:'Пекарня',       icon:'🍞',kind:'proc',out:'bread', in:{wheat:2}, r0:.4, open:80, c0:40, row:0},
+    {id:'cows',  name:'Коровник',      icon:'🐄',kind:'src', out:'milk',  r0:.5,  open:400,   c0:60,  row:1},
+    {id:'dairy', name:'Сыроварня',     icon:'🧀',kind:'proc',out:'cheese',in:{milk:2}, r0:.25, open:1500, c0:200, row:1},
+    {id:'hens',  name:'Курятник',      icon:'🐔',kind:'src', out:'eggs',  r0:.6,  open:5000,  c0:600, row:2},
+    {id:'cakes', name:'Кондитерская',  icon:'🍰',kind:'proc',out:'cake',  in:{eggs:1,wheat:1}, r0:.2, open:15000, c0:2000, row:2},
+  ];
+  const ROWY=[48,120,192]; // верх ряда
+  const KEY='farmSave1';
+  let S={money:20,crystals:0,earned:0,b:B.map((b,i)=>({own:i===0,lv:1,q:1})),stock:Object.fromEntries(ORDER.map(k=>[k,0])),
+         truck:1,market:1,barn:1,fert:1,vet:1,night:1,t:Date.now()};
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.b&&d.stock)S=Object.assign(S,d)}catch(e){}
+  let tab='fm';
+
+  // ---------- формулы ----------
+  const isAnimal=b=>b.id==='cows'||b.id==='hens';
+  const rate=(i,dl)=>{const b=B[i],u=S.b[i];let r=b.r0*Math.pow(1.25,u.lv-1+(dl||0));if(b.id==='field')r*=1+.2*(S.fert-1);if(isAnimal(b))r*=1+.2*(S.vet-1);return r};
+  const qMul=(i,d)=>1+.1*(S.b[i].q-1+(d||0));
+  const cap=k=>Math.round((RES[k].raw?60:30)*Math.pow(1.6,S.barn-1));
+  const truckCap=l=>1.5*Math.pow(1.3,(l||S.truck)-1);
+  const mkt=d=>1+.08*(S.market-1+(d||0));
+  const valueOf=k=>{const bi=B.findIndex(b=>b.out===k);return RES[k].value*qMul(bi)*mkt()};
+  const fmt=n=>n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n)+'';
+  const fr=n=>n>=100?fmt(n):n>=10?n.toFixed(1):n.toFixed(2);
+  const consumerOwned=k=>B.some((b,i)=>b.in&&b.in[k]&&S.b[i].own);
+
+  // ---------- симуляция ----------
+  const flowStat={}; // сколько реально прошло за тик (для визуала)
+  let incomeAcc=0;
+  function step(dt,visual){
+    // источники
+    B.forEach((b,i)=>{if(b.kind!=='src'||!S.b[i].own)return;const k=b.out,add=Math.min(rate(i)*dt,cap(k)-S.stock[k]);if(add>0)S.stock[k]+=add;flowStat[b.id]=add/dt});
+    // переработка
+    B.forEach((b,i)=>{if(b.kind!=='proc'||!S.b[i].own)return;let n=rate(i)*dt;
+      for(const k in b.in)n=Math.min(n,S.stock[k]/b.in[k]);n=Math.min(n,cap(b.out)-S.stock[b.out]);n=Math.max(0,n);
+      for(const k in b.in)S.stock[k]-=n*b.in[k];S.stock[b.out]+=n;flowStat[b.id]=n/dt});
+    // грузовик продаёт: сначала самое дорогое; сырьё — только если его некому перерабатывать или склад им забит
+    let left=truckCap()*dt,earned=0;
+    const sellable=ORDER.filter(k=>!RES[k].raw||!consumerOwned(k)||S.stock[k]>=cap(k)-.5).sort((a,b)=>valueOf(b)-valueOf(a));
+    for(const k of sellable){if(left<=0)break;const n=Math.min(left,S.stock[k]);if(n<=0)continue;S.stock[k]-=n;left-=n;earned+=n*valueOf(k)}
+    flowStat.truck=(truckCap()*dt-left)/dt;
+    earn(earned,!visual);
+  }
+  function earn(v,quiet){const before=Math.floor(S.earned/1000);S.earned+=v;S.money+=v;incomeAcc+=v;const after=Math.floor(S.earned/1000);if(after>before){S.crystals+=after-before;if(!quiet)toast('+'+(after-before)+' 💎 за каждые 1000 монет')}}
+
+  // ---------- мир (SVG) ----------
+  const world=$('world'),animals=[];
+  function lockSVG(x,y,label){const w=label.length*3.3+22;return `<g><rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="9" fill="#fffe" stroke="#c9cdb8"/><g transform="translate(${x-w/2+8} ${y})"><rect x="-3" y="-1.5" width="6" height="5" rx="1" fill="#88917a"/><path d="M-1.8 -1.5v-1.2a1.8 1.8 0 0 1 3.6 0v1.2" stroke="#88917a" stroke-width="1.1" fill="none"/></g><text x="${x+5}" y="${y+.4}" font-size="6" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#5a6450">${label}</text></g>`}
+  function srcSVG(i){
+    const b=B[i],u=S.b[i],y=ROWY[b.row];
+    if(b.id==='field'){
+      let h=`<rect x="8" y="${y}" width="178" height="58" rx="4" fill="url(#soil)" stroke="#8a6a44" stroke-width="1.5"/>`;
+      for(let r=0;r<6;r++){h+=`<g class="sway" style="animation-delay:${(r*.25).toFixed(2)}s">`;for(let x=14;x<182;x+=7)h+=`<path d="M${x} ${y+8+r*9} v-5" stroke="#c9a227" stroke-width="1.2"/><ellipse cx="${x}" cy="${y+3+r*9}" rx="1.4" ry="2.4" fill="#f0c94a"/>`;h+='</g>'}
+      h+=`<g id="tractor"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#d9534f" stroke="#a83b37"/><rect x="0" y="-4" width="6" height="8" rx="1" fill="#cfeaff"/><rect x="-11" y="-8" width="5" height="4" rx="1" fill="#333"/><rect x="-11" y="4" width="5" height="4" rx="1" fill="#333"/><rect x="5" y="-8" width="4" height="3" rx="1" fill="#333"/><rect x="5" y="5" width="4" height="3" rx="1" fill="#333"/></g>`;
+      return h;
+    }
+    if(b.id==='cows'){
+      let h=`<rect x="8" y="${y}" width="178" height="58" rx="4" fill="#b7e08f" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"/>
+        <ellipse class="water" cx="160" cy="${y+16}" rx="18" ry="9" fill="#7fc6ea" stroke="#5aa9d0"/><rect x="18" y="${y+42}" width="30" height="8" rx="2" fill="#a6764c"/><rect x="20" y="${y+43.5}" width="26" height="5" rx="1.5" fill="#d8c27a"/>`;
+      return h;
+    }
+    if(b.id==='hens'){
+      return `<rect x="8" y="${y}" width="178" height="58" rx="4" fill="#d9c79a" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"/>
+        <rect x="14" y="${y+6}" width="40" height="34" rx="3" fill="#f6e6c4" stroke="#b8935c"/><path d="M12 ${y+8} L34 ${y-2} L56 ${y+8}z" fill="#d9822b"/><rect x="28" y="${y+26}" width="12" height="14" rx="5" fill="#7a5a3a"/>
+        <rect x="70" y="${y+44}" width="24" height="6" rx="3" fill="#f0c94a"/><rect x="100" y="${y+44}" width="24" height="6" rx="3" fill="#7fc6ea"/>`;
+    }
+  }
+  function procSVG(i){
+    const b=B[i],y=ROWY[b.row],roof={bakery:'#d9534f',dairy:'#f3c43e',cakes:'#ef6f9a'}[b.id],sign={bakery:'ПЕКАРНЯ',dairy:'СЫРОВАРНЯ',cakes:'КОНДИТЕРСКАЯ'}[b.id];
+    return `<rect x="250" y="${y+4}" width="88" height="52" rx="4" fill="#fff8ec" stroke="#b8935c" stroke-width="1.5"/>
+      <rect x="252" y="${y+6}" width="84" height="26" rx="3" fill="url(#roof-${b.id})"/>
+      <rect x="252" y="${y+6}" width="84" height="26" rx="3" fill="none" stroke="#0002"/>
+      <rect x="318" y="${y-2}" width="9" height="12" fill="#8d6e63"/>
+      <circle class="smoke" cx="322" cy="${y-6}" r="4" fill="#fff"/><circle class="smoke b" cx="322" cy="${y-6}" r="3.4" fill="#fff"/>
+      <rect x="${294-sign.length*2.3}" y="${y+35}" width="${sign.length*4.6}" height="9" rx="4.5" fill="${roof}"/>
+      <text x="294" y="${y+39.8}" font-size="5.2" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#fff" letter-spacing=".4">${sign}</text>
+      <rect x="255" y="${y+46}" width="10" height="8" rx="1" fill="#cfeaff"/><rect x="323" y="${y+46}" width="10" height="8" rx="1" fill="#cfeaff"/>
+      <rect x="289" y="${y+46}" width="10" height="10" rx="1" fill="#a6764c"/>`;
+  }
+  function badge(x,y,k){return `<g><rect x="${x-17}" y="${y-6}" width="34" height="12" rx="6" fill="#fffe" stroke="#0001"/><text class="bdg" data-k="${k}" x="${x}" y="${y+.4}" font-size="6.2" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#3a4a2a"></text></g>`}
+  function buildWorld(){
+    world.innerHTML='';animals.length=0;
+    B.forEach((b,i)=>{
+      const g=document.createElementNS(NS,'g'),y=ROWY[b.row],own=S.b[i].own,x0=b.kind==='src'?8:250,w=b.kind==='src'?178:88;
+      g.classList.add(b.kind==='src'?'src':'bld');g.dataset.i=i;
+      g.innerHTML=`<rect class="sel-ring" x="${x0-3}" y="${y-3}" width="${w+6}" height="64" rx="7" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/>`
+        +(own?(b.kind==='src'?srcSVG(i):procSVG(i))+(b.kind==='src'?badge(x0+w-22,y+8,b.out):badge(x0+22,y+20,b.out))
+             :`<rect x="${x0}" y="${y}" width="${w}" height="58" rx="5" fill="#ffffff55" stroke="#ffffffaa" stroke-width="1.5" stroke-dasharray="5 3"/>`
+              +`<text x="${x0+w/2}" y="${y+18}" font-size="16" text-anchor="middle" dominant-baseline="central" opacity=".55">${b.icon}</text>`
+              +lockSVG(x0+w/2,y+40,b.name+' · '+fmt(b.open)));
+      world.appendChild(g);b.g=g;
+      if(own&&isAnimal(b)){
+        const n=Math.min(2+S.b[i].lv,b.id==='cows'?6:8);
+        for(let k=0;k<n;k++){const a=document.createElementNS(NS,'g');
+          a.innerHTML=b.id==='cows'
+            ?`<ellipse cx="0" cy="0" rx="8" ry="5" fill="#fff" stroke="#555" stroke-width=".7"/><ellipse cx="-2" cy="-1" rx="2.4" ry="1.8" fill="#333"/><ellipse cx="3" cy="1.5" rx="1.8" ry="1.4" fill="#333"/><ellipse cx="9" cy="0" rx="3" ry="2.6" fill="#f3c9b5" stroke="#555" stroke-width=".6"/>`
+            :`<circle cx="0" cy="0" r="3.6" fill="#fff" stroke="#bbb" stroke-width=".6"/><path d="M-1 -3.6 l1 -2 l1 2z" fill="#e2574c"/><path d="M3.4 0 l2 .8 l-2 .8z" fill="#f3a53a"/>`;
+          world.appendChild(a);
+          const area=b.id==='cows'?[22,y+12,140,y+48]:[64,y+8,180,y+40];
+          animals.push({el:a,area,x:area[0]+Math.random()*(area[2]-area[0]),y:area[1]+Math.random()*(area[3]-area[1]),tx:0,ty:0,wait:0,sp:b.id==='cows'?6:14,dir:1,hen:b.id==='hens'});
+        }
+      }
+    });
+  }
+
+  // ---------- интерфейс ----------
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+  function showTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['fm','ct','up'].forEach(k=>$('v-'+k).hidden=k!==t);render(true)}
+  const coin=n=>'<i class="coin"></i>'+fmt(n);
+  function buy(cost,fn){if(S.money<cost)return;S.money-=cost;fn();save();render(true)}
+  const C={
+    lv:i=>Math.ceil(B[i].c0*Math.pow(1.55,S.b[i].lv-1)),
+    q:i=>Math.ceil(B[i].c0*2.2*Math.pow(1.7,S.b[i].q-1)),
+    truck:()=>Math.ceil(30*Math.pow(1.6,S.truck-1)),
+    market:()=>Math.ceil(300*Math.pow(1.9,S.market-1)),
+    barn:()=>Math.ceil(50*Math.pow(1.8,S.barn-1)),
+    fert:()=>Math.ceil(150*Math.pow(2,S.fert-1)),
+    vet:()=>Math.ceil(500*Math.pow(2,S.vet-1)),
+    night:()=>Math.ceil(400*Math.pow(2.4,S.night-1)),
+  };
+  function status(i){
+    const b=B[i],u=S.b[i];if(!u.own)return['',''];
+    if(b.kind==='src'){const k=b.out;if(S.stock[k]>=cap(k)-.5)return['bad','Склад '+RES[k].name.toLowerCase()+' полон — нужна переработка или грузовик'];return['ok','Работает: '+fr(rate(i))+' '+RES[k].icon+'/с']}
+    const need=Object.keys(b.in).find(k=>S.stock[k]<b.in[k]);
+    if(need)return['warn','Простаивает — мало: '+RES[need].icon+' '+RES[need].name.toLowerCase()];
+    if(S.stock[b.out]>=cap(b.out)-.5)return['bad','Склад '+RES[b.out].name.toLowerCase()+' полон — улучши грузовик'];
+    return['ok','Работает: '+fr(flowStat[b.id]||0)+' '+RES[b.out].icon+'/с'];
+  }
+  function card(icon,name,lv,ef,stCls,stTxt,btns,id){
+    const d=document.createElement('div');d.className='card';if(id)d.id=id;
+    d.innerHTML='<div class="hd"><div class="ic">'+icon+'</div><div><div class="nm">'+name+(lv?'<em>'+lv+'</em>':'')+'</div><div class="ef">'+ef+'</div>'+(stTxt?'<div class="st '+stCls+'">'+stTxt+'</div>':'')+'</div></div>';
+    const w=document.createElement('div');w.className='btns'+(btns.length===1?' one':'');
+    btns.forEach(([html,cls,dis,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'');b.innerHTML=html;b.disabled=dis;b.onclick=fn;w.appendChild(b)});
+    d.appendChild(w);return d;
+  }
+  function recipe(b){return Object.entries(b.in).map(([k,n])=>n+' '+RES[k].icon).join(' + ')+' → 1 '+RES[b.out].icon}
+  let lastSig='';
+  function render(force){
+    $('money').textContent=fmt(S.money);$('crystals').textContent=S.crystals;
+    // склады
+    const st=$('stock');if(!st.children.length)ORDER.forEach(k=>{const d=document.createElement('div');d.className='sc';d.innerHTML='<i>'+RES[k].icon+'</i><span></span><small></small>';st.appendChild(d);RES[k].el=d});
+    ORDER.forEach(k=>{const el=RES[k].el,bi=B.findIndex(b=>b.out===k),own=S.b[bi].own;el.classList.toggle('off',!own);el.classList.toggle('full',own&&S.stock[k]>=cap(k)-.5);
+      el.querySelector('span').textContent=Math.floor(S.stock[k]);el.querySelector('small').textContent='/'+cap(k)});
+    document.querySelectorAll('.bdg').forEach(t=>{const k=t.dataset.k;t.textContent=RES[k].icon+' '+Math.floor(S.stock[k])});
+    const sig=[tab,JSON.stringify(S.b),S.truck,S.market,S.barn,S.fert,S.vet,S.night,...Object.keys(C).filter(k=>k!=='lv'&&k!=='q').map(k=>S.money>=C[k]()),...B.map((b,i)=>[S.money>=C.lv(i),S.money>=C.q(i),S.money>=b.open,status(i)[1]].join())].join('|');
+    if(!force&&sig===lastSig)return;lastSig=sig;
+    if(tab==='fm'){
+      const v=$('v-fm');v.innerHTML='<div class="head"><span>Производство</span><small>сырьё → переработка → город</small></div>';
+      B.forEach((b,i)=>{
+        const u=S.b[i],prev=i>0?S.b[i-1].own:true;
+        if(!u.own){
+          v.appendChild(card(b.icon,b.name,'',b.kind==='src'?'Даёт '+RES[b.out].icon+' '+RES[b.out].name.toLowerCase():'Рецепт: '+recipe(b),'','',
+            [[prev?'Построить '+coin(b.open):'Сначала: '+B[i-1].name,'open',!prev||S.money<b.open,()=>buy(b.open,()=>{u.own=true;buildWorld();toast(b.name+' построен(а)!')})]],'card-'+i));
+          return;
+        }
+        const [sc,stx]=status(i);
+        const ef=(b.kind==='src'?fr(rate(i))+' '+RES[b.out].icon+'/с':'Рецепт: '+recipe(b)+' · до '+fr(rate(i))+'/с')+' · цена '+RES[b.out].icon+' '+fr(valueOf(b.out));
+        v.appendChild(card(b.icon,b.name,'ур. '+u.lv+' · ⭐'+u.q,ef,sc,stx,[
+          ['⬆ Скорость '+coin(C.lv(i))+'<br><small>'+fr(rate(i))+' → <i>'+fr(rate(i,1))+'/с</i></small>','',S.money<C.lv(i),()=>buy(C.lv(i),()=>{u.lv++;if(isAnimal(b))buildWorld()})],
+          ['⭐ Качество '+coin(C.q(i))+'<br><small>цена +'+Math.round(10*(u.q-1))+'% → +'+Math.round(10*u.q)+'%</small>','q',S.money<C.q(i),()=>buy(C.q(i),()=>u.q++)],
+        ],'card-'+i));
+      });
+    }
+    if(tab==='ct'){
+      const v=$('v-ct');v.innerHTML='<div class="head"><span>Город и склад</span><small>продажа и хранение</small></div>';
+      v.appendChild(card('🚚','Грузовик','ур. '+S.truck,'Вывозит '+fr(truckCap())+' шт/с · сначала самое дорогое','','',[['⬆ '+coin(C.truck())+'<br><small>'+fr(truckCap())+' → '+fr(truckCap(S.truck+1))+' шт/с</small>','',S.money<C.truck(),()=>buy(C.truck(),()=>S.truck++)]]));
+      v.appendChild(card('🏪','Рынок в городе','ур. '+S.market,'Цены продажи +'+8*(S.market-1)+'%','','',[['⬆ '+coin(C.market())+'<br><small>+'+8*(S.market-1)+'% → +'+8*S.market+'%</small>','',S.money<C.market(),()=>buy(C.market(),()=>S.market++)]]));
+      v.appendChild(card('🏚️','Амбар','ур. '+S.barn,'Сырьё до '+cap('wheat')+' · продукты до '+cap('bread'),'','',[['⬆ '+coin(C.barn())+'<br><small>вместимость ×1.6</small>','',S.money<C.barn(),()=>buy(C.barn(),()=>S.barn++)]]));
+      const prices=ORDER.filter(k=>S.b[B.findIndex(b=>b.out===k)].own).map(k=>RES[k].icon+' '+fr(valueOf(k))).join(' · ');
+      v.insertAdjacentHTML('beforeend','<div class="head" style="margin-top:8px"><small>Цены сейчас: '+prices+'</small></div>');
+    }
+    if(tab==='up'){
+      const v=$('v-up');v.innerHTML='<div class="head"><span>Технологии</span><small>общие улучшения</small></div>';
+      v.appendChild(card('🧪','Удобрения','ур. '+S.fert,'Поле растёт быстрее: +'+20*(S.fert-1)+'%','','',[['⬆ '+coin(C.fert())+'<br><small>+'+20*(S.fert-1)+'% → +'+20*S.fert+'%</small>','',S.money<C.fert(),()=>buy(C.fert(),()=>S.fert++)]]));
+      v.appendChild(card('🩺','Ветеринар','ур. '+S.vet,'Коровы и куры дают больше: +'+20*(S.vet-1)+'%','','',[['⬆ '+coin(C.vet())+'<br><small>+'+20*(S.vet-1)+'% → +'+20*S.vet+'%</small>','',S.money<C.vet(),()=>buy(C.vet(),()=>S.vet++)]]));
+      v.appendChild(card('🌙','Ночная смена','ур. '+S.night,'Ферма работает без тебя до '+(S.night+1)+' ч','','',[['⬆ '+coin(C.night())+'<br><small>'+(S.night+1)+' ч → '+(S.night+2)+' ч</small>','',S.night>=11||S.money<C.night(),()=>buy(C.night(),()=>S.night++)]]));
+    }
+    B.forEach((b,i)=>b.g&&b.g.classList.remove('on'));
+  }
+
+  // ---------- клики по ферме ----------
+  const farm=$('farm');
+  farm.addEventListener('click',e=>{
+    const g=e.target.closest('.src,.bld');
+    if(e.target.closest('#barn')||e.target.closest('#city')){showTab('ct');return}
+    if(!g)return;
+    const i=+g.dataset.i,b=B[i];
+    if(b.kind==='src'&&S.b[i].own){const k=b.out,n=Math.min(Math.max(1,rate(i)*2),cap(k)-S.stock[k]);S.stock[k]+=n;pop(e,'+'+fr(n)+' '+RES[k].icon);render();return}
+    showTab('fm');const c=$('card-'+i);if(c){c.scrollIntoView({behavior:'smooth',block:'nearest'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),900)}
+    g.classList.add('on');setTimeout(()=>g.classList.remove('on'),900);
+  });
+  function pop(e,t){const r=farm.getBoundingClientRect(),p=document.createElement('div');p.className='pop';p.textContent=t;p.style.left=(e.clientX-r.left-14)+'px';p.style.top=(e.clientY-r.top-14)+'px';farm.appendChild(p);setTimeout(()=>p.remove(),900)}
+
+  // ---------- анимация ----------
+  const flowG=$('flow'),items=[],spawnAcc={};
+  const ROUTES={ // откуда → куда (визуальные значки по тропинкам)
+    bakery:[{k:'wheat',pts:[[186,77],[252,77]]}],
+    dairy:[{k:'milk',pts:[[186,149],[252,149]]}],
+    cakes:[{k:'eggs',pts:[[186,221],[252,221]]},{k:'wheat',pts:[[208,81],[208,221],[252,221]]}],
+  };
+  function spawnItem(k,pts){const t=document.createElementNS(NS,'text');t.setAttribute('font-size','8');t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.textContent=RES[k].icon;flowG.appendChild(t);items.push({el:t,pts,d:0})}
+  function pathLen(p){let L=0;for(let j=1;j<p.length;j++)L+=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);return L}
+  function posAt(p,d){for(let j=1;j<p.length;j++){const L=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);if(d<=L){const t=d/L;return[p[j-1][0]+(p[j][0]-p[j-1][0])*t,p[j-1][1]+(p[j][1]-p[j-1][1])*t]}d-=L}return p[p.length-1]}
+  let truckY=250,truckDir=-1,truckLoad=[],truckWait=0;
+  function animate(dt,t){
+    // животные
+    animals.forEach(a=>{
+      if(a.wait>0){a.wait-=dt}else{
+        if(!a.tx){a.tx=a.area[0]+Math.random()*(a.area[2]-a.area[0]);a.ty=a.area[1]+Math.random()*(a.area[3]-a.area[1])}
+        const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
+        if(d<1){a.tx=0;a.wait=a.hen?Math.random()*1.2:1+Math.random()*3}else{const s=Math.min(d,a.sp*dt);a.x+=dx/d*s;a.y+=dy/d*s;a.dir=dx>=0?1:-1}
+      }
+      const peck=a.hen&&a.wait>0?Math.sin(t*20)*.8:0;
+      a.el.setAttribute('transform','translate('+a.x.toFixed(1)+' '+(a.y+peck).toFixed(1)+') scale('+a.dir+' 1)');
+    });
+    // трактор по полю змейкой
+    const tr=$('tractor');if(tr){const per=Math.max(4,14/Math.pow(1.25,S.b[0].lv-1)),p=(t/per)%1,row=Math.floor(p*3),q=(p*3)%1,x=row%2?178-q*160:18+q*160;tr.setAttribute('transform','translate('+x.toFixed(1)+' '+(ROWY[0]+12+row*17)+') scale('+(row%2?-1:1)+' 1)')}
+    // значки сырья по тропинкам
+    for(const id in ROUTES){const r=flowStat[id]||0;if(r<=0)continue;spawnAcc[id]=(spawnAcc[id]||0)+dt*Math.min(r,2.5);while(spawnAcc[id]>=1){spawnAcc[id]--;ROUTES[id].forEach(rt=>spawnItem(rt.k,rt.pts))}}
+    for(let j=items.length-1;j>=0;j--){const it=items[j];it.d+=55*dt;const L=pathLen(it.pts);if(it.d>=L){it.el.remove();items.splice(j,1);continue}const [x,y]=posAt(it.pts,it.d);it.el.setAttribute('x',x.toFixed(1));it.el.setAttribute('y',y.toFixed(1))}
+    // грузовик: вниз за товаром, вверх в город
+    const speed=40+10*S.truck;
+    if(truckWait>0)truckWait-=dt;else{truckY+=truckDir*speed*dt;
+      if(truckY<44){truckY=44;truckDir=1;truckWait=.8;truckLoad=[]}
+      if(truckY>244){truckY=244;truckDir=-1;truckWait=.8;truckLoad=ORDER.filter(k=>S.stock[k]>=1&&(!RES[k].raw||!consumerOwned(k))).sort((a,b)=>valueOf(b)-valueOf(a)).slice(0,2)}}
+    $('truck').setAttribute('transform','translate(363 '+truckY.toFixed(1)+') rotate('+(truckDir>0?180:0)+')');
+    $('tcargo').innerHTML=truckLoad.map((k,j)=>`<text x="0" y="${2+j*7}" font-size="6.5" text-anchor="middle" dominant-baseline="central" transform="rotate(${truckDir>0?180:0} 0 ${2+j*7})">${RES[k].icon}</text>`).join('');
+  }
+
+  // ---------- оффлайн ----------
+  const away=Math.min((Date.now()-S.t)/1000,3600*(S.night+1));
+  if(away>30){const m0=S.money;for(let s=0;s<away;s+=1)step(Math.min(1,away-s),false);setTimeout(()=>toast('Пока тебя не было: +'+fmt(S.money-m0)+' монет'),400)}
+
+  // ---------- цикл ----------
+  let last=performance.now(),gt=0,simAcc=0,rateHist=[];
+  function frame(now){
+    let dt=(now-last)/1000;last=now;
+    if(dt>2){for(let s=0;s<Math.min(dt,7200);s+=1)step(1,false);dt=0}
+    dt=Math.min(dt,.1);gt+=dt;simAcc+=dt;
+    if(simAcc>=.1){step(simAcc,true);simAcc=0}
+    animate(dt,gt);
+    requestAnimationFrame(frame);
+  }
+  setInterval(()=>{rateHist.push(incomeAcc);incomeAcc=0;if(rateHist.length>5)rateHist.shift();$('rate').textContent='+'+fr(rateHist.reduce((a,b)=>a+b,0)/rateHist.length)+'/с';render()},1000);
+  setInterval(()=>render(),300);
+  function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  setInterval(save,5000);document.addEventListener('visibilitychange',save);window.addEventListener('pagehide',save);
+  let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+  buildWorld();render(true);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
