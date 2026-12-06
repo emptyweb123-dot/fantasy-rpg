@@ -77,12 +77,22 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .nav button.on svg{filter:drop-shadow(0 0 4px #3fe0ffaa)}
 .nav button:active{transform:scale(.93)}
 
+/* зарядка тапа */
+.pwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.charge{width:min(46vw,190px);text-align:center;margin-top:-7%;position:relative;z-index:1}
+.cbar{height:7px;padding:1px;border:1px solid var(--line2);background:#060c18;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.cfill{height:100%;transform-origin:0 50%;background:linear-gradient(90deg,#1aa6d6,#3fe0ff);box-shadow:0 0 8px #3fe0ff}
+.charge.ready .cfill{background:linear-gradient(90deg,#3fe0ff,#bff6ff)}
+.clbl{margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.25em;color:var(--dim)}
+.charge.ready .clbl{color:var(--cyan);text-shadow:0 0 8px #3fe0ff99}
+.charge.deny{animation:deny .3s}
+@keyframes deny{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 /* спутники */
 .main{overflow:hidden;overflow:clip}
 .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);animation:blink 2.4s infinite;transition:opacity .3s}
 .main[data-open="sat"] .hint,.main[data-open="up"] .hint,.hint.hide{opacity:0;pointer-events:none;animation:none}
 @keyframes blink{50%{opacity:.4}}
-.sheet{will-change:transform;position:absolute;left:0;right:0;bottom:6px;max-height:calc(100% - 12px);display:flex;flex-direction:column;background:#0a1222f2;border:1px solid var(--line2);
+.sheet{will-change:transform;position:absolute;left:0;right:0;bottom:6px;max-height:calc(100% - 12px);display:flex;flex-direction:column;background:#0a1222;border:1px solid var(--line2);
   clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);transform:translateY(115%);transition:transform .32s cubic-bezier(.3,1.1,.5,1);z-index:3}
 .main[data-open="sat"] #sheet,.main[data-open="up"] #upSheet{transform:none}
 .utabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px 6px 0}
@@ -147,6 +157,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
   </header>
 
   <main class="main">
+    <div class="pwrap">
     <div class="planet" id="planet"><svg viewBox="0 0 220 220">
       <defs>
         <radialGradient id="pBody" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#6ff0ff"/><stop offset=".45" stop-color="#1a7fb8"/><stop offset=".8" stop-color="#0b2f5a"/><stop offset="1" stop-color="#061a36"/></radialGradient>
@@ -179,6 +190,8 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
       <g id="fx"></g>
       <g id="orbits"></g>
       <g id="satF"></g>
+    </div>
+    <div class="charge" id="charge"><div class="cbar"><div class="cfill" id="cfill"></div></div><div class="clbl" id="clbl">ГОТОВО</div></div>
     </div>
     <section class="sheet" id="sheet">
       <div class="sh-head"><b>Спутники</b><small id="satCount">0 / 8 на орбите</small><button class="x" id="shClose" data-close aria-label="Закрыть">✕</button></div>
@@ -222,7 +235,7 @@ document.getElementById('utabs').addEventListener('click',e=>{const b=e.target.c
 
 // ---------- состояние ----------
 const SAVE='novaSave1';
-let G={money:0,crystals:0,sats:[],li:[],ls:[]};
+let G={money:0,crystals:0,sats:[],li:[],ls:[],pt:1,pgr:1,pc:1};
 try{const d=JSON.parse(localStorage.getItem(SAVE));if(d)G=Object.assign(G,d)}catch(e){}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
 addEventListener('pagehide',save);setInterval(save,5000);
@@ -282,7 +295,7 @@ satsEl.addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.di
 // ---------- улучшения спутников ----------
 const SPD_MAX=10;
 function lvI(i){return G.li[i]||1}function lvS(i){return G.ls[i]||1}
-function income(i){return SATS[i].inc*(1+.6*(lvI(i)-1))}
+function income(i){return SATS[i].inc*(1+.6*(lvI(i)-1))*gravK()}
 function spdK(i){return 1+.15*(lvS(i)-1)}
 function perSec(i){return income(i)*Math.abs(SATS[i].v)*spdK(i)/(2*Math.PI)}
 function costI(i){return Math.ceil(Math.max(2,SATS[i].p*2)*Math.pow(1.6,lvI(i)-1))}
@@ -292,8 +305,9 @@ const coinI='<svg viewBox="0 0 28 28" width="9" height="9" style="vertical-align
 function renderUp(){
   let tot=0;SATS.forEach((s,i)=>{if(G.sats[i])tot+=perSec(i)});upInfo.textContent='доход ≈ '+(tot<10?tot.toFixed(1):fmt(tot))+' /с';
   const owned=SATS.map((s,i)=>i).filter(i=>G.sats[i]);
+  if(utab==='planet')return renderPlanetUp();
   const ns=utab+'|'+owned.map(i=>lvI(i)+','+lvS(i)+','+(G.money>=costI(i))+(G.money>=costS(i))).join(';');if(ns===usig)return;usig=ns;
-  if(utab!=='sat'){ulist.innerHTML='<div class="ubody">Улучшения скоро появятся</div>';return}
+  if(utab==='planet')return renderPlanetUp();
   if(!owned.length){ulist.innerHTML='<div class="ubody">Купи первую луну во вкладке «Спутники»</div>';return}
   ulist.innerHTML=owned.map(i=>{const s=SATS[i],mx=lvS(i)>=SPD_MAX;return `<div class="urow">
     <div class="ico"><svg viewBox="-13 -13 26 26" width="30" height="30">${satShape(i,1.25,'uc'+i)}</svg></div>
@@ -301,27 +315,59 @@ function renderUp(){
     <button class="ub" data-a="i" data-i="${i}" ${G.money<costI(i)?'disabled':''}><i>Доход ${lvI(i)}</i><b>${fmt(costI(i))}${coinI}</b></button>
     <button class="ub s" data-a="s" data-i="${i}" ${mx||G.money<costS(i)?'disabled':''}><i>Скорость ${lvS(i)}</i><b>${mx?'МАКС':fmt(costS(i))+coinI}</b></button>
   </div>`}).join('')}
-ulist.addEventListener('click',e=>{const b=e.target.closest('.ub');if(!b||b.disabled)return;const i=+b.dataset.i;
+ulist.addEventListener('click',e=>{const b=e.target.closest('.ub[data-a]');if(!b||b.disabled)return;const i=+b.dataset.i;
   if(b.dataset.a==='i'){const c=costI(i);if(G.money<c)return;G.money-=c;G.li[i]=lvI(i)+1}
   else{const c=costS(i);if(G.money<c||lvS(i)>=SPD_MAX)return;G.money-=c;G.ls[i]=lvS(i)+1}
   hud();renderUp();renderSats();save()});
 setInterval(renderUp,250);
+// ---------- улучшения планеты ----------
+const CRIT_MAX=10;
+function gravK(){return 1+.1*((G.pgr||1)-1)}
+function tapVal(){return Math.round(Math.pow(1.8,(G.pt||1)-1))}
+function critCh(){return .05*((G.pc||1)-1)}
+const PUP=[
+ {k:'pt',n:'Импульс',d:()=>'+'+fmt(tapVal())+' за нажатие',c:()=>Math.ceil(5*Math.pow(2.1,G.pt-1)),max:0},
+ {k:'pc',n:'Резонанс',d:()=>'крит ×5: '+Math.round(critCh()*100)+'%',c:()=>Math.ceil(20*Math.pow(2.2,G.pc-1)),max:CRIT_MAX},
+ {k:'pgr',n:'Гравитация',d:()=>'доход лун +'+Math.round((gravK()-1)*100)+'%',c:()=>Math.ceil(50*Math.pow(2.5,G.pgr-1)),max:0},
+];
+const planetIco=`<svg viewBox="-13 -13 26 26" width="30" height="30"><circle r="8" fill="url(#pBody)"/><ellipse rx="12" ry="3.2" fill="none" stroke="#3fe0ff" stroke-width="1.2" transform="rotate(-18)"/></svg>`;
+function renderPlanetUp(){
+  const ns='p|'+PUP.map(u=>G[u.k]+','+(G.money>=u.c())).join(';');if(ns===usig)return;usig=ns;
+  ulist.innerHTML=PUP.map((u,j)=>{const mx=u.max&&G[u.k]>=u.max;return `<div class="urow">
+    <div class="ico">${planetIco}</div>
+    <div class="inf"><div class="nm">${u.n} <span style="color:var(--dim);font-size:11px">ур. ${G[u.k]}</span><small>${u.d()}</small></div></div>
+    <button class="ub" data-p="${j}" ${mx||G.money<u.c()?'disabled':''}><i>Улучшить</i><b>${mx?'МАКС':fmt(u.c())+coinI}</b></button>
+  </div>`}).join('')}
+ulist.addEventListener('click',e=>{const b=e.target.closest('.ub[data-p]');if(!b||b.disabled)return;const u=PUP[+b.dataset.p];
+  if(u.max&&G[u.k]>=u.max)return;const c=u.c();if(G.money<c)return;G.money-=c;G[u.k]++;hud();renderUp();renderSats();save()});
 function bump(){$m.classList.remove('bump');void $m.offsetWidth;$m.classList.add('bump')}
 hud();renderSats();setInterval(renderSats,250);if(G.money>0||G.sats.some(Boolean))document.getElementById('hint').classList.add('hide');
 
 // тап по планете
+const COOLDOWN=4000,charge=document.getElementById('charge'),cfill=document.getElementById('cfill'),clbl=document.getElementById('clbl');
+let readyAt=0,cdTimer=0;
+function startCharge(){readyAt=performance.now()+COOLDOWN;charge.classList.remove('ready');
+  cfill.style.transition='none';cfill.style.transform='scaleX(0)';void cfill.offsetWidth;
+  cfill.style.transition='transform '+COOLDOWN+'ms linear';cfill.style.transform='scaleX(1)';
+  clearInterval(cdTimer);const tick=()=>{const left=readyAt-performance.now();
+    if(left<=0){clearInterval(cdTimer);charge.classList.add('ready');clbl.textContent='ГОТОВО'}else clbl.textContent='ЗАРЯДКА '+(left/1000).toFixed(1)+' С'};
+  tick();cdTimer=setInterval(tick,100)}
+charge.classList.add('ready');
 const planet=document.getElementById('planet'),pg=document.getElementById('pg'),fx=document.getElementById('fx'),NS='http://www.w3.org/2000/svg';
 function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
 planet.addEventListener('pointerdown',e=>{
   const r=planet.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*220,y=(e.clientY-r.top)/r.height*220;
   if(Math.hypot(x-110,y-110)>62)return;
+  if(performance.now()<readyAt){charge.classList.remove('deny');void charge.offsetWidth;charge.classList.add('deny');return}
+  startCharge();
   pg.classList.remove('tap');void pg.getBBox();pg.classList.add('tap');
   const w=el('circle',{cx:110,cy:110,r:52,class:'wave'});fx.appendChild(w);
   const f=el('circle',{cx:x,cy:y,r:14,fill:'#e6fdff',class:'flash'});fx.appendChild(f);
   for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,d=18+Math.random()*26,s=el('circle',{cx:x,cy:y,r:1+Math.random()*1.6,fill:i%3?'#7fe8ff':'#ffffff',class:'spark'});
     s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');fx.appendChild(s)}
-  G.money+=1;hud();bump();renderSats();document.getElementById('hint').classList.add('hide');
-  const pp=document.createElement('div');pp.className='pop';pp.textContent='+1';pp.style.left=e.clientX+'px';pp.style.top=e.clientY+'px';document.body.appendChild(pp);setTimeout(()=>pp.remove(),700);
+  const crit=Math.random()<critCh(),gain=tapVal()*(crit?5:1);
+  G.money+=gain;hud();bump();renderSats();document.getElementById('hint').classList.add('hide');
+  const pp=document.createElement('div');pp.className='pop';pp.textContent='+'+fmt(gain)+(crit?' КРИТ!':'');if(crit)pp.style.color='#ff7ad9';pp.style.left=e.clientX+'px';pp.style.top=e.clientY+'px';document.body.appendChild(pp);setTimeout(()=>pp.remove(),700);
   if(navigator.vibrate)navigator.vibrate(8);
   setTimeout(()=>{w.remove();f.remove();fx.querySelectorAll('.spark').forEach((n,i)=>i<10&&n.remove())},650);
 });
