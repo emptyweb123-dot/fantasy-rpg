@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8f3">
+<title>Фабрика пончиков</title>
+<style>
+:root{
+  --bg:#fdf3ec;--card:#ffffff;--line:#f0dfd2;--text:#3a2c2a;--muted:#9a8679;
+  --gold:#c98a10;--crystal:#2f8fd6;--pink:#ef6f9a;--green:#3fae6a;--red:#e2574c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+#app{min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+
+/* ---------- верх ---------- */
+.top{
+  position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#fff8f3;border-bottom:1px solid var(--line);
+}
+.res{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px 0 4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.res.money{--c:var(--gold)}.res.crystals{--c:var(--crystal)}
+.res .ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.res .ico svg{width:18px;height:18px}
+.res .txt{min-width:0;display:flex;flex-direction:column;line-height:1}
+.res .label{font:700 7.5px Arial;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.res .value{margin-top:2px;font:800 15px Arial;color:var(--c);white-space:nowrap}
+.res .rate{margin-left:auto;font:700 10px Arial;color:var(--green);white-space:nowrap}
+
+/* ---------- цех ---------- */
+.factory{
+  position:relative;margin:8px 8px 0;height:168px;border-radius:16px;overflow:hidden;cursor:pointer;user-select:none;
+  background:linear-gradient(#fff,#fff6ef);border:1px solid var(--line);box-shadow:0 3px 12px #a0705014;
+}
+.factory::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,transparent 0 23px,#f6ebe1 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#f6ebe1 23px 24px);opacity:.7}
+.hint{position:absolute;top:7px;left:50%;transform:translateX(-50%);font:700 9px Arial;letter-spacing:.08em;color:var(--muted);background:#fffc;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.machine{
+  position:absolute;top:30px;width:52px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.machine .box{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;
+  background:#fff;border:2px solid #e9d3c3;box-shadow:0 3px 0 #e9d3c3;
+}
+.machine.work .box{animation:work .5s ease-in-out infinite alternate}
+.machine.slow .box{border-color:var(--red);box-shadow:0 3px 0 #f2b0aa}
+.machine span{font:700 8.5px Arial;color:var(--muted);white-space:nowrap}
+.machine.slow span{color:var(--red)}
+@keyframes work{to{transform:translateY(-2px)}}
+.belt{
+  position:absolute;left:0;right:0;top:118px;height:26px;background:#5f5a5a;border-top:3px solid #3f3b3b;border-bottom:3px solid #3f3b3b;
+}
+.belt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 14px,#6f6a6a 14px 16px);animation:belt .6s linear infinite}
+@keyframes belt{to{background-position:16px 0}}
+.item{position:absolute;top:121px;width:20px;height:20px;margin-left:-10px;border-radius:50%;pointer-events:none;will-change:left}
+.item.s0{background:radial-gradient(circle,transparent 0 3px,#f3e1c0 3.5px 9px,#dcc59a 9.5px)}
+.item.s1{background:radial-gradient(circle,transparent 0 3px,#e8a95a 3.5px 9px,#c98436 9.5px)}
+.item.s2{background:
+  radial-gradient(circle at 35% 30%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 65% 40%,#7fd0f0 0 1px,transparent 1.5px),
+  radial-gradient(circle at 40% 70%,#f3c43e 0 1px,transparent 1.5px),radial-gradient(circle at 70% 70%,#fff 0 1px,transparent 1.5px),
+  radial-gradient(circle,transparent 0 3px,#f58fb4 3.5px 8px,#e8a95a 8.5px 9px,#c98436 9.5px)}
+.item.s3{border-radius:4px;background:#f7d9e4;border:2px solid var(--pink);box-shadow:inset 0 -5px 0 #fff3}
+.truck{position:absolute;right:-4px;top:100px;font-size:30px;transform:scaleX(-1)}
+.pop{position:absolute;font:800 13px Arial;color:var(--gold);pointer-events:none;animation:pop .9s ease-out forwards;text-shadow:0 1px 0 #fff}
+@keyframes pop{to{transform:translateY(-34px);opacity:0}}
+
+/* ---------- станции ---------- */
+.title{display:flex;justify-content:space-between;align-items:baseline;margin:12px 12px 6px;font:800 12px Arial;letter-spacing:.06em;text-transform:uppercase}
+.title small{font:700 10px Arial;letter-spacing:0;text-transform:none;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:6px;padding:0 8px calc(12px + env(safe-area-inset-bottom))}
+.st{
+  display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);
+}
+.st.slow{border-color:#f2b0aa;background:#fff7f6}
+.st .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px;background:#fdf0e6}
+.st .nm{font:800 13px Arial;display:flex;align-items:center;gap:6px}
+.badge{font:800 8px Arial;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--red);padding:2px 6px;border-radius:999px}
+.st .sub{margin-top:3px;font:700 10.5px Arial;color:var(--muted)}
+.bar{margin-top:5px;height:5px;border-radius:999px;background:#f3e6dc;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .3s}
+.st.slow .bar i{background:var(--red)}
+.up{
+  min-width:78px;padding:8px 10px;border:0;border-radius:11px;cursor:pointer;
+  background:var(--green);color:#fff;font:800 12px Arial;box-shadow:0 3px 0 #2f8a52;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+.up:active{transform:translateY(2px);box-shadow:0 1px 0 #2f8a52}
+.up:disabled{background:#d9cfc7;box-shadow:0 3px 0 #c4b8ae;cursor:default;transform:none}
+.up svg{width:13px;height:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;transition:.3s;background:#3a2c2a;color:#fff;font:700 12px Arial;padding:10px 14px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="res money">
+      <div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e9a53a"/></linearGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#gC)" stroke="#b8761a" stroke-width="1.5"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#b8761a" stroke-width="1.4" opacity=".7"/></svg></div>
+      <div class="txt"><span class="label">Деньги</span><span class="value" id="money">0</span></div>
+      <span class="rate" id="rate">+0/с</span>
+    </div>
+    <div class="res crystals">
+      <div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9f3ff"/><stop offset="1" stop-color="#6a7cff"/></linearGradient></defs><path d="M16 3l9 9-9 17L7 12z" fill="url(#gK)" stroke="#3e4fd1" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+      <div class="txt"><span class="label">Кристаллы</span><span class="value" id="crystals">0</span></div>
+      <span class="rate" id="made" style="color:var(--muted)">0 🍩</span>
+    </div>
+  </header>
+
+  <section class="factory" id="factory" aria-label="Цех. Нажми, чтобы сделать пончик вручную">
+    <div class="hint">Нажимай на цех — пончик вручную</div>
+    <div class="belt"></div>
+    <div id="machines"></div>
+    <div class="truck">🚚</div>
+  </section>
+
+  <div class="title">Цех <small>Скорость линии = самая медленная станция</small></div>
+  <div class="list" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const PRICE=1;
+  const ST=[
+    {id:'dough', name:'Тесто',    icon:'🥣', r0:.8, c0:10},
+    {id:'fry',   name:'Жарка',    icon:'🔥', r0:.6, c0:12},
+    {id:'glaze', name:'Глазурь',  icon:'🍩', r0:.7, c0:15},
+    {id:'pack',  name:'Упаковка', icon:'📦', r0:.9, c0:18},
+    {id:'ship',  name:'Доставка', icon:'🚚', r0:.5, c0:20},
+  ];
+  const X=[.1,.3,.5,.7,.9]; // положение станций на ленте
+  const KEY='donutFactorySave';
+  let S={money:20,crystals:0,made:0,lv:[1,1,1,1,1],t:Date.now()};
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.lv))S=Object.assign(S,d)}catch(e){}
+
+  const rate=i=>ST[i].r0*Math.pow(1.35,S.lv[i]-1);
+  const cost=i=>Math.ceil(ST[i].c0*Math.pow(1.6,S.lv[i]-1));
+  const line=()=>Math.min(...ST.map((_,i)=>rate(i)));
+  const slowest=()=>{let m=0;ST.forEach((_,i)=>{if(rate(i)<rate(m))m=i});return m};
+  const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n).toLocaleString('ru-RU');
+  const fr=n=>n>=10?n.toFixed(0):n.toFixed(1);
+  const $=id=>document.getElementById(id);
+
+  // оффлайн-доход (до 2 часов)
+  const away=Math.min((Date.now()-S.t)/1000,7200);
+  if(away>30){const n=line()*away;earn(n,true);toast('Пока тебя не было: +'+fmt(n*PRICE)+' монет')}
+
+  function earn(n,quiet){
+    const before=Math.floor(S.made/100);
+    S.made+=n;S.money+=n*PRICE;
+    const after=Math.floor(S.made/100);
+    if(after>before){S.crystals+=after-before;if(!quiet)toast('+'+(after-before)+' 💎 за каждые 100 пончиков')}
+  }
+
+  // ---------- станции в цеху ----------
+  const mWrap=$('machines');
+  ST.forEach((s,i)=>{
+    const m=document.createElement('div');m.className='machine work';m.style.left=(X[i]*100)+'%';
+    m.innerHTML='<div class="box">'+s.icon+'</div><span>'+s.name+'</span>';mWrap.appendChild(m);s.el=m;
+  });
+
+  // ---------- карточки улучшений ----------
+  const list=$('list');
+  ST.forEach((s,i)=>{
+    const c=document.createElement('div');c.className='st';
+    c.innerHTML='<div class="ic">'+s.icon+'</div><div><div class="nm">'+s.name+'<span class="badge" hidden>Узкое место</span></div>'
+      +'<div class="sub"></div><div class="bar"><i></i></div></div>'
+      +'<button class="up" type="button"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5" fill="#ffd66b" stroke="#fff" stroke-width="2"/></svg><b></b></button>';
+    c.querySelector('.up').onclick=()=>{const k=cost(i);if(S.money<k)return;S.money-=k;S.lv[i]++;render();save()};
+    list.appendChild(c);s.card=c;
+  });
+
+  function render(){
+    $('money').textContent=fmt(S.money);$('crystals').textContent=fmt(S.crystals);
+    $('rate').textContent='+'+fr(line()*PRICE)+'/с';$('made').textContent=fmt(S.made)+' 🍩';
+    const slow=slowest(),max=Math.max(...ST.map((_,i)=>rate(i)));
+    ST.forEach((s,i)=>{
+      const isSlow=i===slow;
+      s.el.classList.toggle('slow',isSlow);s.card.classList.toggle('slow',isSlow);
+      s.card.querySelector('.badge').hidden=!isSlow;
+      s.card.querySelector('.sub').textContent='Ур. '+S.lv[i]+' · '+fr(rate(i))+' шт/с';
+      s.card.querySelector('.bar i').style.width=(rate(i)/max*100)+'%';
+      const b=s.card.querySelector('.up');b.querySelector('b').textContent=fmt(cost(i));b.disabled=S.money<cost(i);
+    });
+  }
+
+  // ---------- пончики на ленте (визуал) ----------
+  const fac=$('factory'),items=[];let spawnAcc=0,last=performance.now();
+  function spawn(){const d=document.createElement('div');d.className='item s0';fac.appendChild(d);items.push({el:d,x:0})}
+  function frame(now){
+    const dt=Math.min((now-last)/1000,.1);last=now;
+    const W=fac.clientWidth,speed=Math.max(60,W/6);
+    spawnAcc+=dt*Math.min(line(),4);
+    while(spawnAcc>=1){spawnAcc--;spawn()}
+    for(let k=items.length-1;k>=0;k--){
+      const it=items[k];it.x+=speed*dt;const p=it.x/W;
+      it.el.style.left=it.x+'px';
+      it.el.className='item '+(p<X[1]?'s0':p<X[2]?'s1':p<X[3]?'s2':'s3');
+      if(p>X[4]){it.el.remove();items.splice(k,1)}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- клик по цеху ----------
+  fac.addEventListener('click',e=>{
+    earn(1);spawn();
+    const r=fac.getBoundingClientRect(),p=document.createElement('div');p.className='pop';p.textContent='+'+PRICE;
+    p.style.left=(e.clientX-r.left-8)+'px';p.style.top=(e.clientY-r.top-14)+'px';fac.appendChild(p);setTimeout(()=>p.remove(),900);
+    render();
+  });
+
+  // ---------- экономика ----------
+  setInterval(()=>{earn(line()*.25);render()},250);
+  function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify({money:S.money,crystals:S.crystals,made:S.made,lv:S.lv,t:S.t}))}catch(e){}}
+  setInterval(save,5000);document.addEventListener('visibilitychange',save);window.addEventListener('pagehide',save);
+
+  let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+  render();
+})();
+</script>
+</body>
+</html>
