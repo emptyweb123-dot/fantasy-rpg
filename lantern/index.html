@@ -63,7 +63,7 @@ body{
 .street{position:absolute;left:0;right:0;top:0;bottom:0;padding-top:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .shop{
   position:relative;z-index:2;flex:1;min-height:0;max-height:440px;width:min(360px,94vw);margin-bottom:-1px;
-  display:grid;grid-template-columns:1fr .22fr 1fr;grid-template-rows:repeat(3,1fr);gap:8px;padding:12px 8px 8px;
+  display:grid;grid-template-columns:1fr .22fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;padding:12px 8px 8px;
   background:#fff;border:2px solid #b9ae98;border-bottom:0;border-radius:12px 12px 0 0;
   box-shadow:0 6px 16px #7a6a4a26;
 }
@@ -79,7 +79,7 @@ body{
   font:700 10px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center;
 }
 .unit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.unit{justify-content:flex-start;align-items:stretch;gap:0;padding:8px 8px 8px}
+.unit{min-height:0;justify-content:flex-start;align-items:stretch;gap:0;padding:8px 8px 8px}
 .unit.open{border:2px solid #8fcfa0;background:#e9f7ee;color:#2e8a52}
 .unit-name{align-self:center;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid #8fcfa0;font-size:9px;letter-spacing:.12em;white-space:nowrap}
 .unit-name svg{width:10px;height:10px;margin-right:4px;vertical-align:-1px;stroke-width:2.2}
@@ -127,29 +127,52 @@ body{
 .shop-exit{position:absolute;left:50%;top:0;width:13%;height:8px;transform:translate(-50%,-5px);display:flex;gap:2px;background:#fff}
 .shop-exit i{flex:1;background:#bfe0f5;border:1px solid #7aa6c8;border-radius:2px}
 .shop-exit::after{content:"ВЫХОД";position:absolute;bottom:11px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#5cb87a;color:#fff;font:700 7.5px Arial,sans-serif;letter-spacing:.1em}
-.station{position:relative;flex:none;width:100%;height:112px}
-.station-name{position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:2px 12px;border-radius:999px;background:#fffdf8;border:1px solid #b9c8dc;font:700 9px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#4f6f95}
-.rails{
-  position:absolute;left:0;right:0;top:30px;height:36px;overflow:hidden;
+.station{position:relative;flex:none;width:100%;height:162px}
+.trk{
+  position:absolute;left:0;right:0;height:26px;overflow:hidden;
   background:
-    linear-gradient(#9a9486,#9a9486) 0 9px/100% 2px no-repeat,
-    linear-gradient(#9a9486,#9a9486) 0 25px/100% 2px no-repeat,
-    repeating-linear-gradient(90deg,transparent 0 9px,#c9bfa8 9px 12px) 0 5px/100% 26px no-repeat,
+    linear-gradient(#9a9486,#9a9486) 0 7px/100% 2px no-repeat,
+    linear-gradient(#9a9486,#9a9486) 0 17px/100% 2px no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 9px,#c9bfa8 9px 12px) 0 4px/100% 18px no-repeat,
     #f3eee2;
-  border-top:1px solid #ddd5c1;
 }
-.platform{position:absolute;left:0;right:0;bottom:0;height:46px;background:#e6e0d0;border-top:3px solid #f0c24a}
+.t1{top:0}.t2{top:46px}
+.platform{position:absolute;left:0;right:0;height:20px;background:#e6e0d0;border-top:2px solid #f0c24a}
+.platform::before{position:absolute;left:10px;top:4px;font:700 7px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8c846f}
+.p1{top:26px;border-bottom:2px solid #f0c24a}.p1::before{content:"Перрон 1"}
+.p2{top:72px}.p2::before{content:"Перрон 2"}
+.building{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(360px,94vw);height:70px;
+  display:grid;grid-template-columns:1fr 14% 1fr;gap:6px;padding:12px 8px 6px;
+  background:#fff;border:2px solid #b9ae98;border-bottom:0;border-radius:10px 10px 0 0;
+}
+.station-name{position:absolute;top:-10px;left:14px;padding:2px 12px;border-radius:999px;background:#fffdf8;border:1px solid #b9c8dc;font:700 9px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#4f6f95}
+.zone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:6px;
+  background:#eef5fb;border:1.5px solid #b9cde3;color:#4f6f95;
+  font:700 7.5px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;
+}
+.regs{display:flex;gap:8px}
+.benches{display:grid;grid-template-columns:repeat(3,16px);gap:4px 6px}
+.bench{height:7px;border-radius:3px;background:#e2c99a;border:1px solid #c9ad78}
 .train{
-  position:absolute;top:6px;left:-210px;width:190px;height:22px;border-radius:9px;
+  position:absolute;top:2px;left:-210px;width:190px;height:20px;border-radius:9px;
   background:linear-gradient(#e8735f,#e8735f) 0 0/100% 5px no-repeat,#fff;border:2px solid #7f93b0;
   box-shadow:0 2px 4px #7a6a4a33;animation:trainRun 16s infinite;
 }
-.train::before{content:"";position:absolute;left:8px;right:8px;top:9px;height:6px;background:repeating-linear-gradient(90deg,#9fc7e8 0 12px,transparent 12px 16px)}
+.train::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:6px;background:repeating-linear-gradient(90deg,#9fc7e8 0 12px,transparent 12px 16px)}
+.train.b{background:linear-gradient(#5a8fd6,#5a8fd6) 0 0/100% 5px no-repeat,#fff;animation-name:trainRunB;animation-delay:-8s}
 @keyframes trainRun{
   0%{left:-210px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
   22%{left:calc(50% - 95px)}
   62%{left:calc(50% - 95px);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
   100%{left:calc(100% + 20px)}
+}
+@keyframes trainRunB{
+  0%{left:calc(100% + 20px);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  22%{left:calc(50% - 95px)}
+  62%{left:calc(50% - 95px);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  100%{left:-210px}
 }
 /* ---------- низ: меню из 5 кнопок ---------- */
 .menu{
@@ -205,9 +228,16 @@ body{
     <div class="dust"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="street" aria-hidden="true">
       <div class="station">
-        <span class="station-name">Вокзал</span>
-        <div class="rails"><div class="train"></div></div>
-        <div class="platform"></div>
+        <div class="trk t1"><div class="train"></div></div>
+        <div class="platform p1"></div>
+        <div class="trk t2"><div class="train b"></div></div>
+        <div class="platform p2"></div>
+        <div class="building">
+          <span class="station-name">Вокзал</span>
+          <div class="zone tickets"><span>Касса</span><div class="regs"><div class="reg"></div><div class="reg"></div></div></div>
+          <div class="hall"></div>
+          <div class="zone waiting"><span>Зона ожидания</span><div class="benches"><i class="bench"></i><i class="bench"></i><i class="bench"></i><i class="bench"></i><i class="bench"></i><i class="bench"></i></div></div>
+        </div>
       </div>
       <div class="shop">
         <span class="shop-name">Магазин</span>
