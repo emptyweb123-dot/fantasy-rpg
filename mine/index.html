@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ef">
+<title>Шахта</title>
+<style>
+:root{
+  --bg:#f7f1e8;--card:#fff;--line:#eadfce;--text:#33291f;--muted:#94836f;
+  --gold:#c98a10;--crystal:#2f8fd6;--accent:#e0912f;--green:#3fae6a;--red:#e2574c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;overflow:hidden}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+
+/* ---------- верх ---------- */
+.top{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#fbf6ef;border-bottom:1px solid var(--line)}
+.res{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px 0 4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.res.money{--c:var(--gold)}.res.crystals{--c:var(--crystal)}
+.res .ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.res .ico svg{width:18px;height:18px}
+.res .txt{min-width:0;display:flex;flex-direction:column;line-height:1}
+.res .label{font:700 7.5px Arial;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.res .value{margin-top:2px;font:800 15px Arial;color:var(--c);white-space:nowrap}
+.res .rate{margin-left:auto;font:800 10px Arial;color:var(--green);white-space:nowrap}
+
+/* ---------- шахта ---------- */
+.mine{position:relative;flex:none;background:#7a5a40;cursor:pointer;user-select:none;border-bottom:1px solid var(--line)}
+.mine svg{display:block;width:100%;height:auto;max-height:48vh}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cloud{animation:cloud 30s linear infinite}
+@keyframes cloud{from{transform:translateX(-80px)}to{transform:translateX(480px)}}
+.lampg{animation:flick 2.6s ease-in-out infinite}
+@keyframes flick{50%{opacity:.6}}
+.lv .halo{opacity:0;transition:opacity .2s}
+.lv.sel .halo{opacity:1}
+.pop{position:absolute;font:800 14px Arial;color:#ffd66b;pointer-events:none;animation:pop .9s ease-out forwards;text-shadow:0 1px 2px #0008}
+@keyframes pop{to{transform:translateY(-34px);opacity:0}}
+.hint{position:absolute;left:50%;transform:translateX(-50%);top:4px;white-space:nowrap;font:700 9px Arial;color:#fff;background:#0006;padding:3px 8px;border-radius:999px;pointer-events:none}
+
+/* ---------- статистика ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 8px 0}
+.stat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px;line-height:1.1;cursor:pointer}
+.stat b{display:block;font:800 13.5px Arial}
+.stat span{font:700 8px Arial;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat.slow{border-color:#f2b0aa;background:#fff7f6}
+.stat.slow b{color:var(--red)}
+.stat.slow::after{content:"узкое место";position:absolute;right:6px;top:5px;font:800 7px Arial;text-transform:uppercase;color:#fff;background:var(--red);padding:1px 5px;border-radius:999px}
+
+/* ---------- панель ---------- */
+.panel{flex:1;min-height:0;overflow:auto;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;background:#efe4d4;border-radius:12px;margin-bottom:8px}
+.tabs button{border:0;border-radius:9px;padding:8px 4px;background:transparent;font:800 10.5px Arial;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--text);box-shadow:0 1px 4px #7a5a4022}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:700 9px Arial;color:var(--muted)}
+.chip i{width:18px;height:18px;border-radius:50%;border:2px solid #0002}
+.chip.on{border-color:var(--accent);color:var(--text);background:#fff8ef}
+.chip.locked{opacity:.55}
+.head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 6px;font:800 13px Arial}
+.head small{font:700 10px Arial;color:var(--muted)}
+.up{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:9px;padding:7px;margin-bottom:6px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.up .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:#f8efe2}
+.up .nm{font:800 12.5px Arial}
+.up .nm em{font-style:normal;font:700 10px Arial;color:var(--muted);margin-left:4px}
+.up .ef{margin-top:3px;font:700 10.5px Arial;color:var(--muted)}
+.up .ef b{color:var(--green)}
+.buy{min-width:84px;padding:9px 10px;border:0;border-radius:11px;cursor:pointer;background:var(--green);color:#fff;font:800 12px Arial;box-shadow:0 3px 0 #2f8a52;display:flex;align-items:center;justify-content:center;gap:5px}
+.buy:active{transform:translateY(2px);box-shadow:0 1px 0 #2f8a52}
+.buy:disabled{background:#d9cfc7;box-shadow:0 3px 0 #c4b8ae;cursor:default;transform:none}
+.buy.max{background:#b9a99b;box-shadow:0 3px 0 #9d8c7e}
+.buy.open{background:var(--accent);box-shadow:0 3px 0 #b8701f}
+.coin{width:12px;height:12px;border-radius:50%;background:#ffd66b;border:1.5px solid #fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;transition:.3s;background:#33291f;color:#fff;font:700 12px Arial;padding:10px 14px;border-radius:12px;z-index:10;max-width:90vw;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="res money">
+      <div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e9a53a"/></linearGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#gC)" stroke="#b8761a" stroke-width="1.5"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#b8761a" stroke-width="1.4" opacity=".7"/></svg></div>
+      <div class="txt"><span class="label">Деньги</span><span class="value" id="money">0</span></div>
+      <span class="rate" id="rate">+0/с</span>
+    </div>
+    <div class="res crystals">
+      <div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9f3ff"/><stop offset="1" stop-color="#6a7cff"/></linearGradient></defs><path d="M16 3l9 9-9 17L7 12z" fill="url(#gK)" stroke="#3e4fd1" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+      <div class="txt"><span class="label">Кристаллы</span><span class="value" id="crystals">0</span></div>
+    </div>
+  </header>
+
+  <section class="mine" id="mine" aria-label="Шахта в разрезе">
+    <svg id="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" font-family="Arial,sans-serif">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#eef9ff"/></linearGradient>
+        <linearGradient id="dirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79c72"/><stop offset=".45" stop-color="#9b7452"/><stop offset="1" stop-color="#5e4433"/></linearGradient>
+        <linearGradient id="tun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a20"/><stop offset="1" stop-color="#55402f"/></linearGradient>
+        <radialGradient id="lglow"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient>
+        <pattern id="rocks" width="34" height="22" patternUnits="userSpaceOnUse"><ellipse cx="6" cy="6" rx="3" ry="2" fill="#0000001a"/><ellipse cx="24" cy="15" rx="4" ry="2.4" fill="#0000001a"/><ellipse cx="15" cy="19" rx="1.6" ry="1.2" fill="#ffffff14"/></pattern>
+      </defs>
+      <!-- поверхность -->
+      <rect width="400" height="72" fill="url(#sky)"/>
+      <circle cx="350" cy="16" r="9" fill="#ffe08a"/>
+      <g class="cloud"><ellipse cx="0" cy="18" rx="16" ry="6" fill="#fff"/><ellipse cx="12" cy="14" rx="10" ry="6" fill="#fff"/></g>
+      <g class="cloud" style="animation-delay:-14s"><ellipse cx="0" cy="30" rx="12" ry="5" fill="#fff"/><ellipse cx="9" cy="27" rx="8" ry="5" fill="#fff"/></g>
+      <path d="M0 62 Q60 40 130 58 T260 52 T400 56 V72 H0z" fill="#cfe7b9"/>
+      <!-- склад -->
+      <g id="ware">
+        <rect x="300" y="36" width="84" height="32" fill="#fff4e6" stroke="#c9a77f" stroke-width="1.5"/>
+        <path d="M296 38 L342 18 L388 38z" fill="#d9824a" stroke="#b8693a" stroke-width="1.5"/>
+        <rect x="334" y="50" width="16" height="18" fill="#a6764c"/><path d="M334 54h16M334 58h16M334 62h16" stroke="#8a5f3a" stroke-width=".8"/>
+        <rect id="wareSign" x="318" y="40" width="48" height="9" rx="4.5" fill="#e0912f"/>
+        <text x="342" y="44.8" font-size="6" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central" letter-spacing=".8">СКЛАД</text>
+        <g fill="#f3c43e" stroke="#b8761a" stroke-width=".6"><circle cx="372" cy="62" r="3"/><circle cx="378" cy="64" r="3"/><circle cx="375" cy="58" r="3"/></g>
+      </g>
+      <!-- рельсы и вагонетка на поверхности -->
+      <line x1="62" y1="69" x2="300" y2="69" stroke="#7d6a58" stroke-width="2"/>
+      <g id="cart"><rect x="-9" y="-9" width="18" height="9" rx="2" fill="#8d97a3" stroke="#5f6873"/><circle cx="-5" cy="1" r="2.2" fill="#3a3535"/><circle cx="5" cy="1" r="2.2" fill="#3a3535"/><ellipse id="cartOre" cx="0" cy="-9" rx="7" ry="3" fill="#3b3b3b"/></g>
+      <!-- земля -->
+      <rect y="70" width="400" height="230" fill="url(#dirt)"/>
+      <rect y="70" width="400" height="230" fill="url(#rocks)"/>
+      <rect y="68" width="400" height="5" fill="#8fcf7a"/><rect y="72" width="400" height="2" fill="#6fae5c"/>
+      <!-- ствол шахты -->
+      <g id="shaft">
+        <rect x="22" y="66" width="36" height="232" fill="#2e221a"/>
+        <rect id="shaftEdge" x="22" y="66" width="36" height="232" fill="none" stroke="#6b4f3a" stroke-width="2"/>
+        <g stroke="#8a6a4c" stroke-width="2"><line x1="24" y1="66" x2="24" y2="298"/><line x1="56" y1="66" x2="56" y2="298"/></g>
+        <line id="cable" x1="40" y1="22" x2="40" y2="60" stroke="#c9c9c9" stroke-width="1.2"/>
+        <g id="cage"><rect x="28" y="0" width="24" height="20" rx="2" fill="#e0912f" stroke="#a7661c" stroke-width="1.5"/><path d="M32 2v16M36 2v16M40 2v16M44 2v16M48 2v16" stroke="#a7661c" stroke-width=".8"/><ellipse id="cageOre" cx="40" cy="16" rx="8" ry="3" fill="#3b3b3b"/></g>
+      </g>
+      <!-- копёр -->
+      <g>
+        <path d="M24 68 L36 18 M56 68 L44 18" stroke="#a6764c" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M28 52h24M31 38h18" stroke="#a6764c" stroke-width="2"/>
+        <g class="wheel"><circle cx="40" cy="20" r="9" fill="none" stroke="#5f6873" stroke-width="2.4"/><path d="M40 11v18M31 20h18M34 14l12 12M46 14l-12 12" stroke="#5f6873" stroke-width="1.2"/></g>
+        <circle cx="40" cy="20" r="2" fill="#5f6873"/>
+      </g>
+      <g id="levels"></g>
+    </svg>
+    <div class="hint">Жми по породе — добыча вручную · на уровень — улучшения</div>
+  </section>
+
+  <div class="stats">
+    <div class="stat" id="stMine"><span>Добыча</span><b id="vMine">0</b></div>
+    <div class="stat" id="stLift"><span>Лифт</span><b id="vLift">0</b></div>
+    <div class="stat" id="stWare"><span>Склад</span><b id="vWare">0</b></div>
+  </div>
+
+  <div class="panel">
+    <div class="tabs"><button type="button" data-t="lv" class="on">Уровни</button><button type="button" data-t="lw">Лифт и склад</button><button type="button" data-t="mn">Шахта</button></div>
+    <div id="v-lv">
+      <div class="chips" id="chips"></div>
+      <div class="head"><span id="lvName"></span><small id="lvRate"></small></div>
+      <div id="lvUps"></div>
+    </div>
+    <div id="v-lw" hidden><div id="lwUps"></div></div>
+    <div id="v-mn" hidden><div class="head"><span>Вся шахта</span><small>общие улучшения</small></div><div id="mnUps"></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+  const ORE=[
+    {name:'Уголь', color:'#3b3b3b',hi:'#6a6a6a',value:1,  open:0},
+    {name:'Медь',  color:'#d9824a',hi:'#f2b07c',value:4,  open:250},
+    {name:'Железо',color:'#9aa6b3',hi:'#dce3ea',value:15, open:4000},
+    {name:'Золото',color:'#f3c43e',hi:'#fff1a8',value:60, open:60000},
+    {name:'Алмазы',color:'#7fd0f0',hi:'#e6f8ff',value:250,open:900000},
+  ];
+  const LY=i=>92+i*42; // верх туннеля уровня i
+  const KEY='mineSave1';
+  let S={money:10,crystals:0,earned:0,open:1,lv:ORE.map(()=>({pick:1,miners:1,cart:1})),lift:{speed:1,cage:1},ware:{trucks:1,market:1},mn:{dyn:1,night:1},t:Date.now()};
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lv&&d.lift)S=Object.assign(S,d)}catch(e){}
+  let sel=0,tab='lv';
+
+  // ---------- формулы ----------
+  const lvOre=(i,o)=>{const u=Object.assign({},S.lv[i],o||{});return .5*Math.pow(1.2,u.pick-1)*u.miners};       // руды/с
+  const lvVal=(i,o)=>{const u=Object.assign({},S.lv[i],o||{});return lvOre(i,o)*ORE[i].value*(1+.12*(u.cart-1))};  // ценность/с
+  const mineV=()=>{let v=0;for(let i=0;i<S.open;i++)v+=lvVal(i);return v};
+  const liftV=o=>{const u=Object.assign({},S.lift,o||{});return 1.5*Math.pow(1.3,u.speed-1)*(1+.5*(u.cage-1))};
+  const wareV=o=>{const u=Object.assign({},S.ware,o||{});return 1.2*Math.pow(1.3,u.trucks-1)};
+  const market=d=>1+.1*(S.ware.market-1+(d||0));
+  const flow=()=>Math.min(mineV(),liftV(),wareV());
+  const income=()=>flow()*market();
+  const bottleneck=()=>{const a=[mineV(),liftV(),wareV()];return a.indexOf(Math.min(...a))};
+  const fmt=n=>n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':n>=100?Math.floor(n)+'':n.toFixed(n<10?1:0);
+  const fmtI=n=>fmt(Math.floor(n)).replace(/\.0$/,'');
+  const fr=n=>n>=100?fmt(n):n>=10?n.toFixed(1):n.toFixed(2);
+
+  // ---------- уровни шахты (SVG) ----------
+  const lvWrap=$('levels'),miners=[];
+  function minerSVG(){return `<g class="mi"><path class="pk" d="M3 -9 l6 -6 M6 -17 q5 1 6 5" stroke="#8a6a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <rect x="-3.5" y="-9" width="7" height="9" rx="2.5" fill="#4f6f95"/><circle cx="0" cy="-12" r="3.4" fill="#f3c9a5"/>
+    <path d="M-3.8 -13 a3.8 3.8 0 0 1 7.6 0z" fill="#f3c43e"/><circle cx="3.2" cy="-14" r="1" fill="#fff6b0"/>
+    <ellipse class="sack" cx="-5" cy="-6" rx="3" ry="2.6" fill="#3b3b3b"/></g>`}
+  function buildLevels(){
+    lvWrap.innerHTML='';miners.length=0;
+    ORE.forEach((o,i)=>{
+      const y=LY(i),g=document.createElementNS(NS,'g');g.classList.add('lv');g.dataset.i=i;
+      if(i<S.open){
+        let h=`<rect class="halo" x="58" y="${y-3}" width="336" height="36" rx="6" fill="none" stroke="#ffd66b" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <rect x="58" y="${y}" width="332" height="30" rx="4" fill="url(#tun)"/>
+          <line x1="60" y1="${y+28}" x2="388" y2="${y+28}" stroke="#7d6a58" stroke-width="1.4"/>`;
+        for(let x=110;x<360;x+=60)h+=`<path d="M${x} ${y+30}V${y+2}M${x+22} ${y+30}V${y+2}M${x-2} ${y+3}h26" stroke="#a6764c" stroke-width="2.4"/>`;
+        h+=`<ellipse class="lampg" cx="${200}" cy="${y+8}" rx="22" ry="10" fill="url(#lglow)"/><circle cx="200" cy="${y+5}" r="2" fill="#ffe08a"/>`;
+        // жила руды
+        h+=`<path d="M370 ${y} q16 6 20 0 v30 h-26 q-8 -14 6 -30z" fill="${o.color}"/>`;
+        for(let k=0;k<5;k++)h+=`<path d="M${372+(k%3)*6} ${y+6+k*4.5} l3 -3 l3 3 l-3 3z" fill="${o.hi}"/>`;
+        // ящик для руды у ствола
+        h+=`<rect x="62" y="${y+16}" width="18" height="12" rx="1.5" fill="#a6764c" stroke="#7d5a3a"/><ellipse cx="71" cy="${y+16}" rx="8" ry="3" fill="${o.color}"/>`;
+        h+=`<rect x="84" y="${y+3}" width="${o.name.length*4.4+26}" height="10" rx="5" fill="#00000066"/><text x="89" y="${y+8.3}" font-size="6" font-weight="800" fill="#fff" dominant-baseline="central"><tspan fill="${o.hi}">${i+1}</tspan> · ${o.name} · <tspan class="lvl">ур.1</tspan></text>`;
+        h+=`<g class="mws"></g>`;
+        g.innerHTML=h;
+        lvWrap.appendChild(g);
+        const n=Math.min(S.lv[i].miners,3),mw=g.querySelector('.mws');
+        for(let k=0;k<n;k++){const m=document.createElementNS(NS,'g');m.innerHTML=minerSVG();mw.appendChild(m);m.querySelector('.sack').setAttribute('fill',o.color);miners.push({el:m,i,off:k/n,pk:m.querySelector('.pk'),sack:m.querySelector('.sack')})}
+      }else{
+        const isNext=i===S.open;
+        g.innerHTML=`<rect x="58" y="${y}" width="332" height="30" rx="4" fill="#00000022" stroke="#ffffff55" stroke-dasharray="4 3"/>
+          <g transform="translate(200 ${y+15})"><rect x="-4" y="-2" width="8" height="6" rx="1.2" fill="#fff9"/><path d="M-2.4 -2v-1.8a2.4 2.4 0 0 1 4.8 0V-2" stroke="#fff9" stroke-width="1.3" fill="none"/></g>
+          <text x="212" y="${y+15.5}" font-size="6.5" font-weight="800" fill="#ffffffcc" dominant-baseline="central">${isNext?ORE[i].name+' · откроется за '+fmt(ORE[i].open):ORE[i].name}</text>`;
+        lvWrap.appendChild(g);
+      }
+    });
+  }
+
+  // ---------- интерфейс ----------
+  const chips=$('chips');
+  ORE.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.innerHTML='<i style="background:'+o.color+'"></i>'+o.name;b.onclick=()=>select(i);chips.appendChild(b);o.chip=b});
+  function select(i){sel=i;showTab('lv');render(true)}
+  function showTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['lv','lw','mn'].forEach(k=>$('v-'+k).hidden=k!==t)}
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);render(true)});
+  $('stMine').onclick=()=>showTab('lv');$('stLift').onclick=()=>{showTab('lw');render(true)};$('stWare').onclick=()=>{showTab('lw');render(true)};
+
+  function row(icon,name,lv,eff,cost,max,onBuy,cls){
+    const d=document.createElement('div');d.className='up';const isMax=max&&lv>=max;
+    d.innerHTML='<div class="ic">'+icon+'</div><div><div class="nm">'+name+(lv?'<em>ур. '+lv+(isMax?' (макс.)':'')+'</em>':'')+'</div><div class="ef">'+eff+'</div></div>'
+      +'<button type="button" class="buy'+(isMax?' max':'')+(cls?' '+cls:'')+'">'+(isMax?'МАКС.':'<i class="coin"></i>'+fmt(cost))+'</button>';
+    const b=d.querySelector('.buy');b.disabled=isMax||S.money<cost;b.onclick=onBuy;return d;
+  }
+  function buy(cost,fn){if(S.money<cost)return;S.money-=cost;fn();save();render(true)}
+  const C={
+    pick:i=>Math.ceil(8*ORE[i].value*Math.pow(1.45,S.lv[i].pick-1)),
+    miners:i=>Math.ceil(40*ORE[i].value*Math.pow(1.9,S.lv[i].miners-1)),
+    cart:i=>Math.ceil(25*ORE[i].value*Math.pow(1.6,S.lv[i].cart-1)),
+    lspeed:()=>Math.ceil(12*Math.pow(1.5,S.lift.speed-1)),
+    cage:()=>Math.ceil(60*Math.pow(2,S.lift.cage-1)),
+    trucks:()=>Math.ceil(12*Math.pow(1.5,S.ware.trucks-1)),
+    market:()=>Math.ceil(150*Math.pow(1.85,S.ware.market-1)),
+    dyn:()=>Math.ceil(50*Math.pow(2.2,S.mn.dyn-1)),
+    night:()=>Math.ceil(300*Math.pow(2.4,S.mn.night-1)),
+  };
+
+  let lastSig='';
+  function render(force){
+    const bn=bottleneck();
+    $('money').textContent=fmt(S.money);$('crystals').textContent=fmtI(S.crystals);$('rate').textContent='+'+fr(income())+'/с';
+    $('vMine').textContent=fr(mineV())+'/с';$('vLift').textContent=fr(liftV())+'/с';$('vWare').textContent=fr(wareV())+'/с';
+    ['stMine','stLift','stWare'].forEach((id,k)=>$(id).classList.toggle('slow',k===bn));
+    $('shaftEdge').setAttribute('stroke',bn===1?'#e2574c':'#6b4f3a');$('wareSign').setAttribute('fill',bn===2?'#e2574c':'#e0912f');
+    lvWrap.querySelectorAll('.lv').forEach(g=>{const i=+g.dataset.i;g.classList.toggle('sel',i===sel&&tab==='lv');const t=g.querySelector('.lvl');if(t)t.textContent='ур.'+S.lv[i].pick});
+    ORE.forEach((o,i)=>{o.chip.classList.toggle('on',i===sel);o.chip.classList.toggle('locked',i>=S.open)});
+    const sig=[sel,tab,S.open,JSON.stringify(S.lv[sel]),JSON.stringify(S.lift),JSON.stringify(S.ware),JSON.stringify(S.mn),...Object.keys(C).map(k=>S.money>=C[k](sel))].join('|');
+    if(!force&&sig===lastSig)return;lastSig=sig;
+    const o=ORE[sel],u=S.lv[sel],box=$('lvUps');box.innerHTML='';
+    if(sel<S.open){
+      $('lvName').innerHTML=(sel+1)+'. '+o.name+' <small style="font-weight:700;color:var(--muted)">· '+o.value+' за кусок</small>';$('lvRate').textContent=fr(lvVal(sel))+'/с';
+      box.appendChild(row('⛏️','Кирки',u.pick,'Добыча: '+fr(lvOre(sel))+' → <b>'+fr(lvOre(sel,{pick:u.pick+1}))+'</b> руды/с',C.pick(sel),200,()=>buy(C.pick(sel),()=>u.pick++)));
+      box.appendChild(row('👷','Шахтёры',u.miners,'Людей: '+u.miners+' → <b>'+(u.miners+1)+'</b> · каждый копает отдельно',C.miners(sel),10,()=>buy(C.miners(sel),()=>{u.miners++;buildLevels()})));
+      box.appendChild(row('🛒','Вагонетки',u.cart,'Ценность руды: +'+12*(u.cart-1)+'% → <b>+'+12*u.cart+'%</b>',C.cart(sel),50,()=>buy(C.cart(sel),()=>u.cart++)));
+    }else{
+      $('lvName').textContent=(sel+1)+'. '+o.name;$('lvRate').textContent='закрыт';
+      if(sel===S.open)box.appendChild(row('🔓','Открыть уровень',0,o.name+' · '+o.value+' монет за кусок',o.open,0,()=>buy(o.open,openNext),'open'));
+      else box.appendChild(row('🔒','Сначала откройте уровень '+(sel),0,'Уровни открываются по порядку',o.open,0,()=>{}));
+    }
+    const lw=$('lwUps');lw.innerHTML='<div class="head"><span>🛗 Лифт</span><small>'+fr(liftV())+'/с</small></div>';
+    lw.appendChild(row('⚙️','Мотор лифта',S.lift.speed,'Подъём: '+fr(liftV())+' → <b>'+fr(liftV({speed:S.lift.speed+1}))+'</b>/с',C.lspeed(),200,()=>buy(C.lspeed(),()=>S.lift.speed++)));
+    lw.appendChild(row('🧺','Клеть побольше',S.lift.cage,'Вместимость: ×'+(1+.5*(S.lift.cage-1))+' → <b>×'+(1+.5*S.lift.cage)+'</b>',C.cage(),20,()=>buy(C.cage(),()=>S.lift.cage++)));
+    const h2=document.createElement('div');h2.className='head';h2.style.marginTop='10px';h2.innerHTML='<span>🏠 Склад</span><small>'+fr(wareV())+'/с</small>';lw.appendChild(h2);
+    lw.appendChild(row('🚚','Перевозчики',S.ware.trucks,'Вывоз: '+fr(wareV())+' → <b>'+fr(wareV({trucks:S.ware.trucks+1}))+'</b>/с',C.trucks(),200,()=>buy(C.trucks(),()=>S.ware.trucks++)));
+    lw.appendChild(row('💰','Цена на рынке',S.ware.market,'Продажа: +'+10*(S.ware.market-1)+'% → <b>+'+10*S.ware.market+'%</b>',C.market(),60,()=>buy(C.market(),()=>S.ware.market++)));
+    const mn=$('mnUps');mn.innerHTML='';
+    mn.appendChild(row('🧨','Динамит',S.mn.dyn,'Ручная добыча: ×'+S.mn.dyn+' → <b>×'+(S.mn.dyn+1)+'</b>',C.dyn(),30,()=>buy(C.dyn(),()=>S.mn.dyn++)));
+    mn.appendChild(row('🌙','Ночная смена',S.mn.night,'Работа без тебя: '+(S.mn.night+1)+' ч → <b>'+(S.mn.night+2)+' ч</b>',C.night(),11,()=>buy(C.night(),()=>S.mn.night++)));
+    if(S.open<ORE.length){const o2=ORE[S.open];mn.appendChild(row('🔓','Новый уровень: '+o2.name,0,o2.value+' монет за кусок руды',o2.open,0,()=>buy(o2.open,openNext),'open'))}
+  }
+  function openNext(){S.open++;sel=S.open-1;buildLevels();toast('Открыт уровень: '+ORE[sel].name+'!')}
+
+  // ---------- экономика ----------
+  function earn(v,quiet){
+    const before=Math.floor(S.earned/1000);S.earned+=v;S.money+=v;
+    const after=Math.floor(S.earned/1000);
+    if(after>before){S.crystals+=after-before;if(!quiet)toast('+'+(after-before)+' 💎 за каждые 1000 монет')}
+  }
+  const away=Math.min((Date.now()-S.t)/1000,3600*(S.mn.night+1));
+  if(away>30){const v=income()*away;earn(v,true);setTimeout(()=>toast('Пока тебя не было: +'+fmt(v)+' монет'),300)}
+  setInterval(()=>{earn(income()*.25);render()},250);
+  function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  setInterval(save,5000);document.addEventListener('visibilitychange',save);window.addEventListener('pagehide',save);
+
+  // ---------- анимация ----------
+  const cage=$('cage'),cable=$('cable'),cart=$('cart');
+  function frame(now){
+    const t=now/1000;
+    // шахтёры: идут к жиле, копают, несут руду к ящику
+    miners.forEach(m=>{
+      const u=S.lv[m.i],cyc=Math.max(2.5,7/Math.pow(1.2,u.pick-1)),p=((t/cyc)+m.off)%1,y=LY(m.i)+28;
+      let x,dir=1,swing=0,carry=false;
+      if(p<.4){x=88+(p/.4)*270}
+      else if(p<.6){x=358;swing=Math.sin(t*14)*40}
+      else{x=358-((p-.6)/.4)*270;dir=-1;carry=true}
+      m.el.setAttribute('transform','translate('+x.toFixed(1)+' '+y+') scale('+dir+' 1)');
+      m.pk.setAttribute('transform','rotate('+swing.toFixed(1)+' 3 -9)');
+      m.sack.style.display=carry?'':'none';
+    });
+    // лифт: от поверхности до самого глубокого открытого уровня
+    const per=Math.max(2,9/Math.pow(1.3,S.lift.speed-1)),q=(t/per)%1,tri=q<.5?q*2:2-q*2;
+    const ty=44,by=LY(S.open-1)+9,cy=ty+(by-ty)*(tri<.1?0:tri>.9?1:(tri-.1)/.8);
+    cage.setAttribute('transform','translate(0 '+cy.toFixed(1)+')');cable.setAttribute('y2',(cy+1).toFixed(1));
+    $('cageOre').style.display=q>.5?'':'none';$('cageOre').setAttribute('fill',ORE[S.open-1].color);
+    // вагонетка на поверхности: к складу с рудой, обратно пустая
+    const pc=Math.max(3,10/Math.pow(1.3,S.ware.trucks-1)),r=(t/pc)%1,ri=r<.5?r*2:2-r*2;
+    cart.setAttribute('transform','translate('+(76+ri*214).toFixed(1)+' 68)');$('cartOre').style.display=r<.5?'':'none';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- клики ----------
+  const mine=$('mine');
+  mine.addEventListener('click',e=>{
+    const lv=e.target.closest('.lv');
+    if(lv){select(+lv.dataset.i);return}
+    if(e.target.closest('#shaft')||e.target.closest('#ware')){showTab('lw');render(true);return}
+    const v=ORE[S.open-1].value*S.mn.dyn*market();earn(v);render();
+    const r=mine.getBoundingClientRect(),p=document.createElement('div');p.className='pop';p.textContent='+'+fr(v);
+    p.style.left=(e.clientX-r.left-10)+'px';p.style.top=(e.clientY-r.top-16)+'px';mine.appendChild(p);setTimeout(()=>p.remove(),900);
+  });
+
+  let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+  buildLevels();render(true);
+})();
+</script>
+</body>
+</html>
