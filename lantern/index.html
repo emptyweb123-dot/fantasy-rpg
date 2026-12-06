@@ -79,21 +79,29 @@ body{
   font:700 10px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center;
 }
 .unit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.unit{justify-content:flex-start;align-items:stretch;gap:0;padding:8px 8px 8px}
 .unit.open{border:2px solid #8fcfa0;background:#e9f7ee;color:#2e8a52}
-.unit.open{justify-content:flex-start;align-items:stretch;gap:0;padding:8px 8px 10px}
-.unit-name{align-self:center;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid #8fcfa0;font-size:9px;letter-spacing:.12em}
-.shelves{flex:1;display:flex;justify-content:space-between;padding:8px 0}
+.unit-name{align-self:center;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid #8fcfa0;font-size:9px;letter-spacing:.12em;white-space:nowrap}
+.unit-name svg{width:10px;height:10px;margin-right:4px;vertical-align:-1px;stroke-width:2.2}
+.unit.locked .unit-name{border-color:#d3cab6;background:#fffdf8}
+.unit.locked .shelves,.unit.locked .checkout{opacity:.5;filter:saturate(.35)}
+.shelves{flex:1;min-height:0;display:flex;justify-content:space-between;padding:6px 0 2px;overflow:hidden}
 .shelf-col{width:34px;display:flex;flex-direction:column;justify-content:space-evenly}
 .aisle{flex:1}
 .shelf{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;border-radius:5px;background:#fff;border:1.5px solid #b6dcc2}
 .shelf i{height:9px;border-radius:2px;background:#f26b5b}
 .shelf i:nth-child(2){background:#f3c43e}.shelf i:nth-child(3){background:#5cc58a}.shelf i:nth-child(4){background:#8f86f0}
 .shelf:nth-child(even) i:nth-child(odd){background:#4fcfc4}
-.checkout{display:flex;justify-content:space-between;padding-top:7px;border-top:2px dashed #b6dcc2}
+.compact .shelf{padding:3px 4px}.compact .shelf i{height:7px}
+.lane{position:relative;height:16px;margin:0 -8px}
+.unit-door{position:absolute;top:-3px;width:9px;height:22px;border-radius:2px;background:#bfe0f5;border:1px solid #7aa6c8}
+.unit.c1 .unit-door{right:-5px}.unit.c3 .unit-door{left:-5px}
+.checkout{display:flex;justify-content:space-between;padding-top:6px;border-top:2px dashed #b6dcc2}
 .reg{position:relative;width:26px;height:18px;border-radius:5px;background:#fff;border:2px solid #7cc493}
 .reg::after{content:"";position:absolute;left:4px;top:3px;width:9px;height:5px;border-radius:2px;background:#2b4a5a}
 .reg.empty{background:transparent;border:2px dashed #c4dccb}.reg.empty::after{display:none}
-.unit-door{position:absolute;right:-7px;bottom:36px;width:9px;height:38px;border-radius:2px;background:#bfe0f5;border:1px solid #7aa6c8}
+.crowd{position:absolute;inset:0;z-index:4;pointer-events:none}
+.cust{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:#52b36a;box-shadow:0 0 0 2px #52b36a33;will-change:transform}
 .unit.c1{grid-column:1}.unit.c3{grid-column:3}
 .unit.r23{grid-row:2/4}.unit.r1{grid-row:1}.unit.r2{grid-row:2}.unit.r3{grid-row:3}
 .shop-name{
@@ -109,16 +117,6 @@ body{
 .shop-door i{flex:1;background:#bfe0f5;border:1px solid #7aa6c8;border-radius:2px}
 .sidewalk{position:relative;width:100%;height:20px;background:#efe9db;border-top:1px solid var(--line);border-bottom:1px solid #d9d1bd;overflow:hidden}
 .sidewalk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 38px,#d9d1bd66 38px 39px)}
-.walker{position:absolute;top:5px;width:9px;height:9px;border-radius:50%;background:#52b36a;box-shadow:0 0 0 2px #52b36a33;opacity:0;animation:walkR 9s linear infinite}
-.walker.l{left:-3%;animation-name:walkR}
-.walker.r{right:-3%;animation-name:walkL}
-.walker:nth-child(1){animation-delay:0s}
-.walker:nth-child(2){animation-delay:3s}
-.walker:nth-child(3){animation-delay:6s}
-.walker:nth-child(4){animation-delay:1.5s}
-.walker:nth-child(5){animation-delay:7.5s}
-@keyframes walkR{0%{left:-3%;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:49%;opacity:0}}
-@keyframes walkL{0%{left:103%;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:49%;opacity:0}}
 .road{position:relative;width:100%;height:40px;background:#cfd6e0;border-bottom:1px solid #b9c2cf}
 .road::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-1px);
   background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 44px)}
@@ -181,23 +179,42 @@ body{
       <div class="shop">
         <span class="shop-name">Магазин</span>
         <div class="corridor"></div>
-        <div class="unit locked c1 r1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Магазин вещей</div>
+        <div class="unit locked c1 r1 compact">
+          <span class="unit-name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Магазин вещей</span>
+          <div class="shelves"><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div><div class="aisle"></div><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div></div>
+          <div class="lane"><span class="unit-door"></span></div>
+          <div class="checkout"><div class="reg"></div><div class="reg empty"></div><div class="reg empty"></div><div class="reg empty"></div></div>
+        </div>
         <div class="unit open c1 r23">
           <span class="unit-name">Продукты</span>
           <div class="shelves"><div class="shelf-col"><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div></div><div class="aisle"></div><div class="shelf-col"><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="lane"><span class="unit-door"></span></div>
           <div class="checkout"><div class="reg"></div><div class="reg empty"></div><div class="reg empty"></div><div class="reg empty"></div></div>
-          <span class="unit-door"></span>
         </div>
-        <div class="unit locked c3 r1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Зоомагазин</div>
-        <div class="unit locked c3 r2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Аптека</div>
-        <div class="unit locked c3 r3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Кафе</div>
+        <div class="unit locked c3 r1 compact">
+          <span class="unit-name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Зоомагазин</span>
+          <div class="shelves"><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div><div class="aisle"></div><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div></div>
+          <div class="lane"><span class="unit-door"></span></div>
+          <div class="checkout"><div class="reg"></div><div class="reg empty"></div><div class="reg empty"></div><div class="reg empty"></div></div>
+        </div>
+        <div class="unit locked c3 r2 compact">
+          <span class="unit-name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Аптека</span>
+          <div class="shelves"><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div><div class="aisle"></div><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div></div>
+          <div class="lane"><span class="unit-door"></span></div>
+          <div class="checkout"><div class="reg"></div><div class="reg empty"></div><div class="reg empty"></div><div class="reg empty"></div></div>
+        </div>
+        <div class="unit locked c3 r3 compact">
+          <span class="unit-name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Кафе</span>
+          <div class="shelves"><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div><div class="aisle"></div><div class="shelf-col"><div class="shelf"><i></i><i></i></div><div class="shelf"><i></i><i></i></div></div></div>
+          <div class="lane"><span class="unit-door"></span></div>
+          <div class="checkout"><div class="reg"></div><div class="reg empty"></div><div class="reg empty"></div><div class="reg empty"></div></div>
+        </div>
         <div class="shop-door"><i></i><i></i></div>
       </div>
-      <div class="sidewalk">
-        <i class="walker l"></i><i class="walker r"></i><i class="walker l"></i><i class="walker r"></i><i class="walker l"></i>
-      </div>
+      <div class="sidewalk"></div>
       <div class="road"><div class="crosswalk"></div></div>
     </div>
+    <div class="crowd" id="crowd" aria-hidden="true"></div>
   </main>
 
   <nav class="menu" aria-label="Главное меню">
@@ -224,5 +241,43 @@ body{
   </nav>
 
 </div>
+<script>
+/* Покупатели: заходят с улицы, идут по коридору в случайный открытый магазин,
+   гуляют между полками, платят на кассе и уходят. Закрытые магазины (.locked)
+   не посещаются — когда отдел станет .open, покупатели начнут заходить и в него. */
+(function(){
+  const stage=document.querySelector('.stage'),crowd=document.getElementById('crowd');
+  const SPEED=55,MAX=5,sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=(a,b)=>a+Math.random()*(b-a);
+  function box(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();
+    return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height,cx:r.left-s.left+r.width/2,cy:r.top-s.top+r.height/2}}
+  async function go(c,x,y){
+    const px=c._x,py=c._y,d=Math.hypot(x-px,y-py);if(d<1)return;
+    const t=d/SPEED;c.style.transition='transform '+t+'s linear';
+    c.style.transform='translate('+(x-4.5)+'px,'+(y-4.5)+'px)';c._x=x;c._y=y;
+    await sleep(t*1000+20);
+  }
+  async function visit(){
+    const open=[...document.querySelectorAll('.unit.open')];if(!open.length)return;
+    const u=open[Math.floor(Math.random()*open.length)];
+    const door=box(document.querySelector('.shop-door')),walk=box(document.querySelector('.sidewalk'));
+    const ud=box(u.querySelector('.unit-door')),aisle=box(u.querySelector('.aisle')),reg=box(u.querySelector('.reg'));
+    const W=stage.clientWidth,from=Math.random()<.5?-12:W+12,to=Math.random()<.5?-12:W+12;
+    const c=document.createElement('i');c.className='cust';c._x=from;c._y=walk.cy;
+    c.style.transform='translate('+(from-4.5)+'px,'+(walk.cy-4.5)+'px)';crowd.appendChild(c);
+    c.getBoundingClientRect();
+    await go(c,door.cx,walk.cy);await go(c,door.cx,door.cy-6);
+    await go(c,door.cx,ud.cy);await go(c,aisle.cx,ud.cy);
+    for(let i=0,n=1+Math.floor(Math.random()*3);i<n;i++){
+      await go(c,rnd(aisle.x+4,aisle.x+aisle.w-4),rnd(aisle.y+4,aisle.y+aisle.h-4));await sleep(rnd(250,900));
+    }
+    await go(c,reg.cx,reg.y-9);await sleep(rnd(700,1400));
+    await go(c,aisle.cx,ud.cy);await go(c,door.cx,ud.cy);
+    await go(c,door.cx,walk.cy);await go(c,to,walk.cy);
+    c.remove();
+  }
+  function tick(){if(!document.hidden&&crowd.children.length<MAX)visit();setTimeout(tick,rnd(1800,3600))}
+  tick();
+})();
+</script>
 </body>
 </html>
