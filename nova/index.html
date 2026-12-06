@@ -79,21 +79,22 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 
 /* зарядка тапа */
 .pwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
-.charge{width:min(46vw,190px);text-align:center;margin-top:-7%;position:relative;z-index:1}
+.charge{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(46vw,190px);text-align:center;z-index:1}
 .cbar{height:7px;padding:1px;border:1px solid var(--line2);background:#060c18;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
 .cfill{height:100%;transform-origin:0 50%;background:linear-gradient(90deg,#1aa6d6,#3fe0ff);box-shadow:0 0 8px #3fe0ff}
 .charge.ready .cfill{background:linear-gradient(90deg,#3fe0ff,#bff6ff)}
 .clbl{margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.25em;color:var(--dim)}
 .charge.ready .clbl{color:var(--cyan);text-shadow:0 0 8px #3fe0ff99}
 .charge.deny{animation:deny .3s}
-@keyframes deny{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes deny{25%{transform:translateX(calc(-50% - 4px))}75%{transform:translateX(calc(-50% + 4px))}}
 /* спутники */
 .main{overflow:hidden;overflow:clip}
-.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);animation:blink 2.4s infinite;transition:opacity .3s}
+.hint{position:absolute;bottom:52px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);animation:blink 2.4s infinite;transition:opacity .3s}
 .main[data-open="sat"] .hint,.main[data-open="up"] .hint,.hint.hide{opacity:0;pointer-events:none;animation:none}
 @keyframes blink{50%{opacity:.4}}
 .sheet{will-change:transform;position:absolute;left:0;right:0;bottom:6px;max-height:calc(100% - 12px);display:flex;flex-direction:column;background:#0a1222;border:1px solid var(--line2);
   clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);transform:translateY(115%);transition:transform .32s cubic-bezier(.3,1.1,.5,1);z-index:3}
+#upSheet{height:calc(100% - 12px)}
 .main[data-open="sat"] #sheet,.main[data-open="up"] #upSheet{transform:none}
 .utabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px 6px 0}
 .utabs button{all:unset;cursor:pointer;text-align:center;padding:8px 0;font-family:Orbitron,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.12em;
