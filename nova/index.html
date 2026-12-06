@@ -121,10 +121,10 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .sh-head b{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
 .sh-head small{flex:1;font-size:11px;color:var(--dim)}
 .x{all:unset;cursor:pointer;width:26px;height:22px;text-align:center;color:var(--dim);font-size:13px}
-.sats{overflow:auto;min-height:0;padding:6px;display:grid;grid-template-columns:1fr;gap:4px}
-.sat{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid var(--line);background:#0e1a2e;min-width:0;
+.sats{overflow:auto;min-height:0;padding:5px;display:grid;grid-template-columns:1fr;gap:3px}
+.sat{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line);background:#0e1a2e;min-width:0;
   clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
-.sat .ico{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#060c18;border:1px solid var(--line)}
+.sat .ico{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#060c18;border:1px solid var(--line)}
 .sat .nm{font-size:12.5px;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sat .nm small{display:block;font-size:9.5px;color:var(--dim);font-weight:600;letter-spacing:.08em}
 .sat .inf{flex:1;min-width:0}
@@ -195,7 +195,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
     <div class="charge" id="charge"><div class="cbar"><div class="cfill" id="cfill"></div></div><div class="clbl" id="clbl">ГОТОВО</div></div>
     </div>
     <section class="sheet" id="sheet">
-      <div class="sh-head"><b>Спутники</b><small id="satCount">0 / 8 на орбите</small><button class="x" id="shClose" data-close aria-label="Закрыть">✕</button></div>
+      <div class="sh-head"><b>Спутники</b><small id="satCount">0 / 10 на орбите</small><button class="x" id="shClose" data-close aria-label="Закрыть">✕</button></div>
       <div class="sats" id="sats"></div>
     </section>
     <section class="sheet" id="upSheet">
@@ -247,14 +247,16 @@ function hud(){$m.textContent=fmt(G.money);$c.textContent=fmt(G.crystals)}
 // ---------- спутники ----------
 // orbit: rx, ry, наклон, скорость (рад/с)
 const SATS=[
- {n:'Пепел',inc:2,p:1,k:'Серая луна',c1:'#e3ebf3',c2:'#7d8a99',r:5,R:68,v:.55},
- {n:'Иней',inc:12,p:15,k:'Ледяная луна',c1:'#e8fbff',c2:'#5fb6d6',r:5.5,R:76,v:-.46},
- {n:'Изумруд',inc:60,p:100,k:'Лесная луна',c1:'#b9ffd2',c2:'#2f9e64',r:6,R:84,v:.4},
- {n:'Янтарь',inc:250,p:500,k:'Песчаная луна',c1:'#ffe7a8',c2:'#c98a2a',r:6.5,R:92,v:-.34},
- {n:'Рубин',inc:1100,p:2500,k:'Ржавая луна',c1:'#ffc2a8',c2:'#b5442c',r:6,R:100,v:.3},
- {n:'Аметист',inc:4800,p:12000,k:'Кристальная луна',c1:'#e6d4ff',c2:'#7a52d1',r:7,R:108,v:-.26},
- {n:'Лава',inc:22000,p:60000,k:'Огненная луна',c1:'#fff0a0',c2:'#e2501f',r:7.5,R:116,v:.22},
- {n:'Неон',inc:100000,p:300000,k:'Энергетическая луна',c1:'#ffffff',c2:'#ff4fb0',r:8,R:124,v:-.19},
+ {n:'Пепел',inc:2,p:1,k:'Серая луна',c1:'#e3ebf3',c2:'#7d8a99',r:5,R:64,v:.55},
+ {n:'Иней',inc:12,p:15,k:'Ледяная луна',c1:'#e8fbff',c2:'#5fb6d6',r:5.5,R:72,v:-.46},
+ {n:'Изумруд',inc:60,p:100,k:'Лесная луна',c1:'#b9ffd2',c2:'#2f9e64',r:6,R:80,v:.4},
+ {n:'Янтарь',inc:250,p:500,k:'Песчаная луна',c1:'#ffe7a8',c2:'#c98a2a',r:6.5,R:88,v:-.34},
+ {n:'Рубин',inc:1100,p:2500,k:'Ржавая луна',c1:'#ffc2a8',c2:'#b5442c',r:6,R:96,v:.3},
+ {n:'Аметист',inc:4800,p:12000,k:'Кристальная луна',c1:'#e6d4ff',c2:'#7a52d1',r:7,R:104,v:-.26},
+ {n:'Лава',inc:22000,p:60000,k:'Огненная луна',c1:'#fff0a0',c2:'#e2501f',r:7.5,R:112,v:.22},
+ {n:'Неон',inc:100000,p:300000,k:'Энергетическая луна',c1:'#ffffff',c2:'#ff4fb0',r:8,R:120,v:-.19},
+ {n:'Буря',inc:450000,p:1500000,k:'Грозовая луна',c1:'#e0f0ff',c2:'#4a6fd8',r:8,R:128,v:.17},
+ {n:'Бездна',inc:2100000,p:8000000,k:'Тёмная луна',c1:'#ffe6a0',c2:'#3a2a5a',r:8.5,R:136,v:-.15},
 ];
 const MOON_CR=[[-.35,-.2,.28],[.3,.25,.2],[-.05,.45,.14],[.4,-.35,.12]];
 function satShape(i,sc,id){const m=SATS[i],r=m.r*sc,g=id||('mg'+i);return `
@@ -286,11 +288,11 @@ const satsEl=document.getElementById('sats');let sig='';
 function renderSats(){
   const nsig=G.sats.join()+'|'+SATS.map(s=>G.money>=s.p).join();if(nsig===sig)return;sig=nsig;
   satsEl.innerHTML=SATS.map((s,i)=>{const own=G.sats[i];return `<div class="sat${own?' own':''}">
-    <div class="ico"><svg viewBox="-13 -13 26 26" width="30" height="30">${satShape(i,1.25,"ic"+i)}</svg></div>
+    <div class="ico"><svg viewBox="-13 -13 26 26" width="27" height="27">${satShape(i,1.25,"ic"+i)}</svg></div>
     <div class="inf"><div class="nm">${s.n}<small>${s.k}</small></div></div>
     ${own?'<span class="st">НА ОРБИТЕ</span>':`<button class="buy" data-i="${i}" ${G.money<s.p?'disabled':''}>${fmt(s.p)}<svg viewBox="0 0 28 28" width="11" height="11"><polygon points="14,2 24.4,8 24.4,20 14,26 3.6,20 3.6,8" fill="currentColor"/></svg></button>`}
   </div>`}).join('');
-  document.getElementById('satCount').textContent=G.sats.filter(Boolean).length+' / 8 на орбите'}
+  document.getElementById('satCount').textContent=G.sats.filter(Boolean).length+' / '+SATS.length+' на орбите'}
 satsEl.addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const i=+b.dataset.i,s=SATS[i];
   if(G.money<s.p||G.sats[i])return;G.money-=s.p;G.sats[i]=true;launch(i);hud();renderSats();save()});
 // ---------- улучшения спутников ----------
