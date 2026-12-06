@@ -82,15 +82,18 @@ body{
 .unit.open{border:2px solid #8fcfa0;background:#e9f7ee;color:#2e8a52}
 .unit.open{justify-content:flex-start;align-items:stretch;gap:0;padding:8px 8px 10px}
 .unit-name{align-self:center;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid #8fcfa0;font-size:9px;letter-spacing:.12em}
-.shelves{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:8px 0}
-.shelf{display:flex;justify-content:space-between;align-items:center;padding:6px 7px;border-radius:6px;background:#fff;border:1.5px solid #b6dcc2}
-.shelf i{width:15px;height:13px;border-radius:3px;background:#f26b5b}
-.shelf i:nth-child(2){background:#f3c43e}.shelf i:nth-child(3){background:#5cc58a}
-.shelf i:nth-child(4){background:#8f86f0}.shelf i:nth-child(5){background:#4fcfc4}.shelf i:nth-child(6){background:#f59a4a}
-.shelf:nth-child(even) i:nth-child(odd){background:#4fcfc4}.shelf:nth-child(even) i:nth-child(even){background:#f3c43e}
-.checkout{display:flex;justify-content:space-evenly;padding-top:8px;border-top:2px dashed #b6dcc2}
-.reg{position:relative;width:38px;height:26px;border-radius:6px;background:#fff;border:2px solid #7cc493}
-.reg::after{content:"";position:absolute;left:6px;top:5px;width:12px;height:7px;border-radius:2px;background:#2b4a5a}
+.shelves{flex:1;display:flex;justify-content:space-between;padding:8px 0}
+.shelf-col{width:34px;display:flex;flex-direction:column;justify-content:space-evenly}
+.aisle{flex:1}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;border-radius:5px;background:#fff;border:1.5px solid #b6dcc2}
+.shelf i{height:9px;border-radius:2px;background:#f26b5b}
+.shelf i:nth-child(2){background:#f3c43e}.shelf i:nth-child(3){background:#5cc58a}.shelf i:nth-child(4){background:#8f86f0}
+.shelf:nth-child(even) i:nth-child(odd){background:#4fcfc4}
+.checkout{display:flex;justify-content:space-between;padding-top:7px;border-top:2px dashed #b6dcc2}
+.reg{position:relative;width:26px;height:18px;border-radius:5px;background:#fff;border:2px solid #7cc493}
+.reg::after{content:"";position:absolute;left:4px;top:3px;width:9px;height:5px;border-radius:2px;background:#2b4a5a}
+.reg.empty{background:transparent;border:2px dashed #c4dccb}.reg.empty::after{display:none}
+.unit-door{position:absolute;right:-7px;bottom:36px;width:9px;height:38px;border-radius:2px;background:#bfe0f5;border:1px solid #7aa6c8}
 .unit.c1{grid-column:1}.unit.c3{grid-column:3}
 .unit.r23{grid-row:2/4}.unit.r1{grid-row:1}.unit.r2{grid-row:2}.unit.r3{grid-row:3}
 .shop-name{
@@ -99,9 +102,10 @@ body{
   font:700 9px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a56a0d;white-space:nowrap;
 }
 .shop-door{
-  position:absolute;left:50%;bottom:0;width:10%;height:8px;transform:translate(-50%,4px);
+  position:absolute;left:50%;bottom:0;width:13%;height:8px;transform:translate(-50%,4px);
   display:flex;gap:2px;background:#fff;
 }
+.shop-door::after{content:"ВХОД";position:absolute;top:11px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#e8735f;color:#fff;font:700 7.5px Arial,sans-serif;letter-spacing:.1em}
 .shop-door i{flex:1;background:#bfe0f5;border:1px solid #7aa6c8;border-radius:2px}
 .sidewalk{position:relative;width:100%;height:20px;background:#efe9db;border-top:1px solid var(--line);border-bottom:1px solid #d9d1bd;overflow:hidden}
 .sidewalk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 38px,#d9d1bd66 38px 39px)}
@@ -180,8 +184,9 @@ body{
         <div class="unit locked c1 r1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Магазин вещей</div>
         <div class="unit open c1 r23">
           <span class="unit-name">Продукты</span>
-          <div class="shelves"><div class="shelf"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="checkout"><div class="reg"></div><div class="reg"></div></div>
+          <div class="shelves"><div class="shelf-col"><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div></div><div class="aisle"></div><div class="shelf-col"><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div><div class="shelf"><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="checkout"><div class="reg"></div><div class="reg empty"></div><div class="reg empty"></div><div class="reg empty"></div></div>
+          <span class="unit-door"></span>
         </div>
         <div class="unit locked c3 r1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Зоомагазин</div>
         <div class="unit locked c3 r2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Аптека</div>
