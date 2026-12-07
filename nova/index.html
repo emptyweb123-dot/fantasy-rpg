@@ -137,7 +137,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .main[data-open="core"] #coreSheet,.main[data-open="boost"] #boostSheet,
 .main[data-open="sat"] #sheet,.main[data-open="up"] #upSheet{transform:none}
 .utabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px 6px 0}
-.utabs button{all:unset;cursor:pointer;text-align:center;padding:8px 0;font-family:Orbitron,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.12em;
+.utabs button{all:unset;cursor:pointer;text-align:center;padding:7px 0;font-family:Orbitron,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.12em;
   color:var(--dim);background:#0e1a2e;border:1px solid var(--line);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 .utabs button.on{color:var(--cyan);border-color:#3fe0ff66;background:linear-gradient(180deg,#3fe0ff26,#3fe0ff08);text-shadow:0 0 8px #3fe0ff88}
 .ulist{overflow:auto;min-height:0;padding:6px;display:grid;gap:4px}
@@ -158,6 +158,12 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .mpop.x8{fill:#ff7ad9;font-size:8.5px}
 .mpop{font-family:Orbitron,sans-serif;font-weight:800;font-size:7px;fill:#ffc94a;paint-order:stroke;stroke:#060a14;stroke-width:1.5px;animation:mpop 1s ease-out forwards}
 @keyframes mpop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-10px)}}
+.ulist.pl{gap:2px;padding:4px 6px}
+.ulist.pl .urow{padding:2px 5px;gap:6px}
+.ulist.pl .ico{width:26px;height:26px}.ulist.pl .ico svg{width:22px;height:22px}
+.ulist.pl .nm{font-size:12px;line-height:1.05}.ulist.pl .nm small{font-size:10px;margin-top:1px}
+.ulist.pl .ub{width:74px;padding:5px 0;display:flex;align-items:center;justify-content:center;gap:3px}
+.ulist.pl .ub i{display:inline;font-size:11px}
 .ubody{padding:22px 12px 26px;text-align:center;font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
 .sh-head{display:flex;align-items:baseline;gap:8px;padding:9px 10px 7px 12px;border-bottom:1px solid var(--line)}
 .sh-head b{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
@@ -403,6 +409,7 @@ function renderUp(){
   let tot=0;SATS.forEach((s,i)=>{if(G.sats[i])tot+=perSec(i)});upInfo.textContent='доход ≈ '+(tot<10?tot.toFixed(1):fmt(tot))+' /с';
   const owned=SATS.map((s,i)=>i).filter(i=>G.sats[i]);
   if(utab==='planet')return renderPlanetUp();
+  ulist.classList.remove('pl');
   const ns=utab+'|'+owned.map(i=>lvI(i)+','+lvS(i)+','+(G.money>=costI(i))+(G.money>=costS(i))).join(';');if(ns===usig)return;usig=ns;
   if(utab==='planet')return renderPlanetUp();
   if(!owned.length){ulist.innerHTML='<div class="ubody">Купи первую луну во вкладке «Спутники»</div>';return}
@@ -450,11 +457,12 @@ function pCost(u){return Math.ceil(u.b*Math.pow(u.g,U(u.k)))}
 const planetIco=`<svg viewBox="-13 -13 26 26" width="30" height="30"><circle r="8" fill="url(#pBody)"/><ellipse rx="12" ry="3.2" fill="none" stroke="#3fe0ff" stroke-width="1.2" transform="rotate(-18)"/></svg>`;
 const coreIco=`<svg viewBox="-13 -13 26 26" width="30" height="30"><circle r="11" fill="#ff8a3d22"/><path d="M0-9 7.8-4.5v9L0 9-7.8 4.5v-9Z" fill="#2a1408" stroke="#ff9a3d" stroke-width="1.2"/><circle r="4" fill="#ffb347"/><circle r="2" fill="#fff3c4"/></svg>`;
 function renderPlanetUp(){
+  ulist.classList.add('pl');
   const ns='p|'+PUP.map(u=>U(u.k)+','+(G.money>=pCost(u))).join(';');if(ns===usig)return;usig=ns;
   ulist.innerHTML=PUP.map((u,j)=>{const mx=U(u.k)>=UMAX;return `<div class="urow">
     <div class="ico">${u.core?coreIco:planetIco}</div>
     <div class="inf"><div class="nm">${u.n} <span style="color:var(--dim);font-size:11px">${U(u.k)}/${UMAX}</span><small>${u.d()}</small></div></div>
-    <button class="ub" data-p="${j}" ${mx||G.money<pCost(u)?'disabled':''}><i>Улучшить</i><b>${mx?'МАКС':fmt(pCost(u))+coinI}</b></button>
+    <button class="ub" data-p="${j}" ${mx||G.money<pCost(u)?'disabled':''}><i>▲</i><b>${mx?'МАКС':fmt(pCost(u))+coinI}</b></button>
   </div>`}).join('')}
 ulist.addEventListener('click',e=>{const b=e.target.closest('.ub[data-p]');if(!b||b.disabled)return;const u=PUP[+b.dataset.p];
   if(U(u.k)>=UMAX)return;const c=pCost(u);if(G.money<c)return;G.money-=c;G.u=G.u||{};G.u[u.k]=U(u.k)+1;hud();renderUp();renderSats();save()});
