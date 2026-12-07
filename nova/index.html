@@ -133,6 +133,15 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
 .swap button{all:unset;cursor:pointer;width:32px;height:19px;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1;color:#1a1300;background:linear-gradient(180deg,#ffd76a,#e0a92a);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
 .swap button:active{transform:scale(.9)}
 .swap button:disabled{cursor:default;color:#56708f;background:#16233a}
+.tree{flex:1;min-height:0;position:relative;margin:10px 8px 10px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tree .ln{stroke:#2b4d74;stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+.tree .ln.on{stroke:#ff9a3d;filter:drop-shadow(0 0 3px #ff9a3d)}
+.node{all:unset;cursor:pointer;position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;display:grid;place-items:center;
+  background:#0b1424;border:1.5px solid #2b4d74;border-radius:50%;color:#56708f;font-size:15px;font-weight:800;transition:transform .1s}
+.node:active{transform:translate(-50%,-50%) scale(.9)}
+.node.root{width:56px;height:56px;border-color:#ff9a3d;background:radial-gradient(circle,#ff9a3d33,#0b1424 70%);box-shadow:0 0 14px #ff9a3d66}
+.node.pick{border-color:var(--cyan);box-shadow:0 0 10px #3fe0ff88;color:var(--cyan)}
 .corebox .cv{font-family:Orbitron,sans-serif;font-weight:800;font-size:16px;line-height:1.2;color:#ff9a3d;text-shadow:0 0 12px #ff9a3d88}
 .main[data-open="core"] #coreSheet,.main[data-open="boost"] #boostSheet,
 .main[data-open="sat"] #sheet,.main[data-open="up"] #upSheet{transform:none}
@@ -263,7 +272,7 @@ body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-s
         <div class="corebox gold"><svg viewBox="-13 -13 26 26" width="26" height="26"><circle r="11" fill="#ffd24a22"/><path d="M0-9 7.8-4.5v9L0 9-7.8 4.5v-9Z" fill="#2a2006" stroke="#ffd24a" stroke-width="1.2"/><circle r="4" fill="#ffe680"/><circle r="2" fill="#ffffff"/></svg><div><div class="lb">ЗОЛОТЫЕ ЯДРА</div><div class="cv" id="goldVal">0</div></div></div>
       </div>
       <div class="rate">1 золотое ядро = 10 000 ядер планеты</div>
-      <div class="ubody">Ядра выпадают за тап и за оборот луны — шанс открывается в «Апгрейд → Планета»</div>
+      <div class="tree" id="tree"></div>
     </section>
     <section class="sheet" id="upSheet">
       <div class="sh-head"><b>Апгрейд</b><small id="upInfo"></small><button class="x" data-close aria-label="Закрыть">✕</button></div>
@@ -478,6 +487,18 @@ ulist.addEventListener('click',e=>{const b=e.target.closest('.ub[data-p]');if(!b
 // ---------- вкладка ядро ----------
 const $core=document.getElementById('coreVal');
 const $gold=document.getElementById('goldVal'),toGold=document.getElementById('toGold'),toCore=document.getElementById('toCore'),RATE=10000;
+// ---------- дерево ядра (пока только вид: узлы-заглушки) ----------
+const TX=[13,37.7,62.3,87],TY=[8,29,50,71,91];
+(function buildTree(){
+  const t=document.getElementById('tree');let svg='<svg viewBox="0 0 100 100" preserveAspectRatio="none">';
+  svg+=`<path class="ln on" d="M${TX[0]} ${TY[0]}H${TX[3]}"/>`;               // ветка от корня вправо
+  TX.forEach((x,c)=>{svg+=`<path class="ln${c===0?' on':''}" d="M${x} ${TY[0]}V${TY[4]}"/>`});   // 4 ветки вниз
+  svg+='</svg>';
+  let nodes=`<button class="node root" style="left:${TX[0]}%;top:${TY[0]}%" title="Ядро"><svg viewBox="-13 -13 26 26" width="34" height="34" style="position:static"><path d="M0-9 7.8-4.5v9L0 9-7.8 4.5v-9Z" fill="#2a1408" stroke="#ff9a3d" stroke-width="1.2"/><circle r="4" fill="#ffb347"/><circle r="2" fill="#fff3c4"/></svg></button>`;
+  TX.forEach((x,c)=>{for(let r=1;r<5;r++)nodes+=`<button class="node" data-n="${c}-${r}" style="left:${x}%;top:${TY[r]}%">?</button>`});
+  t.innerHTML=svg+nodes;
+  t.addEventListener('click',e=>{const b=e.target.closest('.node');if(!b)return;t.querySelectorAll('.node.pick').forEach(n=>n.classList.remove('pick'));if(!b.classList.contains('root'))b.classList.add('pick')});
+})();
 function renderCore(){$core.textContent=fmt(G.cores||0);$gold.textContent=fmt(G.gold||0);toGold.disabled=(G.cores||0)<RATE;toCore.disabled=(G.gold||0)<1}
 toGold.onclick=()=>{if((G.cores||0)<RATE)return;G.cores-=RATE;G.gold=(G.gold||0)+1;renderCore();save()};
 toCore.onclick=()=>{if((G.gold||0)<1)return;G.gold--;G.cores=(G.cores||0)+RATE;renderCore();save()};
